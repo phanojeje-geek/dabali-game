@@ -228,12 +228,32 @@ function bindUIEvents() {
         showToast('Déconnecté en toute sécurité.', 'info');
     });
 
-    // Navigation
+    // Navigation & Mobile Drawer
+    const closeMobileSidebar = () => {
+        document.getElementById('admin-sidebar')?.classList.remove('mobile-open');
+        document.getElementById('sidebar-backdrop')?.classList.add('hidden');
+        document.body.style.overflow = '';
+    };
+    const openMobileSidebar = () => {
+        document.getElementById('admin-sidebar')?.classList.add('mobile-open');
+        document.getElementById('sidebar-backdrop')?.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    };
+    document.getElementById('mobile-menu-btn')?.addEventListener('click', openMobileSidebar);
+    document.getElementById('mobile-menu-close')?.addEventListener('click', closeMobileSidebar);
+    document.getElementById('sidebar-backdrop')?.addEventListener('click', closeMobileSidebar);
+
     document.querySelectorAll('.sidebar-nav .nav-item').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        btn.addEventListener('click', () => {
+            switchTab(btn.dataset.tab);
+            closeMobileSidebar();
+        });
     });
     document.querySelectorAll('[data-go-tab]').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.goTab));
+        btn.addEventListener('click', () => {
+            switchTab(btn.dataset.goTab);
+            closeMobileSidebar();
+        });
     });
 
     // Close modals

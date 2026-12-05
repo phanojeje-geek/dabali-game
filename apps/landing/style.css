@@ -65,23 +65,31 @@ h1, h2, h3, .brand-name {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 74px;
-    gap: 16px;
+    min-height: 74px;
+    padding: 10px 0;
+    gap: 14px;
 }
 
 .brand {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     text-decoration: none;
     color: var(--text-main);
+    min-width: 0;
+    flex-shrink: 1;
 }
 
 .brand-logo {
     width: 44px;
     height: 44px;
+    flex-shrink: 0;
     border-radius: 14px;
     box-shadow: 0 4px 18px rgba(255, 165, 0, 0.45);
+}
+
+.brand > div {
+    min-width: 0;
 }
 
 .brand-name {
@@ -89,14 +97,22 @@ h1, h2, h3, .brand-name {
     font-size: 1.25rem;
     font-weight: 700;
     line-height: 1.1;
+    white-space: nowrap;
 }
 
 .brand-name span { color: var(--gold); }
 .brand-tag {
+    display: block;
     font-size: 0.68rem;
     font-weight: 700;
     color: #34d399;
-    letter-spacing: 1px;
+    letter-spacing: 0.9px;
+    white-space: nowrap;
+}
+
+.nav-cta {
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .nav-links {
@@ -656,11 +672,75 @@ h1, h2, h3, .brand-name {
 }
 
 @media (max-width: 600px) {
-    .features-grid, .combos-grid { grid-template-columns: 1fr; }
-    .hero { padding: 36px 0 56px; }
-    .hero-visual { min-height: 460px; }
-    .phone-frame { width: 250px; height: 470px; }
-    .sponsor-cta-box { padding: 26px; }
+    .container { padding: 0 16px; }
+    .nav-inner { min-height: 62px; padding: 8px 0; gap: 10px; }
+    .brand { gap: 8px; }
+    .brand-logo { width: 36px; height: 36px; border-radius: 10px; }
+    .brand-name { font-size: 1.02rem; }
+    .brand-tag { font-size: 0.58rem; letter-spacing: 0.5px; }
+    .nav-cta { padding: 8px 13px; font-size: 0.8rem; gap: 6px; border-radius: 11px; }
+
+    .hero { padding: 28px 0 48px; overflow-x: clip; }
+    .hero-grid { gap: 32px; }
+    .pill-badge {
+        font-size: 0.68rem;
+        padding: 6px 12px;
+        gap: 8px;
+        line-height: 1.35;
+        margin-bottom: 16px;
+    }
+    .pulse-dot { flex-shrink: 0; }
+    .hero h1 { font-size: clamp(2rem, 8.5vw, 2.6rem); margin-bottom: 14px; }
+    .hero-sub { font-size: 0.96rem; margin-bottom: 22px; }
+    .hero-cta-row {
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 24px;
+    }
+    .hero-cta-row .btn { width: 100%; padding: 14px 20px; font-size: 0.95rem; }
+
+    .hero-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+    }
+    .stat-pill {
+        min-width: 0;
+        padding: 10px 8px;
+        border-radius: 14px;
+        text-align: center;
+    }
+    .stat-pill strong { font-size: 1.2rem; }
+    .stat-pill span { font-size: 0.7rem; line-height: 1.25; display: block; margin-top: 2px; }
+
+    .hero-visual { min-height: 410px; overflow: hidden; padding: 10px 0; }
+    .glow-ring { width: 260px; height: 260px; }
+    .phone-frame { width: min(244px, 74vw); height: 440px; transform: none; border-radius: 36px; }
+    .phone-frame:hover { transform: none; }
+    .floating-chip { width: 48px; height: 48px; border-radius: 15px; font-size: 1.45rem; }
+    .floating-chip img { width: 32px; height: 32px; }
+    .chip-1 { top: 18px; left: 4px; }
+    .chip-2 { top: 64px; right: 4px; }
+    .chip-3 { bottom: 72px; left: 4px; }
+    .chip-4 { bottom: 26px; right: 8px; }
+    .chip-5 { top: 200px; right: 2px; width: 42px; height: 42px; font-size: 1.25rem; }
+
+    .section { padding: 52px 0; }
+    .section-head { margin-bottom: 30px; }
+    .features-grid, .combos-grid { grid-template-columns: 1fr; gap: 14px; }
+    .feature-card, .combo-card { padding: 20px; border-radius: 20px; }
+    .install-card { padding: 22px 18px; border-radius: 22px; }
+    .sponsor-cta-box { padding: 24px 18px; border-radius: 22px; }
+    .sponsor-actions { width: 100%; }
+    .sponsor-actions .btn { width: 100%; }
+    .footer-inner { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .footer-links { flex-wrap: wrap; gap: 14px; }
+}
+
+@media (max-width: 440px) {
+    .nav-cta-extra { display: none; }
+    .brand-name { font-size: 0.96rem; }
+    .brand-tag { font-size: 0.56rem; }
 }
 
 
@@ -816,6 +896,10 @@ h1, h2, h3, .brand-name {
 }
 
 @media (max-width: 700px) {
-    .apk-steps-grid { grid-template-columns: 1fr; }
-    .apk-modal-card { padding: 20px 16px; }
+    .apk-modal-overlay { padding: 10px; align-items: flex-start; }
+    .apk-steps-grid { grid-template-columns: 1fr; gap: 12px; }
+    .apk-modal-card { padding: 20px 14px; border-radius: 20px; margin: auto 0; }
+    .apk-modal-head { padding-top: 22px; }
+    .apk-modal-footer { flex-direction: column-reverse; }
+    .apk-modal-footer .btn { width: 100%; padding: 13px 16px; font-size: 0.92rem; }
 }

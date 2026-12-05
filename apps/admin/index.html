@@ -42,12 +42,14 @@
 
     <!-- Main Dashboard Container -->
     <div id="dashboard-app" class="dashboard-layout hidden">
-        <aside class="sidebar">
+        <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+        <aside id="admin-sidebar" class="sidebar">
             <div class="sidebar-header">
                 <div class="brand">
                     <span class="brand-badge" id="role-badge">🇨🇮 STUDIO v3.1</span>
                     <h2>Dabali Admin</h2>
                 </div>
+                <button type="button" id="mobile-menu-close" class="mobile-menu-close" aria-label="Fermer le menu">&times;</button>
             </div>
 
             <nav class="sidebar-nav">
@@ -99,10 +101,15 @@
         <main class="main-content">
             <header class="topbar">
                 <div class="topbar-left">
-                    <h2 id="page-title">Vue d'ensemble</h2>
-                    <span class="status-indicator live">
-                        <span class="dot"></span> <strong>dabaligame.fun</strong> • PWA &amp; APK synchronisés
-                    </span>
+                    <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Ouvrir le menu">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="topbar-title-wrap">
+                        <h2 id="page-title">Vue d'ensemble</h2>
+                        <span class="status-indicator live">
+                            <span class="dot"></span> <strong>dabaligame.fun</strong> • PWA &amp; APK synchronisés
+                        </span>
+                    </div>
                 </div>
                 <div class="topbar-right">
                     <button id="refresh-all-btn" class="btn btn-outline btn-sm" type="button">

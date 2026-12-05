@@ -72,11 +72,14 @@ body.dark-mode.theme-marche { background: radial-gradient(circle at 50% 30%, #1e
     display: flex;
     flex-direction: column;
     height: 100vh;
+    height: 100dvh;
     width: 100vw;
     max-width: 600px;
     margin: 0 auto;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     position: relative;
     z-index: 10;
+    overflow: hidden;
 }
 
 /* AMBIENT LAYER */
@@ -3813,4 +3816,59 @@ body[data-theme-event="independance"] #header {
 body[data-theme-event="fete_or"] #game-board {
     box-shadow: 0 0 42px rgba(255, 215, 0, 0.65), inset 0 0 26px rgba(255, 165, 0, 0.3) !important;
     border: 2px solid #ffd700 !important;
+}
+
+/* ==========================================================================
+   MOBILE VIEWPORT & PETITS ÉCRANS (320px–430px) — HUD, MODALES & SAFE-AREA
+   ========================================================================== */
+@media (max-width: 430px) {
+    #header {
+        margin: 5px 6px 2px;
+        padding: 7px 10px;
+        border-radius: 18px;
+        gap: 5px;
+    }
+    .header-main {
+        gap: 6px;
+    }
+    .progress-container {
+        max-width: 38%;
+        padding: 6px 0;
+    }
+    .combo-meter {
+        font-size: 0.72rem;
+        padding: 3px 7px;
+        white-space: nowrap;
+    }
+    .moves-container, .score-container {
+        padding: 4px 8px;
+        min-width: 48px;
+        border-radius: 11px;
+    }
+    .moves-label, .score-label {
+        font-size: 0.56rem;
+    }
+    .moves-value, .score-value {
+        font-size: 1rem;
+    }
+    .modal-content {
+        width: min(92vw, 400px);
+        max-height: 88dvh;
+        overflow-y: auto;
+        box-sizing: border-box;
+    }
+}
+
+@media (max-height: 680px) {
+    #header {
+        margin: 4px 6px 2px;
+        padding: 6px 10px;
+        gap: 4px;
+    }
+    .level-info {
+        padding: 2px 12px;
+    }
+    .boosters-container {
+        margin-bottom: 4px !important;
+    }
 }
