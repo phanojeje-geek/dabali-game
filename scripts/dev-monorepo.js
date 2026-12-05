@@ -28,6 +28,7 @@ const MIME = {
   '.jpg': 'image/jpeg',
   '.mp3': 'audio/mpeg',
   '.mp4': 'video/mp4',
+  '.apk': 'application/vnd.android.package-archive',
   '.txt': 'text/plain; charset=utf-8'
 };
 

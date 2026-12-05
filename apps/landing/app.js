@@ -154,3 +154,38 @@
   }
   requestAnimationFrame(animate);
 })();
+
+
+// Modale Guide Visuel d'installation APK Android (affichée avant téléchargement)
+(() => {
+  const modal = document.getElementById('apk-guide-modal');
+  const openBtn = document.getElementById('btn-open-apk-guide');
+  const closeBtn = document.getElementById('btn-close-apk-guide');
+  const cancelBtn = document.getElementById('btn-cancel-apk-guide');
+  const dlBtn = document.getElementById('btn-confirm-apk-download');
+  const fbBox = document.getElementById('apk-download-feedback');
+  if (!modal || !openBtn) return;
+
+  const openModal = () => {
+    fbBox?.classList.add('hidden');
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  };
+  const closeModal = () => {
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+  };
+
+  openBtn.addEventListener('click', openModal);
+  closeBtn?.addEventListener('click', closeModal);
+  cancelBtn?.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+  });
+  dlBtn?.addEventListener('click', () => {
+    fbBox?.classList.remove('hidden');
+  });
+})();

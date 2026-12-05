@@ -243,9 +243,10 @@
                         <li>Synchronisé avec les nouveaux niveaux &amp; codes promo</li>
                         <li>Idéal pour jouer partout sans navigateur</li>
                     </ul>
-                    <a href="/" class="btn btn-glass btn-block js-play-link">
-                        <i class="fab fa-android"></i> Lancer sur Android / Web
-                    </a>
+                    <button type="button" id="btn-open-apk-guide" class="btn btn-android btn-block">
+                        <i class="fas fa-download"></i> Télécharger l'APK Android (v3.1)
+                    </button>
+                    <small style="text-align:center;color:#94a3b8;font-size:0.78rem;">56,8 Mo • Guide visuel d'installation affiché avant le téléchargement</small>
                 </div>
             </div>
         </div>
@@ -289,6 +290,58 @@
             <p class="copyright">© <span id="year">2026</span> Dabali Game — dabaligame.fun</p>
         </div>
     </footer>
+
+    <!-- MODALE GUIDE D'INSTALLATION APK ANDROID (AVANT TÉLÉCHARGEMENT) -->
+    <div id="apk-guide-modal" class="apk-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="apk-guide-title">
+        <div class="apk-modal-card">
+            <button type="button" id="btn-close-apk-guide" class="apk-modal-close" aria-label="Fermer">&times;</button>
+
+            <div class="apk-modal-head">
+                <span class="apk-trust-badge"><i class="fas fa-shield-alt"></i> APK Officiel Dabali Game v3.1 • Vérifié &amp; Gratuit</span>
+                <h2 id="apk-guide-title">Comment installer l'APK sur Android (30 secondes)</h2>
+                <p>Parce que Dabali Game est téléchargé directement depuis notre site officiel (hors Play Store), Android va te demander une petite autorisation en 4 gestes simples :</p>
+            </div>
+
+            <div class="apk-steps-grid">
+                <div class="apk-step-card">
+                    <span class="apk-step-num">Étape 1</span>
+                    <img src="./assets/guide/step1_download.svg" alt="Étape 1 : Ouvrir le fichier APK téléchargé" loading="lazy">
+                    <h4>Télécharge &amp; Ouvre</h4>
+                    <p>Une fois le téléchargement fini, touche <strong>« Ouvrir »</strong> dans ta barre de notification (ou dans <em>Mes fichiers → Téléchargements</em>).</p>
+                </div>
+                <div class="apk-step-card">
+                    <span class="apk-step-num">Étape 2</span>
+                    <img src="./assets/guide/step2_settings.svg" alt="Étape 2 : Cliquer sur Paramètres sur la fenêtre Sources inconnues" loading="lazy">
+                    <h4>Touche « Paramètres »</h4>
+                    <p>Si Android affiche un avertissement sur les <em>applis inconnues</em>, touche simplement le bouton <strong>Paramètres</strong>.</p>
+                </div>
+                <div class="apk-step-card">
+                    <span class="apk-step-num">Étape 3</span>
+                    <img src="./assets/guide/step3_allow.svg" alt="Étape 3 : Activer Autoriser depuis cette source" loading="lazy">
+                    <h4>Active l'autorisation</h4>
+                    <p>Active l'interrupteur <strong>« Autoriser depuis cette source »</strong> (il passe au vert ✅), puis touche la flèche <strong>Retour</strong>.</p>
+                </div>
+                <div class="apk-step-card">
+                    <span class="apk-step-num">Étape 4</span>
+                    <img src="./assets/guide/step4_install.svg" alt="Étape 4 : Appuyer sur Installer puis Ouvrir" loading="lazy">
+                    <h4>Installe &amp; Joue !</h4>
+                    <p>Touche <strong>« Installer »</strong> puis <strong>« Ouvrir »</strong>. Ton Dabali 3D avec voix &amp; djembé est prêt même sans connexion !</p>
+                </div>
+            </div>
+
+            <div id="apk-download-feedback" class="apk-download-feedback hidden">
+                <i class="fas fa-check-circle"></i> Téléchargement de <strong>dabali-game-v3.1.apk</strong> lancé ! Suis l'étape 1 dès qu'il se termine.
+            </div>
+
+            <div class="apk-modal-footer">
+                <button type="button" id="btn-cancel-apk-guide" class="btn btn-glass">Fermer</button>
+                <a id="btn-confirm-apk-download" href="./downloads/dabali-game-v3.1.apk" download="dabali-game-v3.1.apk" class="btn btn-gold btn-xl">
+                    <i class="fas fa-download"></i>
+                    <span>J'ai compris — Télécharger l'APK (56,8 Mo)</span>
+                </a>
+            </div>
+        </div>
+    </div>
 
     <script src="./app.js"></script>
 </body>
