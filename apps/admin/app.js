@@ -169,6 +169,7 @@ function enterDashboard(role = 'admin') {
     applyRolePermissions(role);
     document.getElementById('login-modal')?.classList.add('hidden');
     document.getElementById('dashboard-app')?.classList.remove('hidden');
+    switchTab('tab-overview');
     refreshAllData(false);
     if (liveRefreshInterval) clearInterval(liveRefreshInterval);
     liveRefreshInterval = setInterval(() => refreshAllData(false), 30000);
@@ -308,9 +309,19 @@ function bindUIEvents() {
 
 function switchTab(tabId) {
     document.querySelectorAll('.sidebar-nav .nav-item').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => {
+        c.classList.remove('active');
+        c.classList.add('hidden');
+    });
     document.querySelector(`.sidebar-nav .nav-item[data-tab="${tabId}"]`)?.classList.add('active');
-    document.getElementById(tabId)?.classList.add('active');
+    const targetTab = document.getElementById(tabId);
+    if (targetTab) {
+        targetTab.classList.remove('hidden');
+        targetTab.classList.add('active');
+    }
+    const mainEl = document.querySelector('.main-content');
+    if (mainEl) mainEl.scrollTop = 0;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 
     const titles = {
         'tab-overview': "Vue d'ensemble",

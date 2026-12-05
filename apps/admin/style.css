@@ -1053,3 +1053,21 @@ input:checked + .slider:before { transform: translateX(22px); }
     background: linear-gradient(90deg, #00b85c, #ffd700);
     transition: width 0.5s ease;
 }
+
+
+/* ==========================================================================
+   FIX ONGLETS ADMIN : UN SEUL PANNEAU ACTIF VISIBLE À LA FOIS + TRANSITION
+   ========================================================================== */
+.tab-content {
+    display: none !important;
+    animation: dabaliTabFade 0.2s ease;
+}
+
+.tab-content.active {
+    display: block !important;
+}
+
+@keyframes dabaliTabFade {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
