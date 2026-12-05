@@ -1,22 +1,41 @@
 // ============================================================================
-// DABALI GAME v4.0 — MOTEUR « LES VISITEURS DU GARBADROME » (MIX MATCH-3 × ZUMA)
-// 100% autonome, 100% hors-ligne (SVG 3D cartoon + 60 FPS), zéro régression Match-3
+// DABALI GAME v5.0 — MOTEUR « LES VISITEURS DU GARBADROME » (30 NIVEAUX)
+// - Vraie Tortue/Grenouille Totem Zuma 3D AU MILIEU DU PLATEAU (socle 2x2, PV, rotation 360°, tir de boules 3D)
+// - Oiseau Calao, Souris, Lapin (+2 coups 🥕), Crabe, Singe (+1 Booster), Feu du Maquis,
+//   Tapis Roulant (Pont HKB), Cases Mystères (?) et Tornade Tropicale !
 // ============================================================================
 (function () {
     'use strict';
 
+    const CENTER_BOSS_CELLS = [
+        { r: 3, c: 3 }, { r: 3, c: 4 },
+        { r: 4, c: 3 }, { r: 4, c: 4 }
+    ];
+
     const CREATURE_SPECS = {
-        turtle: {
-            id: 'turtle',
-            name: 'Tonton Tortue « Zuma »',
+        zuma_boss: {
+            id: 'zuma_boss',
+            name: 'Totem Zuma 3D',
             emoji: '🐢',
-            badge: 'DÉFI ZUMA',
+            badge: 'BOSS CENTRAL ZUMA',
             accent: '#10B981',
             interval: 4,
+            hp: 6,
+            rewardPoints: 500,
+            shortRule: 'Trône au milieu du plateau, pivote à 360° et tire des boules 3D tous les 4 coups !',
+            tipRule: 'Fais des matchs autour du socle central ou des Super-Combos pour détruire ses PV (+500 pts) !'
+        },
+        bird: {
+            id: 'bird',
+            name: 'Oiseau Pique-Assiette',
+            emoji: '🐦',
+            badge: 'VOL SUR ABIDJAN',
+            accent: '#38BDF8',
+            interval: 4,
             stunTurns: 3,
-            rewardPoints: 150,
-            shortRule: 'Pivote façon Zuma et crache un Sachet Garba tous les 4 coups !',
-            tipRule: 'Fais un Combo ×2+ ou casse un obstacle pour l’étourdir (+150 pts) !'
+            rewardPoints: 160,
+            shortRule: 'Survole la grille et pique sur une case cible tous les 4 coups pour la bloquer !',
+            tipRule: 'Fais un match sur sa cible lumineuse (ou Combo ×2+) pour le chasser (+160 pts) !'
         },
         mouse: {
             id: 'mouse',
@@ -47,7 +66,7 @@
             id: 'crab',
             name: 'Crabe de la Lagune',
             emoji: '🦀',
-            badge: 'BOSS QUARTIER',
+            badge: 'GARDIEN LAGUNE',
             accent: '#EF4444',
             interval: 3,
             hp: 2,
@@ -55,109 +74,216 @@
             rewardPoints: 300,
             shortRule: 'Patrouille sur une ligne et gèle les cases derrière lui tous les 3 coups !',
             tipRule: '2 matchs adjacents (ou 1 Super-Combo) le renvoient à la lagune (+300 pts) !'
+        },
+        monkey: {
+            id: 'monkey',
+            name: 'Singe Farceur du Banco',
+            emoji: '🐒',
+            badge: 'FARCEUR DU BANCO',
+            accent: '#D97706',
+            interval: 4,
+            stunTurns: 3,
+            rewardPoints: 250,
+            bonusBooster: 'bomb',
+            shortRule: 'Lance 2 Sachets surprises sur le plateau tous les 4 coups !',
+            tipRule: 'Déclenche un Super-Combo ou Combo ×2+ pour recevoir +1 💣 Bombe gratuite !'
+        },
+        fire_boss: {
+            id: 'fire_boss',
+            name: 'Braise du Maquis',
+            emoji: '🔥',
+            badge: 'CHALEUR MAQUIS',
+            accent: '#F97316',
+            interval: 3,
+            stunTurns: 3,
+            rewardPoints: 260,
+            shortRule: 'Allume une case en feu tous les 3 coups si on ne l’étouffe pas !',
+            tipRule: 'Fais un Combo ×2+ ou un Super-Combo pour éteindre la braise (+260 pts) !'
+        },
+        conveyor: {
+            id: 'conveyor',
+            name: 'Tapis Roulant (Pont HKB)',
+            emoji: '🚇',
+            badge: 'PLATEAU MOBILE',
+            accent: '#06B6D4',
+            interval: 1,
+            stunTurns: 0,
+            rewardPoints: 0,
+            shortRule: 'La rangée centrale glisse d’1 case vers la droite à chaque coup !',
+            tipRule: 'Profite du mouvement de la rangée pour créer des cascades géantes !'
+        },
+        mystery: {
+            id: 'mystery',
+            name: 'Caisse Mystère d’Adjamé',
+            emoji: '🎁',
+            badge: 'SURPRISE BONUS',
+            accent: '#A855F7',
+            interval: 3,
+            stunTurns: 2,
+            rewardPoints: 250,
+            bonusMoves: 1,
+            shortRule: 'Une boîte cadeau dorée apparaît sur le plateau tous les 3 coups !',
+            tipRule: 'Fais un alignement adjacent au cadeau 🎁 pour gagner +250 pts et +1 Coup bonus !'
+        },
+        tornado: {
+            id: 'tornado',
+            name: 'Tornade Tropicale',
+            emoji: '🌪️',
+            badge: 'SAISON DES PLUIES',
+            accent: '#6366F1',
+            interval: 4,
+            stunTurns: 2,
+            rewardPoints: 280,
+            shortRule: 'Tous les 4 coups, un tourbillon fait pivoter 4 tuiles (2×2) sur la grille !',
+            tipRule: 'Enchaîne un Super-Combo pour dissiper la tornade (+280 pts) !'
         }
     };
 
+    // SVG 3D détaillé inspiré des images Zuma envoyées par kéké (Grenouille-Tortue Totem Maya/Baoulé)
+    const ZUMA_3D_CENTER_SVG = `<svg viewBox="0 0 120 120" class="zuma-center-svg" aria-hidden="true">
+        <defs>
+            <radialGradient id="zumaRingGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#064E3B"/>
+                <stop offset="72%" stop-color="#059669"/>
+                <stop offset="100%" stop-color="#14532D"/>
+            </radialGradient>
+            <radialGradient id="zumaBodyGrad" cx="45%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#BEF264"/>
+                <stop offset="48%" stop-color="#22C55E"/>
+                <stop offset="100%" stop-color="#14532D"/>
+            </radialGradient>
+            <radialGradient id="zumaGemGrad" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#F5D0FE"/>
+                <stop offset="50%" stop-color="#C026D3"/>
+                <stop offset="100%" stop-color="#581C87"/>
+            </radialGradient>
+            <radialGradient id="zumaOrbGrad" cx="35%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#FEF08A"/>
+                <stop offset="45%" stop-color="#FF7A00"/>
+                <stop offset="100%" stop-color="#DC2626"/>
+            </radialGradient>
+        </defs>
+        <!-- Socle pierre Zuma -->
+        <circle cx="60" cy="60" r="56" fill="url(#zumaRingGrad)" stroke="#FFD700" stroke-width="4.5"/>
+        <circle cx="60" cy="60" r="47" fill="none" stroke="rgba(255,215,0,0.45)" stroke-width="2" stroke-dasharray="7 5"/>
+        <!-- Groupe rotatif 360° (pointe vers le bas par défaut) -->
+        <g class="zuma-rotator" style="transform-origin:60px 60px;">
+            <!-- Pattes tribales -->
+            <path d="M24,42 C14,34 14,24 24,26 L34,38 Z" fill="#4ADE80" stroke="#052E16" stroke-width="2.4"/>
+            <path d="M96,42 C106,34 106,24 96,26 L86,38 Z" fill="#4ADE80" stroke="#052E16" stroke-width="2.4"/>
+            <path d="M26,76 C16,84 18,94 28,90 L38,80 Z" fill="#4ADE80" stroke="#052E16" stroke-width="2.4"/>
+            <path d="M94,76 C104,84 102,94 92,90 L82,80 Z" fill="#4ADE80" stroke="#052E16" stroke-width="2.4"/>
+            <!-- Corps & carapace tribale dorée -->
+            <ellipse cx="60" cy="56" rx="34" ry="30" fill="url(#zumaBodyGrad)" stroke="#052E16" stroke-width="3"/>
+            <path d="M40,42 Q60,26 80,42 L74,62 Q60,54 46,62 Z" fill="rgba(255,215,0,0.38)" stroke="#FDE047" stroke-width="2.2"/>
+            <!-- Joyau frontal violet Zuma -->
+            <circle cx="60" cy="40" r="9.5" fill="url(#zumaGemGrad)" stroke="#FDE047" stroke-width="2.2"/>
+            <ellipse cx="57" cy="37" rx="3" ry="2" fill="rgba(255,255,255,0.75)"/>
+            <!-- Grands yeux expressifs -->
+            <circle cx="43" cy="64" r="10.5" fill="#FFFFFF" stroke="#052E16" stroke-width="2.5"/>
+            <circle cx="44" cy="66" r="5.5" fill="#059669"/><circle cx="44.5" cy="67" r="2.7" fill="#0F172A"/>
+            <circle cx="41.5" cy="62.5" r="2" fill="#FFF"/>
+            <circle cx="77" cy="64" r="10.5" fill="#FFFFFF" stroke="#052E16" stroke-width="2.5"/>
+            <circle cx="76" cy="66" r="5.5" fill="#059669"/><circle cx="75.5" cy="67" r="2.7" fill="#0F172A"/>
+            <circle cx="73.5" cy="62.5" r="2" fill="#FFF"/>
+            <!-- Mâchoire & Boule d'énergie 3D prête à tirer -->
+            <path d="M42,80 Q60,96 78,80 Q60,86 42,80 Z" fill="#450A0A" stroke="#052E16" stroke-width="2"/>
+            <circle class="zuma-loaded-orb" cx="60" cy="92" r="11" fill="url(#zumaOrbGrad)" stroke="#FEF08A" stroke-width="2.2"/>
+            <ellipse cx="56" cy="88" rx="3.5" ry="2.2" fill="rgba(255,255,255,0.75)"/>
+        </g>
+    </svg>`;
+
     const SVGS = {
-        turtle: `<svg viewBox="0 0 80 80" width="56" height="56" aria-hidden="true">
-            <defs>
-                <radialGradient id="tShell" cx="45%" cy="35%" r="65%">
-                    <stop offset="0%" stop-color="#34D399"/>
-                    <stop offset="60%" stop-color="#059669"/>
-                    <stop offset="100%" stop-color="#064E3B"/>
-                </radialGradient>
-                <linearGradient id="tGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#FFE066"/>
-                    <stop offset="100%" stop-color="#D97706"/>
-                </linearGradient>
-            </defs>
-            <!-- Pattes -->
-            <ellipse cx="18" cy="24" rx="8" ry="6" fill="#6EE7B7" stroke="#064E3B" stroke-width="2.2"/>
-            <ellipse cx="62" cy="24" rx="8" ry="6" fill="#6EE7B7" stroke="#064E3B" stroke-width="2.2"/>
-            <ellipse cx="20" cy="58" rx="8" ry="6" fill="#6EE7B7" stroke="#064E3B" stroke-width="2.2"/>
-            <ellipse cx="60" cy="58" rx="8" ry="6" fill="#6EE7B7" stroke="#064E3B" stroke-width="2.2"/>
-            <!-- Carapace Zuma dorée -->
-            <circle cx="40" cy="40" r="24" fill="url(#tShell)" stroke="url(#tGold)" stroke-width="4"/>
-            <polygon points="40,22 52,32 48,48 32,48 28,32" fill="rgba(255,215,0,0.28)" stroke="#FDE047" stroke-width="2"/>
-            <!-- Tête canon Zuma (pointe vers le bas par défaut) -->
-            <circle cx="40" cy="65" r="11" fill="#34D399" stroke="#064E3B" stroke-width="2.5"/>
-            <circle cx="35.5" cy="67" r="3" fill="#FFF"/><circle cx="35.5" cy="68" r="1.5" fill="#111"/>
-            <circle cx="44.5" cy="67" r="3" fill="#FFF"/><circle cx="44.5" cy="68" r="1.5" fill="#111"/>
-            <!-- Orbe magique prête dans la bouche -->
-            <circle class="zuma-orb-mouth" cx="40" cy="75" r="5" fill="#FF7A00" stroke="#FFD700" stroke-width="1.8"/>
+        zuma_boss: ZUMA_3D_CENTER_SVG,
+        bird: `<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+            <path d="M8,32 Q22,12 36,24 Q52,14 58,28 Q46,34 40,42 Q26,48 16,38 Z" fill="#38BDF8" stroke="#0C4A6E" stroke-width="2.4"/>
+            <polygon points="48,26 62,31 48,36" fill="#F59E0B" stroke="#78350F" stroke-width="2"/>
+            <circle cx="42" cy="27" r="4" fill="#FFF"/><circle cx="43" cy="27" r="2" fill="#111"/>
+            <path d="M22,28 Q30,16 38,26" fill="#0284C7" stroke="#0C4A6E" stroke-width="2"/>
         </svg>`,
-
         mouse: `<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
-            <defs>
-                <radialGradient id="mBody" cx="40%" cy="35%" r="65%">
-                    <stop offset="0%" stop-color="#E2E8F0"/>
-                    <stop offset="100%" stop-color="#64748B"/>
-                </radialGradient>
-            </defs>
-            <circle cx="17" cy="18" r="11" fill="#94A3B8" stroke="#1E293B" stroke-width="2.4"/>
-            <circle cx="17" cy="18" r="6" fill="#FDA4AF"/>
-            <circle cx="47" cy="18" r="11" fill="#94A3B8" stroke="#1E293B" stroke-width="2.4"/>
-            <circle cx="47" cy="18" r="6" fill="#FDA4AF"/>
-            <ellipse cx="32" cy="36" rx="19" ry="17" fill="url(#mBody)" stroke="#1E293B" stroke-width="2.6"/>
-            <circle cx="25" cy="32" r="3.6" fill="#111"/><circle cx="26" cy="31" r="1.3" fill="#FFF"/>
-            <circle cx="39" cy="32" r="3.6" fill="#111"/><circle cx="40" cy="31" r="1.3" fill="#FFF"/>
+            <circle cx="17" cy="18" r="11" fill="#94A3B8" stroke="#1E293B" stroke-width="2.4"/><circle cx="17" cy="18" r="6" fill="#FDA4AF"/>
+            <circle cx="47" cy="18" r="11" fill="#94A3B8" stroke="#1E293B" stroke-width="2.4"/><circle cx="47" cy="18" r="6" fill="#FDA4AF"/>
+            <ellipse cx="32" cy="36" rx="19" ry="17" fill="#CBD5E1" stroke="#1E293B" stroke-width="2.6"/>
+            <circle cx="25" cy="32" r="3.6" fill="#111"/><circle cx="39" cy="32" r="3.6" fill="#111"/>
             <ellipse cx="32" cy="40" rx="4.5" ry="3.2" fill="#FB7185"/>
-            <path d="M16 40 L24 41 M16 44 L24 43 M48 40 L40 41 M48 44 L40 43" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/>
         </svg>`,
-
         rabbit: `<svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true">
-            <defs>
-                <radialGradient id="rBody" cx="45%" cy="35%" r="65%">
-                    <stop offset="0%" stop-color="#FFFFFF"/>
-                    <stop offset="100%" stop-color="#FBCFE8"/>
-                </radialGradient>
-            </defs>
             <ellipse cx="23" cy="15" rx="6" ry="13" transform="rotate(-12 23 15)" fill="#FFF" stroke="#9D174D" stroke-width="2.3"/>
-            <ellipse cx="23" cy="16" rx="3" ry="8" transform="rotate(-12 23 16)" fill="#F9A8D4"/>
             <ellipse cx="41" cy="15" rx="6" ry="13" transform="rotate(12 41 15)" fill="#FFF" stroke="#9D174D" stroke-width="2.3"/>
-            <ellipse cx="41" cy="16" rx="3" ry="8" transform="rotate(12 41 16)" fill="#F9A8D4"/>
-            <circle cx="32" cy="39" r="18" fill="url(#rBody)" stroke="#9D174D" stroke-width="2.5"/>
-            <circle cx="25.5" cy="36" r="3.4" fill="#1E1B4B"/><circle cx="26.5" cy="35" r="1.2" fill="#FFF"/>
-            <circle cx="38.5" cy="36" r="3.4" fill="#1E1B4B"/><circle cx="39.5" cy="35" r="1.2" fill="#FFF"/>
+            <circle cx="32" cy="39" r="18" fill="#FDF2F8" stroke="#9D174D" stroke-width="2.5"/>
+            <circle cx="25.5" cy="36" r="3.4" fill="#1E1B4B"/><circle cx="38.5" cy="36" r="3.4" fill="#1E1B4B"/>
             <polygon points="32,42 29,39 35,39" fill="#EC4899"/>
-            <path d="M27 45 Q32 49 37 45" stroke="#9D174D" stroke-width="2" fill="none" stroke-linecap="round"/>
         </svg>`,
-
         crab: `<svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true">
-            <defs>
-                <radialGradient id="cBody" cx="45%" cy="35%" r="65%">
-                    <stop offset="0%" stop-color="#FF6B6B"/>
-                    <stop offset="100%" stop-color="#B91C1C"/>
-                </radialGradient>
-            </defs>
-            <!-- Pinces -->
             <path d="M12 28 C4 18, 12 8, 20 14 C16 17, 17 21, 22 22" fill="#EF4444" stroke="#7F1D1D" stroke-width="2.4"/>
             <path d="M52 28 C60 18, 52 8, 44 14 C48 17, 47 21, 42 22" fill="#EF4444" stroke="#7F1D1D" stroke-width="2.4"/>
-            <!-- Corps -->
-            <ellipse cx="32" cy="39" rx="20" ry="14" fill="url(#cBody)" stroke="#7F1D1D" stroke-width="2.6"/>
-            <!-- Yeux sur tiges -->
-            <line x1="25" y1="27" x2="23" y2="19" stroke="#7F1D1D" stroke-width="3"/>
-            <line x1="39" y1="27" x2="41" y2="19" stroke="#7F1D1D" stroke-width="3"/>
+            <ellipse cx="32" cy="39" rx="20" ry="14" fill="#EF4444" stroke="#7F1D1D" stroke-width="2.6"/>
             <circle cx="23" cy="18" r="4.5" fill="#FFF" stroke="#7F1D1D" stroke-width="2"/><circle cx="23" cy="18" r="2" fill="#111"/>
             <circle cx="41" cy="18" r="4.5" fill="#FFF" stroke="#7F1D1D" stroke-width="2"/><circle cx="41" cy="18" r="2" fill="#111"/>
-            <path d="M25 43 Q32 48 39 43" stroke="#FFF" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        </svg>`,
+        monkey: `<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+            <circle cx="14" cy="30" r="8" fill="#92400E" stroke="#451A03" stroke-width="2.2"/><circle cx="14" cy="30" r="4" fill="#FDE68A"/>
+            <circle cx="50" cy="30" r="8" fill="#92400E" stroke="#451A03" stroke-width="2.2"/><circle cx="50" cy="30" r="4" fill="#FDE68A"/>
+            <circle cx="32" cy="34" r="19" fill="#92400E" stroke="#451A03" stroke-width="2.5"/>
+            <ellipse cx="32" cy="40" rx="13" ry="10" fill="#FDE68A"/>
+            <circle cx="25" cy="31" r="3.2" fill="#111"/><circle cx="39" cy="31" r="3.2" fill="#111"/>
+            <path d="M26,42 Q32,47 38,42" stroke="#451A03" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        </svg>`,
+        fire_boss: `<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+            <path d="M32,6 C46,20 52,32 48,46 C44,56 20,56 16,46 C12,32 20,20 32,6 Z" fill="#F97316" stroke="#9A3412" stroke-width="2.5"/>
+            <path d="M32,20 C40,30 42,40 36,48 C30,52 24,48 24,40 C24,32 28,26 32,20 Z" fill="#FDE047"/>
+            <circle cx="26" cy="38" r="3" fill="#111"/><circle cx="38" cy="38" r="3" fill="#111"/>
+        </svg>`,
+        conveyor: `<svg viewBox="0 0 64 64" width="42" height="42" aria-hidden="true">
+            <rect x="6" y="20" width="52" height="24" rx="12" fill="#0891B2" stroke="#CFFAFE" stroke-width="2.5"/>
+            <path d="M18,32 L30,24 L30,40 Z M34,32 L46,24 L46,40 Z" fill="#FFD700" transform="rotate(180 32 32)"/>
+        </svg>`,
+        mystery: `<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+            <rect x="10" y="16" width="44" height="40" rx="10" fill="#9333EA" stroke="#FDE047" stroke-width="3"/>
+            <rect x="28" y="16" width="8" height="40" fill="#FDE047"/>
+            <rect x="10" y="31" width="44" height="8" fill="#FDE047"/>
+            <text x="32" y="42" text-anchor="middle" font-size="22" font-weight="900" fill="#581C87">?</text>
+        </svg>`,
+        tornado: `<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+            <ellipse cx="32" cy="14" rx="22" ry="6" fill="#818CF8" stroke="#E0E7FF" stroke-width="2"/>
+            <ellipse cx="32" cy="26" rx="16" ry="5" fill="#6366F1" stroke="#E0E7FF" stroke-width="2"/>
+            <ellipse cx="32" cy="38" rx="11" ry="4" fill="#4F46E5" stroke="#E0E7FF" stroke-width="2"/>
+            <ellipse cx="32" cy="49" rx="6" ry="3" fill="#3730A3" stroke="#E0E7FF" stroke-width="2"/>
         </svg>`
     };
 
     let activeState = null;
     let gameApi = null;
     let pedestalEl = null;
+    let centerBossEl = null;
     let boardTokenEl = null;
     let introTimer = null;
 
-    function getCreatureTypeForLevel(lvl) {
+    function isCenterBossLevel(lvl) {
+        return lvl === 4 || lvl === 22 || lvl === 30;
+    }
+
+    function getChallengeForLevel(lvl) {
         if (!Number.isFinite(lvl) || lvl < 3) return null;
-        if (lvl >= 3 && lvl <= 5) return 'turtle';
-        if (lvl >= 6 && lvl <= 8) return 'mouse';
-        if (lvl >= 9 && lvl <= 11) return 'rabbit';
-        if (lvl >= 12 && lvl <= 14) return 'crab';
-        const cycle = ['turtle', 'mouse', 'rabbit', 'crab'];
-        return cycle[(lvl - 15) % cycle.length];
+        // Niveaux dédiés aux scènes de Sauvetage (gérés par rescue-stage.js)
+        if ([5, 8, 17, 25, 26, 29].includes(lvl)) return null;
+        if (lvl === 3) return { id: 'bird' };
+        if (lvl === 4) return { id: 'zuma_boss', hp: 6, interval: 4 };
+        if (lvl === 6 || lvl === 7) return { id: 'mouse' };
+        if (lvl === 9 || lvl === 10) return { id: 'rabbit' };
+        if (lvl === 11 || lvl === 12) return { id: 'crab' };
+        if (lvl === 13 || lvl === 14) return { id: 'monkey' };
+        if (lvl === 15) return { id: 'fire_boss' };
+        if (lvl === 16 || lvl === 18) return { id: 'conveyor' };
+        if (lvl >= 19 && lvl <= 21) return { id: 'mystery' };
+        if (lvl === 22) return { id: 'zuma_boss', hp: 8, interval: 3 };
+        if (lvl === 23 || lvl === 24) return { id: 'bird' };
+        if (lvl === 27) return { id: 'monkey' };
+        if (lvl === 28) return { id: 'tornado' };
+        if (lvl === 30) return { id: 'zuma_boss', hp: 10, interval: 3 };
+        const cycle = ['mouse', 'rabbit', 'crab', 'monkey', 'mystery', 'tornado'];
+        return { id: cycle[(lvl - 31) % cycle.length] };
     }
 
     function cleanup() {
@@ -166,17 +292,13 @@
             introTimer = null;
         }
         if (pedestalEl && pedestalEl.parentNode) pedestalEl.remove();
+        if (centerBossEl && centerBossEl.parentNode) centerBossEl.remove();
         if (boardTokenEl && boardTokenEl.parentNode) boardTokenEl.remove();
-        document.querySelectorAll('.creature-projectile, .creature-intro-toast').forEach(el => el.remove());
+        document.querySelectorAll('.creature-projectile, .creature-intro-toast, .zuma-aim-beam').forEach(el => el.remove());
         pedestalEl = null;
+        centerBossEl = null;
         boardTokenEl = null;
         activeState = null;
-    }
-
-    function getGridBounds() {
-        const gridEl = document.getElementById('grid');
-        if (!gridEl) return null;
-        return { gridEl, rect: gridEl.getBoundingClientRect() };
     }
 
     function pickRandomNormalCell(exclude = null) {
@@ -196,6 +318,53 @@
         return candidates[Math.floor(Math.random() * candidates.length)];
     }
 
+    function positionCenterBoss() {
+        if (!centerBossEl || !gameApi) return;
+        const m = gameApi.getTileMetrics ? gameApi.getTileMetrics() : { tileSize: 40, gap: 4 };
+        const step = m.tileSize + m.gap;
+        centerBossEl.style.left = `${3 * step - 2}px`;
+        centerBossEl.style.top = `${3 * step - 2}px`;
+        centerBossEl.style.width = `${2 * m.tileSize + m.gap + 4}px`;
+        centerBossEl.style.height = `${2 * m.tileSize + m.gap + 4}px`;
+    }
+
+    function renderCenterZumaBoss() {
+        if (!activeState || activeState.spec.id !== 'zuma_boss') return;
+        const gridEl = document.getElementById('grid');
+        if (!gridEl) return;
+
+        if (!centerBossEl) {
+            centerBossEl = document.createElement('div');
+            centerBossEl.id = 'zuma-center-boss';
+            centerBossEl.className = 'zuma-center-boss';
+            gridEl.appendChild(centerBossEl);
+        }
+
+        const defeated = activeState.defeated;
+        const hpPct = Math.max(0, Math.round((activeState.hp / activeState.maxHp) * 100));
+
+        centerBossEl.classList.toggle('is-defeated', defeated);
+        centerBossEl.classList.toggle('is-aiming', !defeated && activeState.countdown <= 1);
+
+        if (defeated) {
+            centerBossEl.innerHTML = `
+                <div class="zuma-victory-medallion">
+                    <span>👑</span>
+                    <small>VAINCU !</small>
+                </div>
+            `;
+        } else {
+            centerBossEl.innerHTML = `
+                <div class="zuma-hp-bar"><div class="zuma-hp-fill" style="width:${hpPct}%;"></div><span>${activeState.hp}/${activeState.maxHp} PV</span></div>
+                ${ZUMA_3D_CENTER_SVG}
+                <div class="zuma-shot-pill">🎯 ${activeState.countdown}</div>
+            `;
+            const rot = centerBossEl.querySelector('.zuma-rotator');
+            if (rot) rot.style.transform = `rotate(${activeState.angle || 0}deg)`;
+        }
+        positionCenterBoss();
+    }
+
     function renderPedestalBar() {
         if (!activeState) return;
         const board = document.getElementById('game-board');
@@ -209,26 +378,34 @@
         }
 
         const spec = activeState.spec;
-        const isStunned = activeState.stunned > 0;
-        const statusText = isStunned
-            ? `💫 Étourdi (${activeState.stunned} tour${activeState.stunned > 1 ? 's' : ''})`
-            : spec.id === 'turtle'
-                ? `🎯 Tir Zuma dans ${activeState.countdown} coup${activeState.countdown > 1 ? 's' : ''}`
-                : spec.id === 'crab'
-                    ? `❤️ ${activeState.hp}/${spec.hp} • Glace dans ${activeState.countdown}`
-                    : `⚡ Action dans ${activeState.countdown} coup${activeState.countdown > 1 ? 's' : ''}`;
+        let statusText = '';
+        if (activeState.defeated) {
+            statusText = '👑 Boss vaincu ! Voie libre !';
+        } else if (activeState.stunned > 0) {
+            statusText = `💫 Étourdi (${activeState.stunned} tour${activeState.stunned > 1 ? 's' : ''})`;
+        } else if (spec.id === 'zuma_boss') {
+            statusText = `❤️ ${activeState.hp}/${activeState.maxHp} PV • Tir boule 3D dans ${activeState.countdown}`;
+        } else if (spec.id === 'conveyor') {
+            statusText = '🚇 La rangée centrale glisse à chaque coup !';
+        } else if (spec.id === 'crab') {
+            statusText = `❤️ ${activeState.hp}/${activeState.maxHp} • Glace dans ${activeState.countdown}`;
+        } else if (spec.id === 'mystery') {
+            statusText = `🎁 Cadeau actif sur la grille ! (Prochain dans ${activeState.countdown})`;
+        } else {
+            statusText = `⚡ Action dans ${activeState.countdown} coup${activeState.countdown > 1 ? 's' : ''}`;
+        }
 
-        pedestalEl.classList.toggle('is-stunned', isStunned);
-        pedestalEl.classList.toggle('is-warning', !isStunned && activeState.countdown <= 1);
+        pedestalEl.classList.toggle('is-stunned', activeState.stunned > 0 || activeState.defeated);
+        pedestalEl.classList.toggle('is-warning', !activeState.defeated && activeState.stunned === 0 && activeState.countdown <= 1 && spec.id !== 'conveyor');
         pedestalEl.style.setProperty('--creature-accent', spec.accent);
 
         pedestalEl.innerHTML = `
-            <div class="creature-avatar-mini" id="creature-mini-svg">${SVGS[spec.id]}</div>
+            <div class="creature-avatar-mini" id="creature-mini-svg">${SVGS[spec.id] || SVGS.mouse}</div>
             <div class="creature-banner-info">
                 <div class="creature-banner-name">${spec.emoji} ${spec.name}</div>
                 <div class="creature-banner-status">${statusText}</div>
             </div>
-            <button type="button" class="creature-tip-btn" aria-label="Astuce personnage" title="Comment le battre ?">?</button>
+            <button type="button" class="creature-tip-btn" aria-label="Astuce défi" title="Comment le contrer ?">?</button>
         `;
 
         pedestalEl.querySelector('.creature-tip-btn')?.addEventListener('click', () => {
@@ -237,9 +414,8 @@
     }
 
     function positionBoardToken() {
-        if (!activeState || !boardTokenEl || activeState.pos == null || !gameApi) return;
-        const grid = gameApi.getGrid();
-        const tile = grid[activeState.pos.r] && grid[activeState.pos.r][activeState.pos.c];
+        if (!activeState || !boardTokenEl || !activeState.pos || !gameApi) return;
+        const tile = gameApi.getGrid()[activeState.pos.r]?.[activeState.pos.c];
         if (!tile || !tile.el) return;
         boardTokenEl.style.left = tile.el.style.left || `${activeState.pos.c * 44}px`;
         boardTokenEl.style.top = tile.el.style.top || `${activeState.pos.r * 44}px`;
@@ -248,7 +424,9 @@
     }
 
     function renderBoardToken() {
-        if (!activeState || activeState.spec.id === 'turtle') return;
+        if (!activeState) return;
+        const onBoardTypes = ['bird', 'mouse', 'rabbit', 'crab', 'mystery'];
+        if (!onBoardTypes.includes(activeState.spec.id)) return;
         const gridEl = document.getElementById('grid');
         if (!gridEl) return;
 
@@ -259,7 +437,7 @@
             gridEl.appendChild(boardTokenEl);
         }
 
-        if (activeState.stunned > 0) {
+        if (activeState.stunned > 0 || !activeState.pos) {
             boardTokenEl.classList.add('hidden');
         } else {
             boardTokenEl.classList.remove('hidden');
@@ -268,7 +446,7 @@
     }
 
     function showIntroCard(spec, force = false) {
-        const seenKey = `dabali_creature_intro_${spec.id}`;
+        const seenKey = `dabali_v5_intro_${spec.id}`;
         if (!force) {
             try {
                 if (sessionStorage.getItem(seenKey)) return;
@@ -281,7 +459,7 @@
         card.className = 'creature-intro-toast';
         card.style.setProperty('--creature-accent', spec.accent);
         card.innerHTML = `
-            <div class="creature-intro-svg">${SVGS[spec.id]}</div>
+            <div class="creature-intro-svg">${SVGS[spec.id] || SVGS.mouse}</div>
             <div class="creature-intro-body">
                 <span class="creature-intro-badge">${spec.badge}</span>
                 <h4>${spec.name}</h4>
@@ -290,9 +468,7 @@
             </div>
             <button type="button" class="creature-intro-close" aria-label="Fermer">&times;</button>
         `;
-        const dismiss = () => {
-            if (card.parentNode) card.remove();
-        };
+        const dismiss = () => { if (card.parentNode) card.remove(); };
         card.querySelector('.creature-intro-close')?.addEventListener('click', dismiss);
         card.addEventListener('click', dismiss);
         document.body.appendChild(card);
@@ -301,55 +477,72 @@
         introTimer = setTimeout(dismiss, force ? 6500 : 4800);
     }
 
-    function fireZumaProjectile(targetCell) {
-        if (!targetCell || !targetCell.tile || !targetCell.tile.el) return;
-        const mini = document.getElementById('creature-mini-svg');
+    function fireZumaBallFromCenter(targetCell) {
+        if (!targetCell || !targetCell.tile?.el || !centerBossEl) return;
+        const bossRect = centerBossEl.getBoundingClientRect();
         const targetRect = targetCell.tile.el.getBoundingClientRect();
-        const startRect = mini ? mini.getBoundingClientRect() : { left: window.innerWidth / 2, top: 120, width: 40, height: 40 };
 
-        const startX = startRect.left + startRect.width / 2;
-        const startY = startRect.top + startRect.height / 2;
+        const startX = bossRect.left + bossRect.width / 2;
+        const startY = bossRect.top + bossRect.height / 2;
         const endX = targetRect.left + targetRect.width / 2;
         const endY = targetRect.top + targetRect.height / 2;
 
-        // Orienter la tortue vers la case cible façon Zuma !
-        if (mini) {
-            const angleDeg = (Math.atan2(endY - startY, endX - startX) * 180) / Math.PI - 90;
-            mini.style.transform = `rotate(${Math.round(angleDeg)}deg) scale(1.12)`;
-            setTimeout(() => {
-                if (mini) mini.style.transform = 'rotate(0deg) scale(1)';
-            }, 650);
-        }
+        // Pivote la Tortue-Totem Zuma 3D à 360° exactement vers la cible !
+        const angleDeg = (Math.atan2(endY - startY, endX - startX) * 180) / Math.PI - 90;
+        activeState.angle = Math.round(angleDeg);
+        const rot = centerBossEl.querySelector('.zuma-rotator');
+        if (rot) rot.style.transform = `rotate(${activeState.angle}deg)`;
+        centerBossEl.classList.add('is-firing');
+        setTimeout(() => centerBossEl?.classList.remove('is-firing'), 550);
 
+        // Boule 3D lumineuse façon Zuma avec traînée de feu
         const orb = document.createElement('div');
-        orb.className = 'creature-projectile';
-        orb.textContent = '🛍️';
-        orb.style.left = `${startX - 16}px`;
-        orb.style.top = `${startY - 16}px`;
+        orb.className = 'creature-projectile zuma-orb-3d';
+        orb.style.left = `${startX - 15}px`;
+        orb.style.top = `${startY - 15}px`;
         document.body.appendChild(orb);
 
         requestAnimationFrame(() => {
-            orb.style.transform = `translate3d(${endX - startX}px, ${endY - startY}px, 0) scale(1.25) rotate(360deg)`;
+            orb.style.transform = `translate3d(${endX - startX}px, ${endY - startY}px, 0) scale(1.25) rotate(540deg)`;
         });
 
         setTimeout(() => {
             if (orb.parentNode) orb.remove();
             if (!gameApi) return;
-            gameApi.placeObstacleAt(targetCell.r, targetCell.c, 'SACHET');
-            gameApi.showFloatingText(endX, endY - 16, '🐢 TIR ZUMA !', '#FF9F1C');
-            if (window.DabaliVFX) window.DabaliVFX.burst(endX, endY, '#FF7A00', 18);
-            if (window.DabaliAudioPro) window.DabaliAudioPro.playDjembe('slap', 0, 0.7);
-        }, 460);
+            const obsType = Math.random() < 0.65 ? 'SACHET' : 'FROZEN';
+            gameApi.placeObstacleAt(targetCell.r, targetCell.c, obsType);
+            gameApi.showFloatingText(endX, endY - 16, '🐢 BOULE ZUMA ! 💥', '#FF7A00');
+            if (window.DabaliVFX) window.DabaliVFX.burst(endX, endY, '#C026D3', 20);
+            if (window.DabaliAudioPro) window.DabaliAudioPro.playDjembe('slap', 0, 0.8);
+        }, 430);
     }
 
-    function executeCreatureAction() {
-        if (!activeState || !gameApi) return;
+    function executeAction() {
+        if (!activeState || !gameApi || activeState.defeated) return;
         const spec = activeState.spec;
 
-        if (spec.id === 'turtle') {
+        if (spec.id === 'zuma_boss') {
             const target = pickRandomNormalCell();
-            if (target) fireZumaProjectile(target);
-            activeState.countdown = spec.interval;
+            if (target) fireZumaBallFromCenter(target);
+            activeState.countdown = activeState.interval;
+            renderCenterZumaBoss();
+            renderPedestalBar();
+            return;
+        }
+
+        if (spec.id === 'bird') {
+            if (activeState.pos) {
+                gameApi.placeObstacleAt(activeState.pos.r, activeState.pos.c, 'SACHET');
+                const tile = gameApi.getGrid()[activeState.pos.r]?.[activeState.pos.c];
+                if (tile?.el) {
+                    const rct = tile.el.getBoundingClientRect();
+                    gameApi.showFloatingText(rct.left + rct.width / 2, rct.top - 10, '🐦 PIQUE-ASSIETTE !', '#38BDF8');
+                }
+            }
+            const next = pickRandomNormalCell(activeState.pos);
+            if (next) activeState.pos = { r: next.r, c: next.c };
+            activeState.countdown = activeState.interval;
+            renderBoardToken();
             renderPedestalBar();
             return;
         }
@@ -357,15 +550,10 @@
         if (spec.id === 'mouse') {
             if (activeState.pos) {
                 gameApi.placeObstacleAt(activeState.pos.r, activeState.pos.c, 'CRATE');
-                const tile = gameApi.getGrid()[activeState.pos.r]?.[activeState.pos.c];
-                if (tile?.el) {
-                    const rct = tile.el.getBoundingClientRect();
-                    gameApi.showFloatingText(rct.left + rct.width / 2, rct.top - 10, '🐭 CAISSE POSÉE !', '#F59E0B');
-                }
             }
             const nextSpot = pickRandomNormalCell(activeState.pos);
             if (nextSpot) activeState.pos = { r: nextSpot.r, c: nextSpot.c };
-            activeState.countdown = spec.interval;
+            activeState.countdown = activeState.interval;
             renderBoardToken();
             renderPedestalBar();
             return;
@@ -381,10 +569,9 @@
                 if (tile?.el) {
                     const rct = tile.el.getBoundingClientRect();
                     gameApi.showFloatingText(rct.left + rct.width / 2, rct.top - 12, '🐰 HOP ! MÉLANGE !', '#EC4899');
-                    if (window.DabaliVFX) window.DabaliVFX.burst(rct.left + rct.width / 2, rct.top + rct.height / 2, '#EC4899', 14);
                 }
             }
-            activeState.countdown = spec.interval;
+            activeState.countdown = activeState.interval;
             renderBoardToken();
             renderPedestalBar();
             return;
@@ -401,38 +588,69 @@
                     nextC = Math.max(0, Math.min(size - 1, c + activeState.dir));
                 }
                 activeState.pos = { r, c: nextC };
-                const tile = gameApi.getGrid()[r]?.[nextC];
-                if (tile?.el) {
-                    const rct = tile.el.getBoundingClientRect();
-                    gameApi.showFloatingText(rct.left + rct.width / 2, rct.top - 12, '🦀 GLACE LAGUNE !', '#38BDF8');
-                }
             }
-            activeState.countdown = spec.interval;
+            activeState.countdown = activeState.interval;
             renderBoardToken();
+            renderPedestalBar();
+            return;
+        }
+
+        if (spec.id === 'monkey') {
+            const c1 = pickRandomNormalCell();
+            const c2 = pickRandomNormalCell(c1);
+            if (c1) gameApi.placeObstacleAt(c1.r, c1.c, 'SACHET');
+            if (c2) gameApi.placeObstacleAt(c2.r, c2.c, 'SACHET');
+            gameApi.showFloatingText(window.innerWidth / 2, window.innerHeight / 2 - 40, '🐒 SINGE DU BANCO ! ×2', '#F59E0B');
+            activeState.countdown = activeState.interval;
+            renderPedestalBar();
+            return;
+        }
+
+        if (spec.id === 'fire_boss') {
+            const target = pickRandomNormalCell();
+            if (target) {
+                gameApi.placeObstacleAt(target.r, target.c, 'FIRE');
+                const rct = target.tile.el.getBoundingClientRect();
+                gameApi.showFloatingText(rct.left + rct.width / 2, rct.top - 12, '🔥 BRAISE DU MAQUIS !', '#FF4500');
+            }
+            activeState.countdown = activeState.interval;
+            renderPedestalBar();
+            return;
+        }
+
+        if (spec.id === 'conveyor') {
+            if (gameApi.shiftRowRight) gameApi.shiftRowRight(3);
+            renderPedestalBar();
+            return;
+        }
+
+        if (spec.id === 'mystery') {
+            const nextSpot = pickRandomNormalCell(activeState.pos);
+            if (nextSpot) activeState.pos = { r: nextSpot.r, c: nextSpot.c };
+            activeState.countdown = activeState.interval;
+            renderBoardToken();
+            renderPedestalBar();
+            return;
+        }
+
+        if (spec.id === 'tornado') {
+            const size = gameApi.getGridSize();
+            const rr = 1 + Math.floor(Math.random() * (size - 3));
+            const cc = 1 + Math.floor(Math.random() * (size - 3));
+            gameApi.swapTwoNormalTiles(rr, cc, rr, cc + 1);
+            gameApi.swapTwoNormalTiles(rr + 1, cc, rr + 1, cc + 1);
+            gameApi.swapTwoNormalTiles(rr, cc, rr + 1, cc + 1);
+            gameApi.showFloatingText(window.innerWidth / 2, window.innerHeight / 2 - 35, '🌪️ TORNADE TROPICALE !', '#818CF8');
+            activeState.countdown = activeState.interval;
             renderPedestalBar();
         }
     }
 
-    function stepBoardCreatureBetweenActions() {
-        if (!activeState || !gameApi || activeState.stunned > 0) return;
-        const spec = activeState.spec;
-        if (spec.id === 'mouse' && activeState.pos) {
-            const size = gameApi.getGridSize();
-            const grid = gameApi.getGrid();
-            const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]].sort(() => Math.random() - 0.5);
-            for (const [dr, dc] of dirs) {
-                const nr = activeState.pos.r + dr;
-                const nc = activeState.pos.c + dc;
-                if (nr >= 0 && nr < size && nc >= 0 && nc < size) {
-                    const t = grid[nr]?.[nc];
-                    if (t && t.type && !gameApi.isObstacleId(t.type.id)) {
-                        activeState.pos = { r: nr, c: nc };
-                        renderBoardToken();
-                        break;
-                    }
-                }
-            }
-        }
+    function isAdjacentToCenterBoss(destroyedCells) {
+        if (!Array.isArray(destroyedCells)) return false;
+        return destroyedCells.some(cell =>
+            CENTER_BOSS_CELLS.some(bc => Math.abs(cell.r - bc.r) <= 1 && Math.abs(cell.c - bc.c) <= 1)
+        );
     }
 
     function isAdjacentOrSame(pos, destroyedCells) {
@@ -440,18 +658,23 @@
         return destroyedCells.some(cell => Math.abs(cell.r - pos.r) <= 1 && Math.abs(cell.c - pos.c) <= 1);
     }
 
-    function stunActiveCreature() {
+    function rewardAndStun() {
         if (!activeState || !gameApi) return;
         const spec = activeState.spec;
-        activeState.stunned = spec.stunTurns;
-        activeState.countdown = spec.interval;
+        activeState.stunned = spec.stunTurns || 3;
+        activeState.countdown = activeState.interval;
         if (spec.hp) activeState.hp = spec.hp;
 
-        gameApi.addBonusScore(spec.rewardPoints);
-        let msg = `${spec.emoji} ÉTOURDI ! +${spec.rewardPoints} PTS !`;
+        gameApi.addBonusScore(spec.rewardPoints || 150);
+        let msg = `${spec.emoji} CONTRÉ ! +${spec.rewardPoints} PTS !`;
         if (spec.bonusMoves) {
             gameApi.addBonusMoves(spec.bonusMoves);
-            msg = `🥕 CAROTTE DORÉE ! +${spec.bonusMoves} COUPS !`;
+            msg = spec.id === 'rabbit'
+                ? `🥕 CAROTTE DORÉE ! +${spec.bonusMoves} COUPS !`
+                : `🎁 CADEAU OUVERT ! +${spec.rewardPoints} PTS & +${spec.bonusMoves} COUP !`;
+        } else if (spec.bonusBooster && gameApi.addBonusBooster) {
+            gameApi.addBonusBooster(spec.bonusBooster, 1);
+            msg = `🐒 BONUS DU BANCO ! +1 💣 BOMBE !`;
         }
 
         const anchor = (boardTokenEl && !boardTokenEl.classList.contains('hidden')) ? boardTokenEl : pedestalEl;
@@ -469,45 +692,110 @@
             return CREATURE_SPECS;
         },
 
+        isCenterBossLevel,
+
         initForLevel(levelId, helpers) {
             cleanup();
             gameApi = helpers;
-            const creatureId = getCreatureTypeForLevel(levelId);
-            if (!creatureId) return;
+            const entry = getChallengeForLevel(levelId);
+            if (!entry) return;
 
-            const spec = CREATURE_SPECS[creatureId];
+            const spec = CREATURE_SPECS[entry.id];
+            const maxHp = entry.hp || spec.hp || 1;
+            const interval = entry.interval || spec.interval || 4;
+
             let startPos = null;
-            if (creatureId !== 'turtle') {
+            if (['bird', 'mouse', 'rabbit', 'crab', 'mystery'].includes(spec.id)) {
                 const picked = pickRandomNormalCell();
-                startPos = picked ? { r: picked.r, c: picked.c } : { r: 3, c: 3 };
+                startPos = picked ? { r: picked.r, c: picked.c } : { r: 2, c: 2 };
             }
 
             activeState = {
                 spec,
-                countdown: spec.interval,
+                interval,
+                countdown: interval,
                 stunned: 0,
-                hp: spec.hp || 1,
+                hp: maxHp,
+                maxHp,
+                defeated: false,
+                angle: 0,
                 pos: startPos,
                 dir: 1
             };
 
             renderPedestalBar();
-            renderBoardToken();
+            if (spec.id === 'zuma_boss') {
+                renderCenterZumaBoss();
+            } else {
+                renderBoardToken();
+            }
+
             setTimeout(() => {
                 if (activeState && activeState.spec.id === spec.id) {
                     showIntroCard(spec, false);
                 }
-            }, 600);
+            }, 650);
         },
 
         onPlayerMoveResolved({ destroyedCells = [], comboCount = 0, usedSuperCombo = false } = {}) {
-            if (!activeState || !gameApi) return;
+            if (!activeState || !gameApi || activeState.defeated) return;
             const spec = activeState.spec;
 
-            // 1. Si étourdi, décrémenter le temps de repos
+            // Mode spécial : Tapis roulant (glisse à chaque coup)
+            if (spec.id === 'conveyor') {
+                executeAction();
+                return;
+            }
+
+            // Mode BOSS CENTRAL 2x2 (Tortue Totem Zuma 3D)
+            if (spec.id === 'zuma_boss') {
+                const hitAdjacent = isAdjacentToCenterBoss(destroyedCells);
+                let damage = 0;
+                if (usedSuperCombo) damage = 3;
+                else if (comboCount >= 3) damage = 2;
+                else if (hitAdjacent || comboCount >= 2) damage = 1;
+
+                if (damage > 0) {
+                    activeState.hp = Math.max(0, activeState.hp - damage);
+                    if (centerBossEl) {
+                        centerBossEl.classList.add('is-hit');
+                        setTimeout(() => centerBossEl?.classList.remove('is-hit'), 360);
+                        const rct = centerBossEl.getBoundingClientRect();
+                        if (activeState.hp <= 0) {
+                            activeState.defeated = true;
+                            gameApi.addBonusScore(spec.rewardPoints);
+                            gameApi.showFloatingText(rct.left + rct.width / 2, rct.top, `👑 TOTEM ZUMA VAINCU ! +${spec.rewardPoints} PTS !`, '#00FF7F');
+                            if (window.DabaliVFX) window.DabaliVFX.burst(rct.left + rct.width / 2, rct.top + rct.height / 2, '#FFD700', 34);
+                            if (window.DabaliAudioPro) window.DabaliAudioPro.playDjembeRoll('victory');
+                            renderCenterZumaBoss();
+                            renderPedestalBar();
+                            return;
+                        } else {
+                            gameApi.showFloatingText(rct.left + rct.width / 2, rct.top - 6, `💥 -${damage} PV ZUMA !`, '#FFD700');
+                        }
+                    }
+                    renderCenterZumaBoss();
+                    renderPedestalBar();
+                    return;
+                }
+
+                // Pas touché ce tour -> décrémenter le tir
+                activeState.countdown -= 1;
+                if (activeState.countdown <= 0) {
+                    executeAction();
+                } else {
+                    // Petite rotation d'observation pendant la charge
+                    activeState.angle = (activeState.angle + 72) % 360;
+                    renderCenterZumaBoss();
+                    renderPedestalBar();
+                }
+                return;
+            }
+
+            // Si étourdi, on récupère un tour
             if (activeState.stunned > 0) {
                 activeState.stunned -= 1;
-                if (activeState.stunned === 0 && spec.id !== 'turtle') {
+                if (activeState.stunned === 0 && ['bird', 'mouse', 'rabbit', 'crab', 'mystery'].includes(spec.id)) {
                     const spot = pickRandomNormalCell();
                     if (spot) activeState.pos = { r: spot.r, c: spot.c };
                 }
@@ -516,39 +804,55 @@
                 return;
             }
 
-            // 2. Vérifier si le joueur a contré/touché le personnage ce tour-ci
-            let hitCreature = false;
-            if (spec.id === 'turtle') {
-                hitCreature = comboCount >= 2 || usedSuperCombo;
+            // Vérifier si contré ce tour
+            let hit = false;
+            if (['monkey', 'fire_boss', 'tornado'].includes(spec.id)) {
+                hit = comboCount >= 2 || usedSuperCombo;
             } else {
-                hitCreature = usedSuperCombo || isAdjacentOrSame(activeState.pos, destroyedCells);
+                hit = usedSuperCombo || isAdjacentOrSame(activeState.pos, destroyedCells);
             }
 
-            if (hitCreature) {
+            if (hit) {
                 const dmg = usedSuperCombo ? 2 : 1;
                 activeState.hp -= dmg;
                 if (activeState.hp <= 0) {
-                    stunActiveCreature();
-                    return;
-                } else {
-                    const rect = boardTokenEl ? boardTokenEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 200, width: 0 };
-                    gameApi.showFloatingText(rect.left + rect.width / 2, rect.top - 10, '🦀 TOUCHÉ ! Encore 1 coup !', '#FFD700');
-                    renderPedestalBar();
+                    rewardAndStun();
                     return;
                 }
+                const rect = boardTokenEl ? boardTokenEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 200, width: 0 };
+                gameApi.showFloatingText(rect.left + rect.width / 2, rect.top - 10, `${spec.emoji} TOUCHÉ ! Encore 1 coup !`, '#FFD700');
+                renderPedestalBar();
+                return;
             }
 
-            // 3. Sinon, avancer le compte à rebours du personnage
+            // Sinon, avance du compte à rebours
             activeState.countdown -= 1;
             if (activeState.countdown <= 0) {
-                executeCreatureAction();
+                executeAction();
             } else {
-                stepBoardCreatureBetweenActions();
+                if (spec.id === 'mouse' && activeState.pos) {
+                    const size = gameApi.getGridSize();
+                    const grid = gameApi.getGrid();
+                    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]].sort(() => Math.random() - 0.5);
+                    for (const [dr, dc] of dirs) {
+                        const nr = activeState.pos.r + dr;
+                        const nc = activeState.pos.c + dc;
+                        if (nr >= 0 && nr < size && nc >= 0 && nc < size) {
+                            const t = grid[nr]?.[nc];
+                            if (t && t.type && !gameApi.isObstacleId(t.type.id)) {
+                                activeState.pos = { r: nr, c: nc };
+                                renderBoardToken();
+                                break;
+                            }
+                        }
+                    }
+                }
                 renderPedestalBar();
             }
         },
 
         reposition() {
+            positionCenterBoss();
             positionBoardToken();
         },
 

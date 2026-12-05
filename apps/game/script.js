@@ -94,10 +94,10 @@ function updateFeverUI() {
 }
 
 function initCreaturesForCurrentLevel() {
-    if (!window.DabaliCreatures) return;
-    window.DabaliCreatures.initForLevel(level, {
+    const helpers = {
         getGrid: () => grid,
         getGridSize: () => GRID_SIZE,
+        getTileMetrics: () => ({ tileSize: (typeof tileSize === 'number' && tileSize > 0) ? tileSize : 40, gap: 4 }),
         isObstacleId: (id) => isObstacleId(id),
         placeObstacleAt: (r, c, key) => {
             const tile = grid[r] && grid[r][c];
@@ -119,6 +119,26 @@ function initCreaturesForCurrentLevel() {
                 t2.el?.classList.remove('pop-anim');
             }, 350);
         },
+        shiftRowRight: (rowIdx) => {
+            const row = grid[rowIdx];
+            if (!row) return;
+            const movableCols = [];
+            for (let c = 0; c < GRID_SIZE; c++) {
+                const t = row[c];
+                if (t && t.type && !isObstacleId(t.type.id)) movableCols.push(c);
+            }
+            if (movableCols.length < 2) return;
+            const lastType = row[movableCols[movableCols.length - 1]].type;
+            for (let i = movableCols.length - 1; i > 0; i--) {
+                const dest = row[movableCols[i]];
+                const src = row[movableCols[i - 1]];
+                dest.type = src.type;
+                renderTileContent(dest.el, dest.type);
+            }
+            const first = row[movableCols[0]];
+            first.type = lastType;
+            renderTileContent(first.el, first.type);
+        },
         addBonusScore: (pts) => {
             score += pts;
             updateUI();
@@ -127,10 +147,19 @@ function initCreaturesForCurrentLevel() {
             moves += extra;
             updateUI();
         },
+        addBonusBooster: (type, count = 1) => {
+            if (BOOSTER_CONFIG[type]) {
+                BOOSTER_CONFIG[type].current = Math.min(9, (BOOSTER_CONFIG[type].current || 0) + count);
+                updateBoostersUI();
+            }
+        },
         showFloatingText: (x, y, text, color) => {
             showFloatingScore(x, y, text, color);
         }
-    });
+    };
+
+    if (window.DabaliRescue) window.DabaliRescue.initForLevel(level, helpers);
+    if (window.DabaliCreatures) window.DabaliCreatures.initForLevel(level, helpers);
 }
 
 function cleanupTransientUI() {
@@ -153,6 +182,7 @@ function cleanupTransientUI() {
     });
 
     if (window.DabaliCreatures) window.DabaliCreatures.cleanup();
+    if (window.DabaliRescue) window.DabaliRescue.cleanup();
     feverTurnsRemaining = 0;
     feverTriggeredThisMove = false;
     updateFeverUI();
@@ -1531,13 +1561,13 @@ const LEVELS = [
         [1,1,1,0,0,1,1,1]
       ]
     },
-    { id: 4, moves: 30, goals: { attieke: 15, poisson: 15, piment: 15, tomate: 10 }, obstacles: { count: 5 },
+    { id: 4, moves: 30, goals: { attieke: 15, poisson: 15, piment: 15, tomate: 10 }, obstacles: { count: 4 },
       layout: [
         [1,1,1,1,1,1,1,1],
         [1,1,1,1,1,1,1,1],
-        [1,0,0,1,1,0,0,1],
-        [1,0,0,1,1,0,0,1],
         [1,1,1,1,1,1,1,1],
+        [1,1,1,0,0,1,1,1],
+        [1,1,1,0,0,1,1,1],
         [1,1,1,1,1,1,1,1],
         [1,1,1,1,1,1,1,1],
         [1,1,1,1,1,1,1,1]
@@ -3385,6 +3415,8 @@ function initGame() {
                     levelSelectOverlay.classList.remove('active');
                     setTimeout(() => {
                         levelSelectOverlay.classList.add('hidden');
+                        window.lastPlayerActionTime = Date.now();
+                        resetHintTimer();
                     }, 300);
                 }
             });
@@ -3772,9 +3804,11 @@ function startLevel(lvl, resume = false) {
             console.log("[DEBUG] Resuming game state...");
             applyThemeForLevel(level);
             modalOverlay.classList.add('hidden');
-            // Resume timer
+            // Resume timer & garantit le démarrage de la main d'aide 3D
             startTimer();
             initCreaturesForCurrentLevel();
+            window.lastPlayerActionTime = Date.now();
+            resetHintTimer();
             return;
         }
 
@@ -3896,11 +3930,11 @@ function isBlockingOverlayVisible() {
 function resetHintTimer() {
     clearTimeout(hintTimeout);
     clearHints();
+    window.lastPlayerActionTime = Date.now();
     
     if (moves > 0 && !isPaused && !isProcessing) {
         hintTimeout = setTimeout(() => {
             if (isBlockingOverlayVisible()) {
-                // Un écran/modale est encore ouvert : on réessaie automatiquement
                 resetHintTimer();
                 return;
             }
@@ -3915,6 +3949,19 @@ function resetHintTimer() {
             }
         }, 8000);
     }
+}
+
+function initHintWatchdog() {
+    if (window._dabaliHintWatchdog) clearInterval(window._dabaliHintWatchdog);
+    window._dabaliHintWatchdog = setInterval(() => {
+        if (isPaused || isProcessing || moves <= 0) return;
+        if (currentHint && document.querySelector('.hand-hint')) return;
+        if (isBlockingOverlayVisible()) return;
+        const idleMs = Date.now() - (window.lastPlayerActionTime || 0);
+        if (idleMs >= 6000 && Array.isArray(grid) && grid.length > 0) {
+            showHint();
+        }
+    }, 1000);
 }
 
 function clearHints() {
@@ -4222,47 +4269,42 @@ function applySmartHint(move) {
     const hand = document.createElement('div');
     hand.className = 'hand-hint';
 
-    // Position finger (at 15, 15) exactly at center of fromEl
-    hand.style.left = (fromCenterX - 15) + 'px';
-    hand.style.top = (fromCenterY - 15) + 'px';
+    // Position finger (at 18, 18) exactly at center of fromEl
+    hand.style.left = (fromCenterX - 18) + 'px';
+    hand.style.top = (fromCenterY - 18) + 'px';
     hand.style.setProperty('--dx', `${dx}px`);
     hand.style.setProperty('--dy', `${dy}px`);
     hand.style.setProperty('--hand-rot', `${angle}deg`);
 
-    // SVG of crisp 3D glove with glowing cyan ripple
+    // SVG Main 3D Glossy Cartoon inspirée Royal Match (doigt pointeur + manchette royale or/rouge + halo néon)
     hand.innerHTML = `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="54" height="54">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" width="68" height="68">
             <defs>
                 <radialGradient id="touchGlow" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.95"/>
-                    <stop offset="50%" stop-color="#00E5FF" stop-opacity="0.4"/>
+                    <stop offset="0%" stop-color="#00E5FF" stop-opacity="1"/>
+                    <stop offset="52%" stop-color="#FFD700" stop-opacity="0.48"/>
                     <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/>
                 </radialGradient>
-                <linearGradient id="gloveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#FFFFFF"/>
-                    <stop offset="55%" stop-color="#EDF2F7"/>
-                    <stop offset="100%" stop-color="#CBD5E1"/>
+                <linearGradient id="skin3dGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FFE0BD"/>
+                    <stop offset="55%" stop-color="#F6B98A"/>
+                    <stop offset="100%" stop-color="#D98B5F"/>
                 </linearGradient>
-                <linearGradient id="cuffGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#FF9E00"/>
-                    <stop offset="100%" stop-color="#D97706"/>
+                <linearGradient id="cuffRoyalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#EF4444"/>
+                    <stop offset="100%" stop-color="#991B1B"/>
                 </linearGradient>
             </defs>
-            <!-- Glowing touch point at fingertip -->
-            <circle cx="15" cy="15" r="14" fill="url(#touchGlow)"/>
-            <circle cx="15" cy="15" r="4.5" fill="#00E5FF"/>
-            
-            <!-- Cartoon 3D Hand Pointer -->
-            <g transform="translate(6, 6)">
-                <!-- Drop shadow -->
-                <path d="M 9 9 C 9 4, 15 4, 15 9 L 15 24 L 21 22 C 25 21, 28 24, 27 28 L 24 38 C 23 43, 17 47, 11 46 C 5 45, 3 40, 3 35 L 3 24 C 3 20, 9 20, 9 24 Z" fill="rgba(0,0,0,0.28)" transform="translate(2, 3)"/>
-                <!-- White Glove Body -->
-                <path d="M 9 7 C 9 3, 15 3, 15 7 L 15 23 C 17 21, 20 21, 22 23 C 25 25, 25 28, 23 30 L 21 32 C 23 33, 24 36, 22 38 C 20 41, 15 44, 11 44 C 6 44, 3 40, 3 35 L 3 25 C 3 21, 8 21, 9 24 Z" fill="url(#gloveGrad)" stroke="#1E293B" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
-                <!-- Finger fold lines -->
-                <path d="M 13 25 C 15 24, 18 25, 19 27" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" fill="none"/>
-                <path d="M 12 32 C 14 31, 17 32, 18 34" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" fill="none"/>
-                <!-- Orange Ivorian Cuff -->
-                <rect x="3" y="40" width="14" height="6" rx="3" fill="url(#cuffGrad)" stroke="#78350F" stroke-width="1.6"/>
+            <circle cx="18" cy="18" r="16" fill="url(#touchGlow)"/>
+            <circle cx="18" cy="18" r="5" fill="#00FFFF" stroke="#FFFFFF" stroke-width="1.8"/>
+            <g transform="translate(8, 8)">
+                <path d="M 10 9 C 10 3, 18 3, 18 9 L 18 26 L 25 24 C 30 23, 33 27, 32 32 L 29 44 C 28 50, 21 54, 14 53 C 7 52, 4 46, 4 40 L 4 27 C 4 22, 10 22, 10 27 Z" fill="rgba(0,0,0,0.32)" transform="translate(2, 4)"/>
+                <path d="M 10 7 C 10 2, 18 2, 18 7 L 18 25 C 20 22, 24 22, 27 25 C 30 27, 30 31, 28 34 L 26 36 C 28 37, 29 41, 27 44 C 24 48, 19 51, 13 51 C 7 51, 4 46, 4 40 L 4 27 C 4 23, 9 23, 10 26 Z" fill="url(#skin3dGrad)" stroke="#5C2D16" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+                <path d="M 14 10 L 14 21" stroke="rgba(255,255,255,0.65)" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M 15 28 C 18 27, 21 28, 23 30" stroke="#B4653E" stroke-width="2" stroke-linecap="round" fill="none"/>
+                <path d="M 14 36 C 17 35, 20 36, 22 38" stroke="#B4653E" stroke-width="2" stroke-linecap="round" fill="none"/>
+                <rect x="4" y="45" width="21" height="9" rx="4" fill="url(#cuffRoyalGrad)" stroke="#FFD700" stroke-width="2.2"/>
+                <circle cx="14.5" cy="49.5" r="3" fill="#38BDF8" stroke="#FFD700" stroke-width="1.3"/>
             </g>
         </svg>
     `;
@@ -4459,10 +4501,18 @@ function createGrid(obstacleCount = 0) {
         for (let r = 0; r < GRID_SIZE; r++) {
             let row = [];
             for (let c = 0; c < GRID_SIZE; c++) {
-                // If layout exists and is 0, skip creating a tile
-                if (layout && layout[r] && layout[r][c] === 0) {
+                // If layout exists and is 0, OR center 2x2 reserved for Zuma 3D Boss, skip creating a tile
+                const isCenterBossHole = window.DabaliCreatures && window.DabaliCreatures.isCenterBossLevel(level) && (r === 3 || r === 4) && (c === 3 || c === 4);
+                if ((layout && layout[r] && layout[r][c] === 0) || isCenterBossHole) {
                     const emptyEl = document.createElement('div');
                     emptyEl.className = 'tile-empty';
+                    const gap = 4;
+                    const tSize = (typeof tileSize === 'number' && tileSize > 0) ? tileSize : 40;
+                    emptyEl.style.position = 'absolute';
+                    emptyEl.style.left = `${c * (tSize + gap)}px`;
+                    emptyEl.style.top = `${r * (tSize + gap)}px`;
+                    emptyEl.style.width = `${tSize}px`;
+                    emptyEl.style.height = `${tSize}px`;
                     gridEl.appendChild(emptyEl);
                     // Create a Hole object instead of null to prevent gravity from filling it
                     row.push({
@@ -5987,7 +6037,7 @@ function causesMatch(r, c, typeId, currentRow) {
 }
 
 function isObstacleId(id) {
-    return id === 'crate' || id === 'frozen' || id === 'rock' || id === 'hole' || id === 'sachet';
+    return id === 'crate' || id === 'frozen' || id === 'rock' || id === 'hole' || id === 'sachet' || id === 'fire';
 }
 
 function isImmovable(tile) {
@@ -6291,14 +6341,16 @@ async function resolveMatchesLoop() {
         }
         feverTriggeredThisMove = false;
 
-        // Tour des Visiteurs du Garbadrome (Tortue Zuma, Souris, Lapin, Crabe)
+        // Tour des Visiteurs du Garbadrome (Totem Zuma 3D, Oiseau, Souris, Lapin, Crabe, Singe...) & Scène Sauvetage
         const levelAlreadyWon = Object.keys(currentGoals).length > 0 && Object.keys(currentGoals).every(id => (goalProgress[id] || 0) >= currentGoals[id]);
-        if (!levelAlreadyWon && moves > 0 && window.DabaliCreatures) {
-            window.DabaliCreatures.onPlayerMoveResolved({
+        if (!levelAlreadyWon && moves > 0) {
+            const turnInfo = {
                 destroyedCells: turnDestroyedCells,
                 comboCount: turnMaxCombo,
                 usedSuperCombo: turnUsedSuperCombo
-            });
+            };
+            if (window.DabaliRescue) window.DabaliRescue.onPlayerMoveResolved(turnInfo);
+            if (window.DabaliCreatures) window.DabaliCreatures.onPlayerMoveResolved(turnInfo);
         }
         turnDestroyedCells = [];
         turnMaxCombo = 0;
@@ -6993,13 +7045,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const game = new DabaliGame();
     game.init();
 
-    // Start Live Heartbeat, Offline Sync, Live Notifications Polling, Polls, Feedback, Help Guide & PWA Modal
+    // Start Live Heartbeat, Offline Sync, Live Notifications Polling, Polls, Feedback, Help Guide, PWA Modal & 3D Hint Watchdog
     initOfflineIndicator();
     initHeartbeat();
     initFeedbackSystem();
     initPollSystem();
     initHelpCombosModal();
     initPwaExperience();
+    initHintWatchdog();
     window.addEventListener('resize', () => {
         if (window.DabaliCreatures) window.DabaliCreatures.reposition();
     });
