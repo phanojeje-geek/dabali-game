@@ -1,7 +1,7 @@
 // Dabali Game v3 — Service Worker 100% Offline-First (dédié uniquement à la PWA Jeu)
-const STATIC_CACHE = 'dabali-static-v50';
-const MEDIA_CACHE = 'dabali-media-v50';
-const API_CACHE = 'dabali-api-v50';
+const STATIC_CACHE = 'dabali-static-v51';
+const MEDIA_CACHE = 'dabali-media-v51';
+const API_CACHE = 'dabali-api-v51';
 
 const CORE_ASSETS = [
   '/',
@@ -10,6 +10,7 @@ const CORE_ASSETS = [
   '/script.js',
   '/vfx-engine.js',
   '/lottie-fx.js',
+  '/audio-pro.js',
   '/manifest.json',
   '/assets/icone_dabali.png',
   '/assets/icone_dabali_192.png',
@@ -25,6 +26,20 @@ const CORE_ASSETS = [
   '/assets/sprites/piment.svg',
   '/assets/sprites/oignon.svg',
   '/assets/sprites/tomate.svg',
+  '/assets/audio/voices/voice_youpi.mp3',
+  '/assets/audio/voices/voice_waouh.mp3',
+  '/assets/audio/voices/voice_doux_de.mp3',
+  '/assets/audio/voices/voice_gate.mp3',
+  '/assets/audio/voices/voice_garba_royal.mp3',
+  '/assets/audio/voices/voice_abidjan_fever.mp3',
+  '/assets/audio/voices/voice_bon_dabali.mp3',
+  '/assets/audio/voices/voice_super_combo.mp3',
+  '/assets/audio/voices/voice_victoire.mp3',
+  '/assets/audio/voices/voice_bravo_chef.mp3',
+  '/assets/audio/voices/voice_bonus_temps.mp3',
+  '/assets/audio/voices/voice_code_promo.mp3',
+  '/assets/audio/voices/voice_dommage.mp3',
+  '/assets/audio/voices/voice_bienvenue.mp3',
   '/data/game_config.json'
 ];
 

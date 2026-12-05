@@ -2130,7 +2130,14 @@ const soundManager = {
         osc.start();
         osc.stop(soundCtx.currentTime + duration);
     },
-    playClick: () => soundManager.playTone(400, "sine", 0.1),
+    playClick: () => {
+        if (window.DabaliAudioPro) {
+            window.DabaliAudioPro.playDjembe('tone', 0, 0.45);
+            window.DabaliAudioPro.playShekere(0, 0.35);
+            return;
+        }
+        soundManager.playTone(400, "sine", 0.1);
+    },
     playBubblePop: (pitchScale = 1) => {
         if (!isSoundOn || soundVolume <= 0 || !ensureAudioContextReady()) return;
         const now = soundCtx.currentTime;
@@ -2161,20 +2168,27 @@ const soundManager = {
         osc.start(now);
         osc.stop(now + 0.17);
     },
-    playMatch: (comboMultiplier = 1) => {
+    playMatch: (comboMultiplier = 1, matchSize = 3) => {
         if (!isSoundOn || soundVolume <= 0) return;
         const step = Math.max(1, comboMultiplier || 1);
         const noteIdx = Math.min(step - 1, PENTATONIC_SCALE.length - 1);
         const freq = PENTATONIC_SCALE[noteIdx];
-        // Pop cristallin Candy Crush + Balafon pentatonique ascendant + Djembé sur cascades
         soundManager.playBubblePop(1 + (noteIdx * 0.09));
+        if (window.DabaliAudioPro) {
+            window.DabaliAudioPro.playBalafonNote(freq, 0, 0.95);
+            window.DabaliAudioPro.playBalafonNote(freq * 1.5, 0.055, 0.7);
+            window.DabaliAudioPro.playShekere(0.02, 0.45);
+            if (step === 1 && matchSize <= 3) {
+                window.DabaliAudioPro.playDjembe('tone', 0, 0.55);
+            } else {
+                window.DabaliAudioPro.playComboVoiceForCount(step, matchSize);
+            }
+            return;
+        }
         soundManager.playTone(freq, "triangle", 0.16);
         setTimeout(() => soundManager.playTone(freq * 1.5, "sine", 0.2), 55);
         if (step >= 2) {
             soundManager.playDjembeHit(step >= 3);
-        }
-        if (step >= 4) {
-            setTimeout(() => soundManager.playTone(freq * 2, "triangle", 0.24), 110);
         }
     },
     playLaserShoot: () => {
@@ -2252,18 +2266,35 @@ const soundManager = {
     },
     playColorBombMega: () => {
         if (!isSoundOn || soundVolume <= 0) return;
+        if (window.DabaliAudioPro) {
+            window.DabaliAudioPro.playDjembeRoll('combo');
+            window.DabaliAudioPro.playBalafonChord([523.25, 659.25, 783.99, 1046.50]);
+            window.DabaliAudioPro.playVoice('super_combo');
+            return;
+        }
         const chord = [523.25, 659.25, 783.99, 1046.50];
         chord.forEach((f, i) => {
             setTimeout(() => soundManager.playTone(f, "triangle", 0.35), i * 75);
         });
     },
     playBonDabali: () => {
+        if (window.DabaliAudioPro) {
+            window.DabaliAudioPro.playDjembeRoll('combo');
+            window.DabaliAudioPro.playBalafonChord([587.33, 783.99, 1046.50]);
+            window.DabaliAudioPro.playVoice('bon_dabali');
+            return;
+        }
         soundManager.playTone(400, "square", 0.1);
         setTimeout(() => soundManager.playTone(600, "square", 0.1), 100);
         setTimeout(() => soundManager.playTone(800, "square", 0.1), 200);
         setTimeout(() => soundManager.playTone(1000, "square", 0.4), 300);
     },
     playWin: () => {
+        if (window.DabaliAudioPro) {
+            window.DabaliAudioPro.playDjembeRoll('victory');
+            window.DabaliAudioPro.playVoice('victoire', { force: true });
+            return;
+        }
         [300, 400, 500, 600, 800].forEach((f, i) => setTimeout(() => soundManager.playTone(f, "triangle", 0.2), i * 100));
     },
     playError: () => {
@@ -2279,12 +2310,25 @@ const soundManager = {
         setTimeout(() => soundManager.playTone(720, "triangle", 0.14), 100);
     },
     playPromoSuccess: () => {
+        if (window.DabaliAudioPro) {
+            window.DabaliAudioPro.playDjembeRoll('combo');
+            window.DabaliAudioPro.playBalafonChord([523.25, 659.25, 783.99, 1046.50]);
+            window.DabaliAudioPro.playVoice('youpi');
+            return;
+        }
         soundManager.playTone(550, "square", 0.1);
         setTimeout(() => soundManager.playTone(750, "square", 0.14), 90);
         setTimeout(() => soundManager.playTone(950, "square", 0.16), 180);
     },
     playBonusTime: () => {
         if (!isSoundOn || soundVolume <= 0) return;
+        if (window.DabaliAudioPro) {
+            window.DabaliAudioPro.playAgogo(true, 0);
+            window.DabaliAudioPro.playAgogo(false, 0.10);
+            window.DabaliAudioPro.playDjembe('slap', 0.16, 0.9);
+            window.DabaliAudioPro.playVoice('bonus_temps');
+            return;
+        }
         const freqs = [440, 554, 659, 880, 1108];
         freqs.forEach((f, i) => {
             setTimeout(() => soundManager.playTone(f, "triangle", 0.16), i * 70);
@@ -2520,6 +2564,7 @@ async function redeemPromoCode() {
     usedCodes.push(raw);
     localStorage.setItem(STORAGE_KEYS.usedPromoCodes, JSON.stringify(usedCodes));
     soundManager.playPromoSuccess();
+    if (window.DabaliAudioPro) window.DabaliAudioPro.playVoice('code_promo', { force: true });
     vibrate([80, 40, 80, 40, 120]);
     if (window.DabaliLottie) window.DabaliLottie.playGiftSparkle();
     if (window.DabaliVFX) window.DabaliVFX.megaExplosion(window.innerWidth / 2, window.innerHeight * 0.45, 0.9);
@@ -5830,7 +5875,7 @@ async function processMatches(matchResult) {
         triggerShake("light");
     }
     
-    soundManager.playMatch(comboCount || 1);
+    soundManager.playMatch(comboCount || 1, matches.length);
     setAvatarMood("happy");
     
     // Floating score pop
@@ -6246,6 +6291,10 @@ function checkGameEnd() {
     if (moves <= 0) {
         clearInterval(timerInterval); // Stop Timer
         cleanupTransientUI();
+        if (window.DabaliAudioPro) {
+            window.DabaliAudioPro.playDjembe('bass', 0, 0.9);
+            window.DabaliAudioPro.playVoice('dommage', { force: true });
+        }
         setTimeout(() => {
             document.getElementById('modal-title').innerText = "Plus de mouvements !";
             document.getElementById('modal-message').innerText = `Dommage ${playerName}, tu n'as plus de mouvements.`;
@@ -6401,6 +6450,10 @@ window.addEventListener('online', () => {
 });
 
 function proceedAfterSplash() {
+    if (window.DabaliAudioPro) {
+        window.DabaliAudioPro.playDjembeRoll('combo');
+        window.DabaliAudioPro.playVoice('bienvenue', { force: true });
+    }
     if (isMusicOn) {
         setTimeout(() => ambientSynth.startLoop(), 500);
     }
