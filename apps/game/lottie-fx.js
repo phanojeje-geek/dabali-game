@@ -81,6 +81,7 @@
   }
 
   function playAt(x, y, colorRgb, size = 220) {
+    if (window.DABALI_RUNTIME_FX && window.DABALI_RUNTIME_FX.lottieEnabled === false) return false;
     if (typeof window.lottie === 'undefined') return false;
     const holder = document.createElement('div');
     holder.style.cssText = `position:fixed;left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px;pointer-events:none;z-index:9995;`;

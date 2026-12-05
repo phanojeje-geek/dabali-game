@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "node scripts/dev-monorepo.js",
     "cap:sync": "npx cap sync android",
-    "cap:build": "npm run cap:sync && cd android && ./gradlew assembleDebug",
+    "cap:build": "node scripts/build-apk.js",
+    "cap:build:release": "node scripts/build-apk.js --release",
     "cap:open": "npx cap open android"
   },
   "keywords": [

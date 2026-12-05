@@ -2755,8 +2755,56 @@ async function fetchDynamicGameConfig() {
     }
 }
 
+function applyDynamicMusicConfig(musicCfg) {
+    if (!musicCfg || typeof musicCfg !== 'object' || typeof ambientSynth === 'undefined') return;
+    if (musicCfg.enabled === false) {
+        ambientSynth.stop();
+        return;
+    }
+
+    const disabledSet = new Set(Array.isArray(musicCfg.disabledBuiltIns) ? musicCfg.disabledBuiltIns : []);
+    const builtIns = MUSIC_TRACKS.filter(src => !disabledSet.has(src));
+    const remoteTracks = (navigator.onLine && Array.isArray(musicCfg.customTracks))
+        ? musicCfg.customTracks.filter(t => t && t.enabled !== false && safeExternalUrl(t.url)).map(t => t.url.trim())
+        : [];
+
+    let merged = [...remoteTracks, ...builtIns];
+    if (merged.length === 0) merged = [...MUSIC_TRACKS];
+
+    const featured = typeof musicCfg.featuredTrack === 'string' ? musicCfg.featuredTrack.trim() : '';
+    const featuredUsable = featured && (featured.startsWith('assets/') || (navigator.onLine && safeExternalUrl(featured)));
+    if (featuredUsable) {
+        merged = [featured, ...merged.filter(src => src !== featured)];
+    }
+
+    const previousFirst = ambientSynth.tracks[0];
+    ambientSynth.tracks = merged;
+
+    // Si une nouvelle piste vedette est définie par l'Admin pendant que la musique tourne, on bascule en direct !
+    if (featuredUsable && featured !== previousFirst && ambientSynth.isPlaying && isMusicOn) {
+        ambientSynth.playTrack(0);
+    }
+}
+
+function applyDynamicVfxConfig(vfxCfg) {
+    const clean = {
+        intensity: (vfxCfg && ['normal', 'turbo', 'festif'].includes(vfxCfg.intensity)) ? vfxCfg.intensity : 'turbo',
+        theme: (vfxCfg && ['classic', 'maquis_night', 'independance', 'fete_or'].includes(vfxCfg.theme)) ? vfxCfg.theme : 'classic',
+        voicesEnabled: !vfxCfg || vfxCfg.voicesEnabled !== false,
+        djembeEnabled: !vfxCfg || vfxCfg.djembeEnabled !== false,
+        lottieEnabled: !vfxCfg || vfxCfg.lottieEnabled !== false
+    };
+    window.DABALI_RUNTIME_FX = clean;
+    if (document.body) {
+        document.body.dataset.themeEvent = clean.theme;
+    }
+}
+
 function applyDynamicConfig(config, fromCache = false) {
     const platform = getAppPlatform();
+
+    if (config.music) applyDynamicMusicConfig(config.music);
+    if (config.vfx) applyDynamicVfxConfig(config.vfx);
 
     if (config.customLevels && Array.isArray(config.customLevels)) {
         config.customLevels.forEach(customLvl => {
@@ -2850,14 +2898,32 @@ function showAdForLevel(completedLevel) {
 
     const ad = activeAds[Math.floor(Math.random() * activeAds.length)];
     const validLink = safeExternalUrl(ad.link);
+    const modalTitleEl = adModalOverlay.querySelector('.modal-title');
+    if (modalTitleEl) {
+        modalTitleEl.textContent = ad.popupTitle || 'Partenaire Officiel Dabali 🇨🇮';
+    }
     adPartnerNameEl.innerText = String(ad.partner || 'Partenaire Dabali');
     adCodeHintEl.innerHTML = `
-        <div style="font-size:0.95rem; margin-bottom:10px; color:#FFF8DC; line-height:1.4;">${escapeHtml(ad.text)}</div>
-        ${ad.code ? `<div style="color:#FFD700; font-weight:bold; margin-bottom:12px;">Code Promo : <strong style="font-size:1.1rem;">${escapeHtml(ad.code)}</strong></div>` : ''}
-        ${validLink ? `<a href="${escapeHtml(validLink)}" target="_blank" rel="noopener noreferrer" class="modal-btn" style="background:#25D366; color:#FFF; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 18px; border-radius:14px; margin-bottom:12px; font-weight:bold; box-shadow:0 4px 12px rgba(37,211,102,0.4);"><i class="fab fa-whatsapp"></i> Visiter le Partenaire</a>` : ''}
+        <div class="ad-body-text">${escapeHtml(ad.text)}</div>
+        ${ad.code ? `<div class="ad-promo-pill">Code Promo : <strong>${escapeHtml(ad.code)}</strong></div>` : ''}
+        ${validLink ? `<a href="${escapeHtml(validLink)}" target="_blank" rel="noopener noreferrer" class="modal-btn ad-cta-link"><i class="fab fa-whatsapp"></i> ${escapeHtml(ad.ctaLabel || 'Visiter le Partenaire')}</a>` : ''}
     `;
 
-    let remaining = 5;
+    if (adCopyBtn) {
+        adCopyBtn.style.display = ad.code ? 'inline-flex' : 'none';
+        adCopyBtn.textContent = 'Copier le code';
+        adCopyBtn.onclick = () => {
+            if (!ad.code) return;
+            navigator.clipboard?.writeText(ad.code).then(() => {
+                adCopyBtn.textContent = 'Code copié ! ✅';
+                soundManager.playClick();
+            }).catch(() => {
+                adCopyBtn.textContent = `Code : ${ad.code}`;
+            });
+        };
+    }
+
+    let remaining = Math.min(15, Math.max(2, parseInt(ad.countdownSeconds, 10) || 5));
     adCountdownEl.innerText = String(remaining);
     adContinueBtn.disabled = true;
     soundManager.playAdStart();

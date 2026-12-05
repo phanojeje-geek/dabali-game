@@ -4,7 +4,7 @@
 import {
   setCorsHeaders,
   checkRateLimit,
-  isAdminAuthenticated,
+  requireRole,
   parseJsonBody,
   isValidUuid,
   isValidSafeId,
@@ -51,7 +51,7 @@ export default async function handler(req, res) {
 
   // GET: Si admin -> tous les sondages + votes; si public -> sondages actifs uniquement
   if (req.method === 'GET') {
-    const isAdmin = isAdminAuthenticated(req).ok;
+    const isAdmin = requireRole(req, ['admin', 'editor']).ok;
     const query = isAdmin
       ? 'polls?select=*&order=created_at.desc&limit=50'
       : 'polls?active=eq.true&select=*&order=created_at.desc&limit=5';
@@ -129,8 +129,8 @@ export default async function handler(req, res) {
       return res.status(201).json({ success: true, saved: 'local' });
     }
 
-    // 2. Création d'un sondage (ADMIN UNIQUEMENT)
-    const auth = isAdminAuthenticated(req);
+    // 2. Création d'un sondage (ADMIN & ÉDITEUR)
+    const auth = requireRole(req, ['admin', 'editor']);
     if (!auth.ok) {
       return res.status(auth.status).json({ error: auth.error });
     }
@@ -174,9 +174,9 @@ export default async function handler(req, res) {
     return res.status(201).json({ success: true, saved: 'local', poll: created });
   }
 
-  // PATCH: Activer/désactiver un sondage (ADMIN)
+  // PATCH: Activer/désactiver un sondage (ADMIN & ÉDITEUR)
   if (req.method === 'PATCH') {
-    const auth = isAdminAuthenticated(req);
+    const auth = requireRole(req, ['admin', 'editor']);
     if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
 
     const body = parseJsonBody(req);
@@ -201,9 +201,9 @@ export default async function handler(req, res) {
     return res.status(200).json({ success: true });
   }
 
-  // DELETE: Supprimer un sondage (ADMIN)
+  // DELETE: Supprimer un sondage (SUPER-ADMIN UNIQUEMENT)
   if (req.method === 'DELETE') {
-    const auth = isAdminAuthenticated(req);
+    const auth = requireRole(req, ['admin']);
     if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
 
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);

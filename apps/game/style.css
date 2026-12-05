@@ -3733,3 +3733,84 @@ input:checked + .slider:before { transform: translateX(26px); }
     font-weight: 800;
     text-transform: uppercase;
 }
+
+
+/* Pop-up Sponsor / Partenaire haute lisibilité (contraste garanti Jour & Nuit) */
+#ad-modal-overlay .modal-content {
+    background: linear-gradient(160deg, #13203d 0%, #0b1325 100%) !important;
+    color: #f8fafc !important;
+    border: 2px solid rgba(255, 215, 0, 0.65) !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 25px rgba(255, 165, 0, 0.25) !important;
+}
+
+#ad-modal-overlay .modal-title {
+    color: #ffd700 !important;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+#ad-modal-overlay #ad-partner-name {
+    color: #38bdf8 !important;
+    font-weight: 800;
+    font-size: 1.08rem;
+    margin-bottom: 6px;
+}
+
+#ad-modal-overlay .ad-body-text {
+    font-size: 0.96rem;
+    line-height: 1.48;
+    color: #f1f5f9;
+    margin: 8px 0 12px;
+}
+
+#ad-modal-overlay .ad-promo-pill {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 12px;
+    background: rgba(255, 215, 0, 0.16);
+    border: 1px dashed #ffd700;
+    color: #fde047;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+#ad-modal-overlay .ad-promo-pill strong {
+    color: #ffffff;
+    font-size: 1.08rem;
+    letter-spacing: 0.6px;
+}
+
+#ad-modal-overlay .ad-cta-link {
+    background: linear-gradient(135deg, #25d366, #128c7e) !important;
+    color: #ffffff !important;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    font-weight: 800;
+    box-shadow: 0 6px 16px rgba(37, 211, 102, 0.4);
+}
+
+#ad-modal-overlay .modal-message {
+    color: #cbd5e1 !important;
+}
+
+
+/* Thèmes événementiels pilotables No-Code depuis l'Admin */
+body[data-theme-event="maquis_night"] #game-board {
+    box-shadow: 0 0 36px rgba(168, 85, 247, 0.55), inset 0 0 24px rgba(56, 189, 248, 0.25) !important;
+    border-color: rgba(192, 132, 252, 0.7) !important;
+}
+
+body[data-theme-event="independance"] #header {
+    border-bottom: 3px solid #ff7a00 !important;
+    box-shadow: 0 6px 24px rgba(0, 154, 68, 0.4) !important;
+}
+
+body[data-theme-event="fete_or"] #game-board {
+    box-shadow: 0 0 42px rgba(255, 215, 0, 0.65), inset 0 0 26px rgba(255, 165, 0, 0.3) !important;
+    border: 2px solid #ffd700 !important;
+}

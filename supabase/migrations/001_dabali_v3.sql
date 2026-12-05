@@ -153,6 +153,7 @@ CREATE POLICY "Public read active polls" ON public.polls
     FOR SELECT TO anon, authenticated USING (active = true);
 
 -- Insertions publiques contrôlées (feedbacks et votes uniquement)
+DROP POLICY IF EXISTS "Controlled public insert feedbacks" ON public.feedbacks;
 CREATE POLICY "Controlled public insert feedbacks" ON public.feedbacks
     FOR INSERT TO anon, authenticated
     WITH CHECK (

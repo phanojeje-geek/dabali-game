@@ -100,11 +100,19 @@
     wakeLoop();
   }
 
+  function getIntensityScale() {
+    const mode = window.DABALI_RUNTIME_FX?.intensity || 'turbo';
+    if (mode === 'normal') return 0.65;
+    if (mode === 'festif') return 1.5;
+    return 1.0;
+  }
+
   function burstTile(tileEl, ingredientId = 'default', intensity = 1) {
+    const scale = intensity * getIntensityScale();
     const { x, y } = getElementCenter(tileEl);
     const palette = INGREDIENT_COLORS[ingredientId] || INGREDIENT_COLORS.default;
-    burstBubbles(x, y, ingredientId, Math.round(12 * intensity));
-    shockwave(x, y, palette[0], 42 * intensity, false);
+    burstBubbles(x, y, ingredientId, Math.max(6, Math.round(12 * scale)));
+    shockwave(x, y, palette[0], 42 * scale, false);
   }
 
   function shockwave(x, y, color = '#ffd700', maxRadius = 110, doubleRing = true) {

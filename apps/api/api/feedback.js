@@ -4,7 +4,7 @@
 import {
   setCorsHeaders,
   checkRateLimit,
-  isAdminAuthenticated,
+  requireRole,
   parseJsonBody,
   isValidUuid,
   isValidSafeId,
@@ -21,9 +21,9 @@ export default async function handler(req, res) {
     return res.status(200).end();
   }
 
-  // GET: Liste des avis (STRICTEMENT ADMIN)
+  // GET: Liste des avis (Admin & Éditeur)
   if (req.method === 'GET') {
-    const auth = isAdminAuthenticated(req);
+    const auth = requireRole(req, ['admin', 'editor']);
     if (!auth.ok) {
       return res.status(auth.status).json({ error: auth.error });
     }
@@ -93,9 +93,9 @@ export default async function handler(req, res) {
     return res.status(201).json({ success: true, saved: 'local', feedback: localEntry });
   }
 
-  // PATCH: Mettre à jour le statut d'un avis (STRICTEMENT ADMIN + Validation ID)
+  // PATCH: Mettre à jour le statut d'un avis (Admin & Éditeur)
   if (req.method === 'PATCH') {
-    const auth = isAdminAuthenticated(req);
+    const auth = requireRole(req, ['admin', 'editor']);
     if (!auth.ok) {
       return res.status(auth.status).json({ error: auth.error });
     }
@@ -129,9 +129,9 @@ export default async function handler(req, res) {
     return res.status(404).json({ error: 'Avis non trouvé.' });
   }
 
-  // DELETE: Supprimer un avis (STRICTEMENT ADMIN + Validation ID)
+  // DELETE: Supprimer un avis (SUPER-ADMIN UNIQUEMENT)
   if (req.method === 'DELETE') {
-    const auth = isAdminAuthenticated(req);
+    const auth = requireRole(req, ['admin']);
     if (!auth.ok) {
       return res.status(auth.status).json({ error: auth.error });
     }

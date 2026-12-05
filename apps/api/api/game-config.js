@@ -1,17 +1,33 @@
 // Vercel Serverless Function: /api/game-config
-// Configuration dynamique persistée dans Supabase (annonces, sponsors/pop-ups, niveaux No-Code, sondage actif)
+// Configuration dynamique v3.1 : Annonces, Pop-ups Sponsors, Niveaux No-Code, Musique Live (PWA+APK) & Effets VFX
+// RBAC : Super-Admin peut tout modifier ; Éditeur peut modifier Niveaux, Annonces, Musique & VFX (Sponsors verrouillés Super-Admin)
 
 import {
   setCorsHeaders,
-  isAdminAuthenticated,
+  requireRole,
   parseJsonBody,
   sanitizeText,
   isValidHttpsUrl
 } from './_lib/security.js';
 import { supabaseFetch } from './_lib/supabase.js';
 
+const DEFAULT_MUSIC = {
+  enabled: true,
+  featuredTrack: '',
+  disabledBuiltIns: [],
+  customTracks: []
+};
+
+const DEFAULT_VFX = {
+  intensity: 'turbo',
+  theme: 'classic',
+  voicesEnabled: true,
+  djembeEnabled: true,
+  lottieEnabled: true
+};
+
 const DEFAULT_CONFIG = {
-  version: '3.0.0',
+  version: '3.1.0',
   updatedAt: new Date().toISOString(),
   announcement: {
     enabled: true,
@@ -24,6 +40,9 @@ const DEFAULT_CONFIG = {
   ads: [
     {
       id: 'ad-default-1',
+      popupTitle: 'Partenaire Officiel Dabali 🇨🇮',
+      ctaLabel: 'Commander sur WhatsApp',
+      countdownSeconds: 5,
       partner: 'Garba Palace Abidjan',
       text: 'Le meilleur Garba chaud de Cocody ! Commandez direct sur WhatsApp avec -15%',
       code: 'GARBA15',
@@ -35,10 +54,11 @@ const DEFAULT_CONFIG = {
     }
   ],
   customLevels: [],
+  music: DEFAULT_MUSIC,
+  vfx: DEFAULT_VFX,
   activePoll: null
 };
 
-// Cache mémoire de secours uniquement si Supabase n'est pas encore migré
 let fallbackConfig = null;
 
 function validateAnnouncement(raw) {
@@ -54,6 +74,43 @@ function validateAnnouncement(raw) {
   };
 }
 
+function validateMusic(raw) {
+  if (!raw || typeof raw !== 'object') return DEFAULT_MUSIC;
+  const disabledBuiltIns = Array.isArray(raw.disabledBuiltIns)
+    ? raw.disabledBuiltIns.map(s => sanitizeText(String(s), 120)).filter(Boolean).slice(0, 20)
+    : [];
+  const customTracks = Array.isArray(raw.customTracks)
+    ? raw.customTracks
+        .filter(t => t && isValidHttpsUrl(t.url))
+        .slice(0, 15)
+        .map((t, idx) => ({
+          id: sanitizeText(String(t.id || `track-${Date.now()}-${idx}`), 50),
+          title: sanitizeText(t.title || `Piste Perso ${idx + 1}`, 70),
+          url: t.url.trim(),
+          enabled: t.enabled !== false
+        }))
+    : [];
+  const rawFeat = sanitizeText(raw.featuredTrack || '', 300);
+  const featuredTrack = rawFeat && (rawFeat.startsWith('assets/') || isValidHttpsUrl(rawFeat)) ? rawFeat : '';
+  return {
+    enabled: raw.enabled !== false,
+    featuredTrack,
+    disabledBuiltIns,
+    customTracks
+  };
+}
+
+function validateVfx(raw) {
+  if (!raw || typeof raw !== 'object') return DEFAULT_VFX;
+  return {
+    intensity: ['normal', 'turbo', 'festif'].includes(raw.intensity) ? raw.intensity : 'turbo',
+    theme: ['classic', 'maquis_night', 'independance', 'fete_or'].includes(raw.theme) ? raw.theme : 'classic',
+    voicesEnabled: raw.voicesEnabled !== false,
+    djembeEnabled: raw.djembeEnabled !== false,
+    lottieEnabled: raw.lottieEnabled !== false
+  };
+}
+
 function validateAds(list) {
   if (!Array.isArray(list)) return [];
   return list.slice(0, 30).map((ad, idx) => {
@@ -65,6 +122,9 @@ function validateAds(list) {
     const safeBanner = rawBanner && (rawBanner.startsWith('assets/') || isValidHttpsUrl(rawBanner)) ? rawBanner : '';
     return {
       id: sanitizeText(String(ad?.id || `ad-${Date.now()}-${idx}`), 60),
+      popupTitle: sanitizeText(ad?.popupTitle || ad?.popup_title || 'Partenaire Officiel Dabali 🇨🇮', 80),
+      ctaLabel: sanitizeText(ad?.ctaLabel || ad?.cta_label || 'Visiter le Partenaire', 40),
+      countdownSeconds: Math.min(15, Math.max(2, parseInt(ad?.countdownSeconds || ad?.countdown_seconds, 10) || 5)),
       partner: sanitizeText(ad?.partner || 'Partenaire Dabali', 80),
       text: sanitizeText(ad?.text || '', 300),
       code: sanitizeText(ad?.code || '', 32).toUpperCase(),
@@ -137,6 +197,9 @@ async function readConfigFromSupabase(platform = 'all') {
 
   const ads = sponsorsRows.map(s => ({
     id: s.id,
+    popupTitle: s.popup_title || 'Partenaire Officiel Dabali 🇨🇮',
+    ctaLabel: s.cta_label || 'Visiter le Partenaire',
+    countdownSeconds: s.countdown_seconds || 5,
     partner: s.partner,
     text: s.text,
     code: s.code || '',
@@ -173,9 +236,11 @@ async function readConfigFromSupabase(platform = 'all') {
 
   return {
     source: 'supabase',
-    version: settingsRow?.version || '3.0.0',
+    version: settingsRow?.version || '3.1.0',
     updatedAt: settingsRow?.updated_at || new Date().toISOString(),
     announcement: settingsRow?.announcement || DEFAULT_CONFIG.announcement,
+    music: settingsRow?.music_config || DEFAULT_MUSIC,
+    vfx: settingsRow?.vfx_config || DEFAULT_VFX,
     ads: ads.length > 0 ? ads : (settingsRow ? [] : DEFAULT_CONFIG.ads),
     customLevels,
     activePoll
@@ -189,14 +254,12 @@ export default async function handler(req, res) {
     return res.status(200).end();
   }
 
-  // GET: Public — lu par la PWA, l'APK Android et le Dashboard Admin
   if (req.method === 'GET') {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     const platform = ['pwa', 'apk', 'web'].includes(url.searchParams.get('platform'))
       ? url.searchParams.get('platform')
       : 'all';
 
-    // Cache court CDN pour absorber le trafic jeu tout en restant réactif
     res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
 
     const dbConfig = await readConfigFromSupabase(platform);
@@ -208,9 +271,8 @@ export default async function handler(req, res) {
     return res.status(200).json({ source: 'fallback', ...base });
   }
 
-  // POST: STRICTEMENT RÉSERVÉ À L'ADMIN AUTHENTIFIÉ
   if (req.method === 'POST') {
-    const auth = isAdminAuthenticated(req);
+    const auth = requireRole(req, ['admin', 'editor']);
     if (!auth.ok) {
       return res.status(auth.status).json({ error: auth.error });
     }
@@ -220,22 +282,29 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Corps de requête JSON invalide.' });
     }
 
-    const announcement = validateAnnouncement(body.announcement);
-    const ads = validateAds(body.ads);
-    const customLevels = validateCustomLevels(body.customLevels);
-    const updatedAt = new Date().toISOString();
+    const existing = (await readConfigFromSupabase('all')) || fallbackConfig || DEFAULT_CONFIG;
+    const announcement = validateAnnouncement(body.announcement ?? existing.announcement);
+    const music = validateMusic(body.music ?? existing.music);
+    const vfx = validateVfx(body.vfx ?? existing.vfx);
+    const customLevels = validateCustomLevels(body.customLevels ?? existing.customLevels);
+    // Sécurité RBAC : seul le Super-Admin peut modifier les sponsors / liens publicitaires !
+    const ads = auth.role === 'admin'
+      ? validateAds(body.ads ?? existing.ads)
+      : existing.ads;
 
+    const updatedAt = new Date().toISOString();
     let savedToSupabase = false;
     const warnings = [];
 
-    // 1. Sauvegarder game_settings
     const settingsSave = await supabaseFetch('game_settings?on_conflict=id', {
       method: 'POST',
       prefer: 'resolution=merge-duplicates,return=representation',
       body: {
         id: 'global',
-        version: '3.0.0',
+        version: '3.1.0',
         announcement,
+        music_config: music,
+        vfx_config: vfx,
         updated_at: updatedAt
       }
     });
@@ -243,25 +312,28 @@ export default async function handler(req, res) {
     if (settingsSave.ok) {
       savedToSupabase = true;
 
-      // 2. Synchroniser sponsors (remplacement propre)
-      await supabaseFetch('sponsors?id=not.is.null', { method: 'DELETE' });
-      if (ads.length > 0) {
-        const sponsorsPayload = ads.map(a => ({
-          partner: a.partner,
-          text: a.text,
-          code: a.code,
-          link: a.link,
-          banner_url: a.bannerUrl,
-          frequency: a.frequency,
-          target_platform: a.targetPlatform,
-          enabled: a.enabled,
-          updated_at: updatedAt
-        }));
-        const spRes = await supabaseFetch('sponsors', { method: 'POST', body: sponsorsPayload });
-        if (!spRes.ok) warnings.push(`Sponsors: ${spRes.error}`);
+      if (auth.role === 'admin') {
+        await supabaseFetch('sponsors?id=not.is.null', { method: 'DELETE' });
+        if (ads.length > 0) {
+          const sponsorsPayload = ads.map(a => ({
+            popup_title: a.popupTitle,
+            cta_label: a.ctaLabel,
+            countdown_seconds: a.countdownSeconds,
+            partner: a.partner,
+            text: a.text,
+            code: a.code,
+            link: a.link,
+            banner_url: a.bannerUrl,
+            frequency: a.frequency,
+            target_platform: a.targetPlatform,
+            enabled: a.enabled,
+            updated_at: updatedAt
+          }));
+          const spRes = await supabaseFetch('sponsors', { method: 'POST', body: sponsorsPayload });
+          if (!spRes.ok) warnings.push(`Sponsors: ${spRes.error}`);
+        }
       }
 
-      // 3. Synchroniser custom_levels
       await supabaseFetch('custom_levels?id=not.is.null', { method: 'DELETE' });
       if (customLevels.length > 0) {
         const levelsPayload = customLevels.map(l => ({
@@ -281,24 +353,27 @@ export default async function handler(req, res) {
         if (!lvlRes.ok) warnings.push(`Niveaux: ${lvlRes.error}`);
       }
     } else if (!settingsSave.skipped) {
-      warnings.push(`Supabase non migré ou indisponible (${settingsSave.error}).`);
+      warnings.push(`Supabase (${settingsSave.error}) — exécutez 002_dabali_v3_1_music_vfx.sql si les nouvelles colonnes manquent.`);
     }
 
     fallbackConfig = {
-      version: '3.0.0',
+      version: '3.1.0',
       updatedAt,
       announcement,
+      music,
+      vfx,
       ads,
       customLevels
     };
 
     return res.status(200).json({
       success: true,
+      role: auth.role,
       persisted: savedToSupabase ? 'supabase' : 'memory-fallback',
       warnings,
       message: savedToSupabase
-        ? 'Configuration publiée et persistée dans Supabase !'
-        : 'Publiée en cache serveur (exécutez la migration SQL Supabase pour la persistance permanente).',
+        ? 'Configuration publiée en direct sur PWA & APK !'
+        : 'Publiée en cache serveur (pensez à exécuter 002_dabali_v3_1_music_vfx.sql sur Supabase).',
       config: fallbackConfig
     });
   }

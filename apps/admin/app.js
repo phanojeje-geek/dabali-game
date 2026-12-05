@@ -22,8 +22,20 @@ const OBSTACLE_EMOJIS = {
     fire: '🔥'
 };
 
+const BUILTIN_TRACKS = [
+    { src: 'assets/audio/music/track1_dabali_game.mp3', label: 'Track 1 — Dabali Game' },
+    { src: 'assets/audio/music/track2_amapiano.mp3', label: 'Track 2 — Amapiano Beat' },
+    { src: 'assets/audio/music/track3_on_bouge.mp3', label: 'Track 3 — On Bouge' },
+    { src: 'assets/audio/music/track4_fais_ton_malin.mp3', label: 'Track 4 — Fais Ton Malin' },
+    { src: 'assets/audio/music/track5_rap_gang.mp3', label: 'Track 5 — Rap Gang' },
+    { src: 'assets/audio/music/track6_african_drums.mp3', label: 'Track 6 — African Drums' },
+    { src: 'assets/audio/music/track7_mes_abonnes.mp3', label: 'Track 7 — Mes Abonnés' }
+];
+
+let currentUserRole = 'admin';
+
 let state = {
-    version: '3.0.0',
+    version: '3.1.0',
     announcement: {
         enabled: true,
         badge: 'Événement',
@@ -31,6 +43,19 @@ let state = {
         text: 'Nouveau tournoi du Garbaman ouvert à Abidjan !',
         target: 'all',
         asPopup: false
+    },
+    music: {
+        enabled: true,
+        featuredTrack: '',
+        disabledBuiltIns: [],
+        customTracks: []
+    },
+    vfx: {
+        intensity: 'turbo',
+        theme: 'classic',
+        voicesEnabled: true,
+        djembeEnabled: true,
+        lottieEnabled: true
     },
     ads: [],
     customLevels: []
@@ -112,7 +137,7 @@ async function checkServerSession() {
         const res = await apiFetch('/api/auth');
         const data = await res.json();
         if (data.authenticated) {
-            enterDashboard();
+            enterDashboard(data.role || 'admin');
         } else {
             document.getElementById('login-modal')?.classList.remove('hidden');
             if (data.serverConfigured === false) {
@@ -128,7 +153,20 @@ async function checkServerSession() {
     }
 }
 
-function enterDashboard() {
+function applyRolePermissions(role) {
+    currentUserRole = role === 'editor' ? 'editor' : 'admin';
+    const isAdmin = currentUserRole === 'admin';
+    const badge = document.getElementById('role-badge');
+    if (badge) {
+        badge.textContent = isAdmin ? '👑 SUPER-ADMIN' : '✏️ ÉDITEUR';
+    }
+    document.querySelectorAll('[data-admin-only="true"]').forEach(el => {
+        el.style.display = isAdmin ? '' : 'none';
+    });
+}
+
+function enterDashboard(role = 'admin') {
+    applyRolePermissions(role);
     document.getElementById('login-modal')?.classList.add('hidden');
     document.getElementById('dashboard-app')?.classList.remove('hidden');
     refreshAllData(false);
@@ -157,8 +195,8 @@ function bindUIEvents() {
             const data = await res.json();
             if (res.ok && data.authenticated) {
                 if (pinInput) pinInput.value = '';
-                enterDashboard();
-                showToast('Connexion sécurisée réussie !', 'success');
+                enterDashboard(data.role || 'admin');
+                showToast(data.message || 'Connexion sécurisée réussie !', 'success');
             } else {
                 if (errEl) {
                     errEl.textContent = data.error || 'Clé administrateur invalide.';
@@ -254,6 +292,13 @@ function bindUIEvents() {
         document.getElementById('sql-modal')?.classList.remove('hidden');
     });
 
+    // Studio Musique & Effets VFX No-Code
+    document.getElementById('btn-save-studio-fx')?.addEventListener('click', () => {
+        saveStudioFxFromForm();
+        syncConfigToCloud();
+    });
+    document.getElementById('btn-add-custom-track')?.addEventListener('click', handleAddCustomTrack);
+
     // Smart game URL for local dev vs prod
     const openGameLink = document.getElementById('open-game-link');
     if (openGameLink && (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname.endsWith('.localhost'))) {
@@ -270,6 +315,7 @@ function switchTab(tabId) {
     const titles = {
         'tab-overview': "Vue d'ensemble",
         'tab-levels': 'Niveaux No-Code (Grille 8×8)',
+        'tab-studio-fx': 'Musique en Direct & Effets 3D',
         'tab-sponsors': 'Sponsors & Pop-ups',
         'tab-promos': 'Codes Promo Dynamiques',
         'tab-feedbacks': 'Avis, Idées & Bugs',
@@ -285,21 +331,24 @@ function switchTab(tabId) {
 // ============================================================================
 async function refreshAllData(manual = false) {
     try {
-        const [cfgRes, statsRes, hbRes, fbRes, pollsRes, promosRes] = await Promise.all([
+        const requests = [
             apiFetch('/api/game-config'),
             apiFetch('/api/stats'),
             apiFetch('/api/heartbeat'),
             apiFetch('/api/feedback'),
             apiFetch('/api/polls'),
-            apiFetch('/api/promo')
-        ]);
+            currentUserRole === 'admin' ? apiFetch('/api/promo') : Promise.resolve({ ok: false })
+        ];
+        const [cfgRes, statsRes, hbRes, fbRes, pollsRes, promosRes] = await Promise.all(requests);
 
         if (cfgRes.ok) {
             const cfg = await cfgRes.json();
             if (cfg) {
                 state = {
-                    version: cfg.version || '3.0.0',
+                    version: cfg.version || '3.1.0',
                     announcement: cfg.announcement || state.announcement,
+                    music: cfg.music || state.music,
+                    vfx: cfg.vfx || state.vfx,
                     ads: Array.isArray(cfg.ads) ? cfg.ads : [],
                     customLevels: Array.isArray(cfg.customLevels) ? cfg.customLevels : []
                 };
@@ -307,6 +356,7 @@ async function refreshAllData(manual = false) {
             renderAds();
             renderLevels();
             renderAnnouncement();
+            renderStudioFx();
             renderSimulator();
         }
 
@@ -659,8 +709,11 @@ function openAdModal(adId = null) {
     document.getElementById('ad-id').value = '';
     const existing = adId ? state.ads.find(a => a.id === adId) : null;
     if (existing) {
-        document.getElementById('ad-modal-title').textContent = 'Modifier le Partenaire';
+        document.getElementById('ad-modal-title').textContent = 'Modifier le Partenaire & Pop-up';
         document.getElementById('ad-id').value = existing.id;
+        document.getElementById('ad-popup-title').value = existing.popupTitle || 'Partenaire Officiel Dabali 🇨🇮';
+        document.getElementById('ad-cta-label').value = existing.ctaLabel || 'Visiter le Partenaire';
+        document.getElementById('ad-countdown').value = existing.countdownSeconds || 5;
         document.getElementById('ad-partner').value = existing.partner;
         document.getElementById('ad-text').value = existing.text;
         document.getElementById('ad-link').value = existing.link;
@@ -685,6 +738,9 @@ function handleAdSubmit(e) {
     const id = document.getElementById('ad-id').value || `ad-${Date.now()}`;
     const adData = {
         id,
+        popupTitle: document.getElementById('ad-popup-title').value.trim() || 'Partenaire Officiel Dabali 🇨🇮',
+        ctaLabel: document.getElementById('ad-cta-label').value.trim() || 'Visiter le Partenaire',
+        countdownSeconds: Math.min(15, Math.max(2, parseInt(document.getElementById('ad-countdown').value, 10) || 5)),
         partner: document.getElementById('ad-partner').value.trim(),
         text: document.getElementById('ad-text').value.trim(),
         link,
@@ -737,8 +793,121 @@ function renderSimulator() {
     }
 }
 
+// ============================================================================
+// STUDIO MUSIQUE EN DIRECT (PWA + APK) & EFFETS VFX NO-CODE
+// ============================================================================
+function renderStudioFx() {
+    const vfx = state.vfx || {};
+    const music = state.music || {};
+
+    const intEl = document.getElementById('vfx-intensity');
+    if (intEl) intEl.value = vfx.intensity || 'turbo';
+    const themeEl = document.getElementById('vfx-theme');
+    if (themeEl) themeEl.value = vfx.theme || 'classic';
+    const voicesEl = document.getElementById('vfx-voices-toggle');
+    if (voicesEl) voicesEl.checked = vfx.voicesEnabled !== false;
+    const djembeEl = document.getElementById('vfx-djembe-toggle');
+    if (djembeEl) djembeEl.checked = vfx.djembeEnabled !== false;
+    const lottieEl = document.getElementById('vfx-lottie-toggle');
+    if (lottieEl) lottieEl.checked = vfx.lottieEnabled !== false;
+
+    const musicToggle = document.getElementById('music-global-toggle');
+    if (musicToggle) musicToggle.checked = music.enabled !== false;
+
+    const disabledSet = new Set(Array.isArray(music.disabledBuiltIns) ? music.disabledBuiltIns : []);
+    const customTracks = Array.isArray(music.customTracks) ? music.customTracks : [];
+
+    // Remplir le sélecteur de piste vedette
+    const featSelect = document.getElementById('music-featured-select');
+    if (featSelect) {
+        const allOptions = [
+            `<option value="">Aléatoire (toutes les pistes actives)</option>`,
+            ...BUILTIN_TRACKS.map(t => `<option value="${escapeHtml(t.src)}">${escapeHtml(t.label)}</option>`),
+            ...customTracks.map(t => `<option value="${escapeHtml(t.url)}">🌐 ${escapeHtml(t.title)}</option>`)
+        ];
+        featSelect.innerHTML = allOptions.join('');
+        featSelect.value = music.featuredTrack || '';
+    }
+
+    // Checklist des 7 pistes embarquées
+    const builtInBox = document.getElementById('builtin-tracks-list');
+    if (builtInBox) {
+        builtInBox.innerHTML = BUILTIN_TRACKS.map(t => `
+            <label style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:10px;background:rgba(15,23,42,0.55);margin-bottom:6px;font-size:0.86rem;cursor:pointer;">
+                <span>🎵 ${escapeHtml(t.label)}</span>
+                <input type="checkbox" class="builtin-track-cb" value="${escapeHtml(t.src)}" ${disabledSet.has(t.src) ? '' : 'checked'}>
+            </label>
+        `).join('');
+    }
+
+    // Liste des pistes distantes (HTTPS MP3)
+    const customBox = document.getElementById('custom-tracks-list');
+    if (customBox) {
+        if (!customTracks.length) {
+            customBox.innerHTML = `<div style="font-size:0.82rem;color:#94A3B8;">Aucune piste MP3 distante ajoutée. Ajoute un lien HTTPS (.mp3) pour pousser un nouveau son sur PWA &amp; Android !</div>`;
+        } else {
+            customBox.innerHTML = customTracks.map(t => `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);margin-bottom:6px;">
+                    <div style="overflow:hidden;">
+                        <strong style="color:#34D399;font-size:0.86rem;">🌐 ${escapeHtml(t.title)}</strong>
+                        <div style="font-size:0.74rem;color:#94A3B8;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;max-width:250px;">${escapeHtml(t.url)}</div>
+                    </div>
+                    <button type="button" class="action-icon-btn delete" data-del-track="${escapeHtml(t.id)}" title="Retirer"><i class="fas fa-trash-alt"></i></button>
+                </div>
+            `).join('');
+            customBox.querySelectorAll('[data-del-track]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.music.customTracks = (state.music.customTracks || []).filter(tr => tr.id !== btn.dataset.delTrack);
+                    renderStudioFx();
+                    syncConfigToCloud();
+                });
+            });
+        }
+    }
+}
+
+function saveStudioFxFromForm() {
+    const disabledBuiltIns = [];
+    document.querySelectorAll('.builtin-track-cb').forEach(cb => {
+        if (!cb.checked) disabledBuiltIns.push(cb.value);
+    });
+    state.music = {
+        enabled: document.getElementById('music-global-toggle')?.checked !== false,
+        featuredTrack: document.getElementById('music-featured-select')?.value || '',
+        disabledBuiltIns,
+        customTracks: Array.isArray(state.music?.customTracks) ? state.music.customTracks : []
+    };
+    state.vfx = {
+        intensity: document.getElementById('vfx-intensity')?.value || 'turbo',
+        theme: document.getElementById('vfx-theme')?.value || 'classic',
+        voicesEnabled: document.getElementById('vfx-voices-toggle')?.checked !== false,
+        djembeEnabled: document.getElementById('vfx-djembe-toggle')?.checked !== false,
+        lottieEnabled: document.getElementById('vfx-lottie-toggle')?.checked !== false
+    };
+}
+
+function handleAddCustomTrack() {
+    const titleEl = document.getElementById('custom-track-title');
+    const urlEl = document.getElementById('custom-track-url');
+    const title = (titleEl?.value || '').trim();
+    const url = (urlEl?.value || '').trim();
+    if (!title || !/^https?:\/\//i.test(url)) {
+        showToast('Saisis un titre et une URL audio valide (https://...mp3).', 'error');
+        return;
+    }
+    if (!state.music) state.music = { enabled: true, featuredTrack: '', disabledBuiltIns: [], customTracks: [] };
+    if (!Array.isArray(state.music.customTracks)) state.music.customTracks = [];
+    state.music.customTracks.push({ id: `track-${Date.now()}`, title, url, enabled: true });
+    if (titleEl) titleEl.value = '';
+    if (urlEl) urlEl.value = '';
+    saveStudioFxFromForm();
+    renderStudioFx();
+    syncConfigToCloud();
+}
+
 async function syncConfigToCloud() {
     saveAnnouncementFromForm();
+    saveStudioFxFromForm();
     const btn = document.getElementById('sync-now-btn');
     if (btn) btn.disabled = true;
     try {

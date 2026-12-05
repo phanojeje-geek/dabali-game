@@ -4,7 +4,7 @@
 import {
   setCorsHeaders,
   checkRateLimit,
-  isAdminAuthenticated,
+  requireRole,
   parseJsonBody,
   sanitizeText
 } from './_lib/security.js';
@@ -72,9 +72,9 @@ export default async function handler(req, res) {
     return res.status(200).json({ success: true, persisted: 'local' });
   }
 
-  // GET: Liste réelle des joueurs actifs (STRICTEMENT ADMIN)
+  // GET: Liste réelle des joueurs actifs (Admin & Éditeur)
   if (req.method === 'GET') {
-    const auth = isAdminAuthenticated(req);
+    const auth = requireRole(req, ['admin', 'editor']);
     if (!auth.ok) {
       return res.status(auth.status).json({ error: auth.error });
     }

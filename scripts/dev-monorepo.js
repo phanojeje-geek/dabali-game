@@ -12,8 +12,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 
-// Clé temporaire locale uniquement pour les tests sur *.localhost
+// Clés temporaires locales uniquement pour les tests sur *.localhost
 process.env.ADMIN_SECRET_KEY = process.env.ADMIN_SECRET_KEY || 'dabali-local-preview';
+process.env.EDITOR_SECRET_KEY = process.env.EDITOR_SECRET_KEY || 'dabali-editor-preview';
 process.env.ADMIN_SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || 'dabali-local-session-secret';
 
 const MIME = {
@@ -130,4 +131,4 @@ createIsolatedAppServer({
   enableApi: true,
   extraHeaders: { 'X-Robots-Tag': 'noindex, nofollow, noarchive, nosnippet' }
 });
-console.log('Clé admin locale temporaire : dabali-local-preview');
+console.log('Clé Super-Admin locale : dabali-local-preview | Clé Éditeur locale : dabali-editor-preview');

@@ -19,7 +19,6 @@ const ALLOWED_ORIGINS = new Set([
 const SESSION_COOKIE_NAME = 'dabali_admin_session';
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 heures
 
-// Rate limiter léger en mémoire par IP + bucket
 const rateBuckets = new Map();
 
 export function setCorsHeaders(req, res, methods = 'GET, POST, OPTIONS') {
@@ -53,7 +52,6 @@ export function checkRateLimit(req, bucketName, maxRequests = 30, windowMs = 60_
 
   if (!entry || now > entry.resetAt) {
     rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
-    // Purge légère pour éviter la croissance mémoire
     if (rateBuckets.size > 1000) {
       for (const [k, v] of rateBuckets.entries()) {
         if (now > v.resetAt) rateBuckets.delete(k);
@@ -73,6 +71,10 @@ export function getAdminSecret() {
   return process.env.ADMIN_SECRET_KEY || '';
 }
 
+export function getEditorSecret() {
+  return process.env.EDITOR_SECRET_KEY || '';
+}
+
 function getSigningSecret() {
   return process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_SECRET_KEY || '';
 }
@@ -87,11 +89,22 @@ export function safeEqual(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-export function createSessionToken() {
+export function resolveRoleForPassword(password) {
+  if (typeof password !== 'string' || !password.trim()) return null;
+  const trimmed = password.trim();
+  const adminSecret = getAdminSecret();
+  if (adminSecret && safeEqual(trimmed, adminSecret)) return 'admin';
+  const editorSecret = getEditorSecret();
+  if (editorSecret && safeEqual(trimmed, editorSecret)) return 'editor';
+  return null;
+}
+
+export function createSessionToken(role = 'admin') {
   const signingSecret = getSigningSecret();
   if (!signingSecret) return null;
+  const safeRole = role === 'editor' ? 'editor' : 'admin';
   const payload = Buffer.from(JSON.stringify({
-    role: 'admin',
+    role: safeRole,
     iat: Date.now(),
     exp: Date.now() + SESSION_TTL_MS,
     nonce: crypto.randomBytes(12).toString('hex')
@@ -102,18 +115,21 @@ export function createSessionToken() {
 
 export function verifySessionToken(token) {
   const signingSecret = getSigningSecret();
-  if (!signingSecret || typeof token !== 'string' || !token.includes('.')) return false;
+  if (!signingSecret || typeof token !== 'string' || !token.includes('.')) return null;
   const parts = token.split('.');
-  if (parts.length !== 2) return false;
+  if (parts.length !== 2) return null;
   const [payload, sig] = parts;
   const expectedSig = crypto.createHmac('sha256', signingSecret).update(payload).digest('base64url');
-  if (!safeEqual(sig, expectedSig)) return false;
+  if (!safeEqual(sig, expectedSig)) return null;
 
   try {
     const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
-    return data.role === 'admin' && typeof data.exp === 'number' && Date.now() < data.exp;
+    if ((data.role === 'admin' || data.role === 'editor') && typeof data.exp === 'number' && Date.now() < data.exp) {
+      return { role: data.role };
+    }
+    return null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -160,26 +176,48 @@ export function clearSessionCookie(req, res) {
   res.setHeader('Set-Cookie', attrs.join('; '));
 }
 
-export function isAdminAuthenticated(req) {
-  const secret = getAdminSecret();
-  if (!secret) {
-    return { ok: false, status: 503, error: 'ADMIN_SECRET_KEY non configurée sur le serveur Vercel.' };
+export function getAuthSession(req) {
+  const adminSecret = getAdminSecret();
+  if (!adminSecret) {
+    return { ok: false, status: 503, role: null, error: 'ADMIN_SECRET_KEY non configurée sur le serveur Vercel.' };
   }
 
-  // 1. Cookie HttpOnly signé (méthode recommandée pour le Dashboard Admin)
+  // 1. Cookie HttpOnly signé (recommandé)
   const cookies = parseCookies(req);
-  if (cookies[SESSION_COOKIE_NAME] && verifySessionToken(cookies[SESSION_COOKIE_NAME])) {
-    return { ok: true };
+  if (cookies[SESSION_COOKIE_NAME]) {
+    const session = verifySessionToken(cookies[SESSION_COOKIE_NAME]);
+    if (session) return { ok: true, role: session.role };
   }
 
-  // 2. Fallback header Authorization / X-Admin-Key (strict, jamais optionnel !)
+  // 2. Fallback header Authorization / X-Admin-Key
   const headerKey = req.headers['x-admin-key'] || req.headers.authorization || '';
   const cleaned = typeof headerKey === 'string' ? headerKey.replace(/^Bearer\s+/i, '').trim() : '';
-  if (cleaned && safeEqual(cleaned, secret)) {
-    return { ok: true };
+  const roleFromHeader = resolveRoleForPassword(cleaned);
+  if (roleFromHeader) {
+    return { ok: true, role: roleFromHeader };
   }
 
-  return { ok: false, status: 401, error: 'Authentification administrateur requise.' };
+  return { ok: false, status: 401, role: null, error: 'Authentification requise.' };
+}
+
+// Vérification RBAC stricte : allowedRoles ex. ['admin'] ou ['admin', 'editor']
+export function requireRole(req, allowedRoles = ['admin']) {
+  const auth = getAuthSession(req);
+  if (!auth.ok) return auth;
+  if (!allowedRoles.includes(auth.role)) {
+    return {
+      ok: false,
+      status: 403,
+      role: auth.role,
+      error: 'Accès refusé : cette action est réservée au Super-Admin.'
+    };
+  }
+  return auth;
+}
+
+// Alias rétrocompatible (accepte admin uniquement par défaut pour sécurité maximale)
+export function isAdminAuthenticated(req) {
+  return requireRole(req, ['admin']);
 }
 
 export function parseJsonBody(req) {

@@ -57,6 +57,7 @@
   // 1. VRAI DJEMBÉ SYNTHÉTISÉ (3 FRAPPES AUTHENTIQUES : BASS "GOUN", TONE "GO", SLAP "PA")
   // =========================================================================
   function playDjembe(stroke = 'tone', delaySec = 0, gainScale = 1) {
+    if (window.DABALI_RUNTIME_FX && window.DABALI_RUNTIME_FX.djembeEnabled === false) return;
     const vol = getVol() * gainScale;
     const ctx = getCtx();
     if (!ctx || vol <= 0) return;
@@ -256,6 +257,7 @@
   // 3. LECTEUR VOICE PACK ELEVENLABS (PLUG & PLAY)
   // =========================================================================
   function playVoice(key, { force = false } = {}) {
+    if (window.DABALI_RUNTIME_FX && window.DABALI_RUNTIME_FX.voicesEnabled === false) return;
     const vol = getVol();
     if (vol <= 0 || !VOICE_MAP[key]) return;
 

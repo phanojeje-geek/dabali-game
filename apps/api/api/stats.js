@@ -1,7 +1,7 @@
 // Vercel Serverless Function: /api/stats
 // Statistiques réelles agrégées depuis Supabase (STRICTEMENT ADMIN, zéro chiffre aléatoire)
 
-import { setCorsHeaders, isAdminAuthenticated } from './_lib/security.js';
+import { setCorsHeaders, requireRole } from './_lib/security.js';
 import { supabaseFetch } from './_lib/supabase.js';
 
 export default async function handler(req, res) {
@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Méthode non autorisée' });
   }
 
-  const auth = isAdminAuthenticated(req);
+  const auth = requireRole(req, ['admin', 'editor']);
   if (!auth.ok) {
     return res.status(auth.status).json({ error: auth.error });
   }

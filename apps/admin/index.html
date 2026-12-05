@@ -45,7 +45,7 @@
         <aside class="sidebar">
             <div class="sidebar-header">
                 <div class="brand">
-                    <span class="brand-badge">🇨🇮 STUDIO v3</span>
+                    <span class="brand-badge" id="role-badge">🇨🇮 STUDIO v3.1</span>
                     <h2>Dabali Admin</h2>
                 </div>
             </div>
@@ -59,11 +59,15 @@
                     <i class="fas fa-th"></i>
                     <span>Niveaux No-Code</span>
                 </button>
-                <button class="nav-item" data-tab="tab-sponsors">
+                <button class="nav-item" data-tab="tab-studio-fx">
+                    <i class="fas fa-music"></i>
+                    <span>Musique &amp; Effets VFX</span>
+                </button>
+                <button class="nav-item" data-tab="tab-sponsors" data-admin-only="true">
                     <i class="fas fa-bullhorn"></i>
                     <span>Sponsors &amp; Pop-ups</span>
                 </button>
-                <button class="nav-item" data-tab="tab-promos">
+                <button class="nav-item" data-tab="tab-promos" data-admin-only="true">
                     <i class="fas fa-ticket-alt"></i>
                     <span>Codes Promo</span>
                 </button>
@@ -75,7 +79,7 @@
                     <i class="fas fa-poll"></i>
                     <span>Sondages Joueurs</span>
                 </button>
-                <button class="nav-item" data-tab="tab-settings">
+                <button class="nav-item" data-tab="tab-settings" data-admin-only="true">
                     <i class="fas fa-database"></i>
                     <span>Supabase &amp; Config</span>
                 </button>
@@ -245,6 +249,106 @@
                                 </thead>
                                 <tbody id="levels-table-body"></tbody>
                             </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2B : MUSIQUE LIVE (PWA+APK) & EFFETS VFX NO-CODE -->
+            <section id="tab-studio-fx" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h3>Musique en Direct (PWA &amp; APK) &amp; Effets 3D No-Code</h3>
+                        <p>Pilote la playlist musicale (y compris sur Android sans réinstaller l'APK !) et les effets visuels/sonores sans toucher au code.</p>
+                    </div>
+                    <button type="button" class="btn btn-success" id="btn-save-studio-fx">
+                        <i class="fas fa-cloud-upload-alt"></i> Publier Musique &amp; Effets
+                    </button>
+                </div>
+
+                <div class="grid-2-cols">
+                    <!-- Effets VFX & Ambiance -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-magic text-gold"></i> Effets 3D, Thème &amp; Audio</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label for="vfx-intensity">Intensité des Effets 3D (Bulles, Shockwaves, Shake)</label>
+                                <select id="vfx-intensity">
+                                    <option value="normal">Normal (fluide sur petits téléphones)</option>
+                                    <option value="turbo" selected>Turbo 3D (Recommandé — Candy Crush Feel)</option>
+                                    <option value="festif">Ultra Festif (Max particules &amp; explosions !)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="vfx-theme">Thème Événementiel du Jeu</label>
+                                <select id="vfx-theme">
+                                    <option value="classic">Classique Abidjan (Or &amp; Bleu Nuit)</option>
+                                    <option value="maquis_night">Nuit Maquis Néon (Violet &amp; Cyan)</option>
+                                    <option value="independance">Fête Indépendance 🇨🇮 (Orange, Blanc, Vert)</option>
+                                    <option value="fete_or">Gala Or Royal (Tournoi VIP)</option>
+                                </select>
+                            </div>
+                            <div class="form-group toggle-group">
+                                <span class="toggle-title">Voix féminines ElevenLabs (14 voix)</span>
+                                <label class="switch" for="vfx-voices-toggle">
+                                    <input type="checkbox" id="vfx-voices-toggle" checked>
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                            <div class="form-group toggle-group">
+                                <span class="toggle-title">Percussions Djembé &amp; Balafon</span>
+                                <label class="switch" for="vfx-djembe-toggle">
+                                    <input type="checkbox" id="vfx-djembe-toggle" checked>
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                            <div class="form-group toggle-group">
+                                <span class="toggle-title">Animations Lottie (Victoire &amp; Combos)</span>
+                                <label class="switch" for="vfx-lottie-toggle" checked>
+                                    <input type="checkbox" id="vfx-lottie-toggle" checked>
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pilotage Musique Live -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-headphones text-green"></i> Playlist Musique (Synchronisée PWA &amp; APK)</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group toggle-group">
+                                <span class="toggle-title">Activer la musique d'ambiance</span>
+                                <label class="switch" for="music-global-toggle">
+                                    <input type="checkbox" id="music-global-toggle" checked>
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label for="music-featured-select">Piste vedette (jouée en premier)</label>
+                                <select id="music-featured-select">
+                                    <option value="">Aléatoire (toutes les pistes actives)</option>
+                                </select>
+                            </div>
+                            <div id="builtin-tracks-list" class="tracks-checklist"></div>
+
+                            <hr style="border-color:rgba(255,255,255,0.1);margin:14px 0;">
+                            <h4 style="color:#FFD700;margin-bottom:8px;font-size:0.95rem;">Ajouter une musique MP3 distante (Direct sur Android &amp; PWA)</h4>
+                            <div class="form-row">
+                                <div class="form-group col-5">
+                                    <input type="text" id="custom-track-title" placeholder="Titre (ex: Zouglou Remix)">
+                                </div>
+                                <div class="form-group col-7">
+                                    <input type="url" id="custom-track-url" placeholder="https://.../ma-musique.mp3">
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-outline btn-sm" id="btn-add-custom-track">
+                                <i class="fas fa-plus"></i> Ajouter à la playlist live
+                            </button>
+                            <div id="custom-tracks-list" style="margin-top:12px;"></div>
                         </div>
                     </div>
                 </div>
@@ -496,9 +600,25 @@
             </div>
             <form id="ad-form">
                 <input type="hidden" id="ad-id">
-                <div class="form-group">
-                    <label for="ad-partner">Nom du Partenaire *</label>
-                    <input type="text" id="ad-partner" placeholder="Ex: Restaurant Garba Palace" required>
+                <div class="form-row">
+                    <div class="form-group col-7">
+                        <label for="ad-popup-title">Titre de la Pop-up *</label>
+                        <input type="text" id="ad-popup-title" placeholder="Ex: Partenaire Officiel Dabali 🇨🇮" value="Partenaire Officiel Dabali 🇨🇮" required>
+                    </div>
+                    <div class="form-group col-5">
+                        <label for="ad-countdown">Durée Pop-up (sec)</label>
+                        <input type="number" id="ad-countdown" min="2" max="15" value="5" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="ad-partner">Nom du Partenaire *</label>
+                        <input type="text" id="ad-partner" placeholder="Ex: Restaurant Garba Palace" required>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="ad-cta-label">Texte du bouton CTA</label>
+                        <input type="text" id="ad-cta-label" placeholder="Ex: Commander sur WhatsApp" value="Visiter le Partenaire">
+                    </div>
                 </div>
                 <div class="form-group">
                     <label for="ad-text">Message Publicitaire *</label>
