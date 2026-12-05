@@ -1,7 +1,7 @@
 // Dabali Game v3 — Service Worker 100% Offline-First (dédié uniquement à la PWA Jeu)
-const STATIC_CACHE = 'dabali-static-v53';
-const MEDIA_CACHE = 'dabali-media-v51';
-const API_CACHE = 'dabali-api-v51';
+const STATIC_CACHE = 'dabali-static-v54';
+const MEDIA_CACHE = 'dabali-media-v54';
+const API_CACHE = 'dabali-api-v54';
 
 const CORE_ASSETS = [
   '/',
@@ -11,6 +11,7 @@ const CORE_ASSETS = [
   '/vfx-engine.js',
   '/lottie-fx.js',
   '/audio-pro.js',
+  '/creatures-engine.js',
   '/manifest.json',
   '/assets/icone_dabali.png',
   '/assets/icone_dabali_192.png',
@@ -175,19 +176,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 5. Ressources externes (FontAwesome / Lottie CDN) : Cache-First avec fallback silencieux
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request)
-        .then((res) => {
-          if (res && res.ok) {
-            const clone = res.clone();
-            caches.open(MEDIA_CACHE).then((c) => c.put(request, clone));
-          }
-          return res;
-        })
-        .catch(() => new Response('', { status: 503 }));
-    })
-  );
+  // 5. Ne PAS intercepter les CDN externes (FontAwesome / Google Fonts / Lottie) pour éviter tout blocage CSP / 503
+  if (url.origin !== self.location.origin) {
+    return;
+  }
 });

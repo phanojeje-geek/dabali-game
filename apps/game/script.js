@@ -72,6 +72,67 @@ let timeBonusTimeout = null;
 let timeBonusCountdownInterval = null;
 
 // CLEANUP TRANSIENT UI & PREVENT STUCK OVERLAYS
+const ICON_PAUSE_SVG = '<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1.4"/><rect x="14" y="4" width="4" height="16" rx="1.4"/></svg>';
+const ICON_PLAY_SVG = '<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>';
+
+let feverTurnsRemaining = 0;
+let feverTriggeredThisMove = false;
+let turnDestroyedCells = [];
+let turnMaxCombo = 0;
+let turnUsedSuperCombo = false;
+
+function updateFeverUI() {
+    const badge = document.getElementById('fever-badge');
+    const active = feverTurnsRemaining > 0;
+    if (badge) {
+        badge.classList.toggle('hidden', !active);
+        if (active) badge.textContent = `🔥 CHALEUR ×2 (${feverTurnsRemaining})`;
+    }
+    if (document.body) {
+        document.body.classList.toggle('fever-active', active);
+    }
+}
+
+function initCreaturesForCurrentLevel() {
+    if (!window.DabaliCreatures) return;
+    window.DabaliCreatures.initForLevel(level, {
+        getGrid: () => grid,
+        getGridSize: () => GRID_SIZE,
+        isObstacleId: (id) => isObstacleId(id),
+        placeObstacleAt: (r, c, key) => {
+            const tile = grid[r] && grid[r][c];
+            const obs = OBSTACLES[key];
+            if (!tile || !obs || !tile.type || isObstacleId(tile.type.id)) return;
+            tile.type = obs;
+            renderTileContent(tile.el, tile.type);
+            tile.el.classList.add('obstacle');
+        },
+        swapTwoNormalTiles: (r1, c1, r2, c2) => {
+            const t1 = grid[r1] && grid[r1][c1];
+            const t2 = grid[r2] && grid[r2][c2];
+            if (!t1 || !t2 || isObstacleId(t1.type.id) || isObstacleId(t2.type.id)) return;
+            swapTilesData(t1, t2);
+            t1.el?.classList.add('pop-anim');
+            t2.el?.classList.add('pop-anim');
+            setTimeout(() => {
+                t1.el?.classList.remove('pop-anim');
+                t2.el?.classList.remove('pop-anim');
+            }, 350);
+        },
+        addBonusScore: (pts) => {
+            score += pts;
+            updateUI();
+        },
+        addBonusMoves: (extra) => {
+            moves += extra;
+            updateUI();
+        },
+        showFloatingText: (x, y, text, color) => {
+            showFloatingScore(x, y, text, color);
+        }
+    });
+}
+
 function cleanupTransientUI() {
     const stuckSelectors = [
         '#nomove-msg',
@@ -90,6 +151,11 @@ function cleanupTransientUI() {
             if (el && el.parentNode) el.parentNode.removeChild(el);
         });
     });
+
+    if (window.DabaliCreatures) window.DabaliCreatures.cleanup();
+    feverTurnsRemaining = 0;
+    feverTriggeredThisMove = false;
+    updateFeverUI();
 
     if (window.chefHelperInterval) {
         clearInterval(window.chefHelperInterval);
@@ -3569,7 +3635,7 @@ function togglePause() {
         if (activeBonus) activeBonus.remove();
         if (window.timeBonusTimeout) clearTimeout(window.timeBonusTimeout);
         isProcessing = true; // Block game
-        if (pauseBtn) pauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+        if (pauseBtn) pauseBtn.innerHTML = ICON_PLAY_SVG;
         
         // Remove existing overlay if any
         const oldOverlay = document.getElementById('pause-overlay');
@@ -3580,9 +3646,7 @@ function togglePause() {
         overlay.id = 'pause-overlay';
         overlay.innerHTML = `
             <div class="pause-card">
-                <button id="pause-close-btn" class="pause-close-btn" type="button" aria-label="Fermer la pause">
-                    <i class="fas fa-times"></i>
-                </button>
+                <button id="pause-close-btn" class="pause-close-btn" type="button" aria-label="Fermer la pause">&times;</button>
                 <div class="pause-title">PAUSE</div>
                 <p style="font-size:0.95rem; color:#FFE6A7; margin:0 0 14px;">Partie en pause</p>
 
@@ -3662,7 +3726,7 @@ function togglePause() {
                 isPaused = true;
                 isProcessing = true;
                 if (pauseBtn) {
-                    pauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+                    pauseBtn.innerHTML = ICON_PLAY_SVG;
                 }
             });
         }
@@ -3684,7 +3748,7 @@ function togglePause() {
     } else {
         startTimer();
         isProcessing = false;
-        if (pauseBtn) pauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+        if (pauseBtn) pauseBtn.innerHTML = ICON_PAUSE_SVG;
         
         const overlay = document.getElementById('pause-overlay');
         if (overlay) overlay.remove();
@@ -3710,6 +3774,7 @@ function startLevel(lvl, resume = false) {
             modalOverlay.classList.add('hidden');
             // Resume timer
             startTimer();
+            initCreaturesForCurrentLevel();
             return;
         }
 
@@ -3783,6 +3848,7 @@ function startLevel(lvl, resume = false) {
         const extraObstacles = Math.floor(level / 4); // +1 every 4 levels
         const obstacleCount = baseObstacles + extraObstacles;
         createGrid(obstacleCount);
+        initCreaturesForCurrentLevel();
         resetHintTimer();
         
         saveGameState(); // Initial save
@@ -4251,6 +4317,7 @@ function handleGameOver() {
         document.getElementById('modal-title').innerText = "YAKO !";
         document.getElementById('modal-message').innerHTML = `<b>${escapeHtml(playerName)}</b>, le temps est écoulé !<br>Score : ${score}`;
         document.getElementById('modal-btn').innerText = "Recommencer";
+        document.getElementById('victory-share-btn')?.classList.add('hidden');
         
         modalBtn.onclick = () => {
             startLevel(level);
@@ -5462,10 +5529,15 @@ async function attemptSwap(tile1, tile2) {
     }
     
     isProcessing = true;
+    turnDestroyedCells = [];
+    turnMaxCombo = 0;
+    turnUsedSuperCombo = false;
+    feverTriggeredThisMove = false;
     
     // 1. Check Super-Combo FIRST
     const superComboHandled = await checkAndExecuteSuperCombo(tile1, tile2);
     if (superComboHandled) {
+        turnUsedSuperCombo = true;
         moves--;
         updateUI();
         if (selectedTile) {
@@ -6007,17 +6079,34 @@ async function processMatches(matchResult) {
     soundManager.playMatch(comboCount || 1, matches.length);
     setAvatarMood("happy");
     
-    // Floating score pop
+    // Floating score pop (avec bonus Mode Chaleur x2 !)
+    turnMaxCombo = Math.max(turnMaxCombo, comboCount || 1);
+    matches.forEach(m => {
+        if (m && Number.isInteger(m.r) && Number.isInteger(m.c)) {
+            turnDestroyedCells.push({ r: m.r, c: m.c });
+        }
+    });
+
+    if (comboCount >= 3 && feverTurnsRemaining === 0) {
+        feverTurnsRemaining = 2;
+        feverTriggeredThisMove = true;
+        updateFeverUI();
+        showFloatingScore(window.innerWidth / 2, window.innerHeight / 2 - 75, "🔥 CHALEUR DU GARBADROME ! POINTS ×2 !", "#FF4500");
+        if (window.DabaliAudioPro) window.DabaliAudioPro.playDjembeRoll('combo');
+    }
+
+    const scoreMult = feverTurnsRemaining > 0 ? 2 : 1;
+
     if (matches.length > 0) {
         const first = matches[0];
         const rect = first.el.getBoundingClientRect();
-        const pts = matches.length >= 5 ? 120 : 60;
-        showFloatingScore(rect.left + rect.width / 2, rect.top + rect.height / 2, `+${pts}`);
+        const pts = (matches.length >= 5 ? 120 : 60) * scoreMult;
+        showFloatingScore(rect.left + rect.width / 2, rect.top + rect.height / 2, scoreMult > 1 ? `+${pts} 🔥` : `+${pts}`);
         score += pts;
     }
     
     if (comboCount > 1) {
-        const bonus = comboCount * 60;
+        const bonus = comboCount * 60 * scoreMult;
         score += bonus;
         showFloatingScore(window.innerWidth / 2, window.innerHeight / 2 - 40, `+${bonus} COMBO x${comboCount} !`, "#FFD700");
         vibrate([30, 30]);
@@ -6194,6 +6283,27 @@ async function resolveMatchesLoop() {
     } else {
         isProcessing = false;
         comboCount = 0;
+
+        // Décrémenter Mode Chaleur ×2 après un tour complet
+        if (feverTurnsRemaining > 0 && !feverTriggeredThisMove) {
+            feverTurnsRemaining -= 1;
+            updateFeverUI();
+        }
+        feverTriggeredThisMove = false;
+
+        // Tour des Visiteurs du Garbadrome (Tortue Zuma, Souris, Lapin, Crabe)
+        const levelAlreadyWon = Object.keys(currentGoals).length > 0 && Object.keys(currentGoals).every(id => (goalProgress[id] || 0) >= currentGoals[id]);
+        if (!levelAlreadyWon && moves > 0 && window.DabaliCreatures) {
+            window.DabaliCreatures.onPlayerMoveResolved({
+                destroyedCells: turnDestroyedCells,
+                comboCount: turnMaxCombo,
+                usedSuperCombo: turnUsedSuperCombo
+            });
+        }
+        turnDestroyedCells = [];
+        turnMaxCombo = 0;
+        turnUsedSuperCombo = false;
+
         checkGameEnd();
         saveGameState();
         resetHintTimer();
@@ -6250,56 +6360,139 @@ function triggerConfetti() {
     }
 }
 
-// PWA Install Prompt
-let deferredPrompt;
+// PWA Install Experience (Pop-up Pédagogique Web uniquement + bouton permanent Drawer)
+let deferredPrompt = null;
+
+function isRunningStandalonePwa() {
+    return Boolean(
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true
+    );
+}
+
 window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    showInstallButton();
+    const drawerPwaBtn = document.getElementById('drawer-pwa-install-btn');
+    if (drawerPwaBtn && !isNativeCapacitorApp() && !isRunningStandalonePwa()) {
+        drawerPwaBtn.classList.remove('hidden');
+    }
 });
 
-function showInstallButton() {
-    const header = document.querySelector('.header-top');
-    if (!header) return;
-    
-    // Check if button already exists
-    if (document.getElementById('install-btn')) return;
+window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    document.getElementById('drawer-pwa-install-btn')?.classList.add('hidden');
+    const modal = document.getElementById('pwa-welcome-modal');
+    if (modal) {
+        modal.classList.remove('active');
+        modal.classList.add('hidden');
+    }
+    try { localStorage.setItem('dabali_pwa_installed', '1'); } catch (_) {}
+});
 
-    const btn = document.createElement('button');
-    btn.id = 'install-btn';
-    btn.innerHTML = '<i class="fas fa-download"></i>';
-    btn.title = "Installer l'App";
-    btn.style.background = '#2E8B57'; // Green
-    btn.style.border = '2px solid #fff';
-    btn.style.borderRadius = '50%';
-    btn.style.color = '#fff';
-    btn.style.width = '35px';
-    btn.style.height = '35px';
-    btn.style.cursor = 'pointer';
-    btn.style.marginLeft = '5px';
-    btn.style.display = 'flex';
-    btn.style.justifyContent = 'center';
-    btn.style.alignItems = 'center';
-    btn.style.boxShadow = '0 2px 5px rgba(0,0,0,0.3)';
-    
-    btn.addEventListener('click', async () => {
+function initPwaExperience() {
+    // Jamais affiché dans l'APK Android ni quand déjà lancé en PWA installée
+    if (isNativeCapacitorApp() || isRunningStandalonePwa()) return;
+
+    const modal = document.getElementById('pwa-welcome-modal');
+    const closeBtn = document.getElementById('close-pwa-welcome-btn');
+    const laterBtn = document.getElementById('pwa-later-btn');
+    const installBtn = document.getElementById('pwa-install-now-btn');
+    const iosBox = document.getElementById('pwa-ios-guide-box');
+    const drawerBtn = document.getElementById('drawer-pwa-install-btn');
+
+    if (drawerBtn) drawerBtn.classList.remove('hidden');
+
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+    const openPwaModal = () => {
+        if (!modal) return;
+        if (typeof closeDrawer === 'function') closeDrawer();
+        if (iosBox) iosBox.classList.toggle('hidden', !isIos && Boolean(deferredPrompt));
+        if (installBtn) {
+            installBtn.textContent = isIos
+                ? '📲 Compris — Je vais l’ajouter sur Safari !'
+                : '📲 Installer sur mon écran d’accueil';
+        }
+        modal.classList.remove('hidden');
+        modal.classList.add('active');
+    };
+
+    const closePwaModal = (rememberDismiss = true) => {
+        if (!modal) return;
+        modal.classList.remove('active');
+        modal.classList.add('hidden');
+        if (rememberDismiss) {
+            try { localStorage.setItem('dabali_pwa_prompt_dismissed_at', String(Date.now())); } catch (_) {}
+        }
+        resetHintTimer();
+    };
+
+    drawerBtn?.addEventListener('click', openPwaModal);
+    closeBtn?.addEventListener('click', () => closePwaModal(true));
+    laterBtn?.addEventListener('click', () => closePwaModal(true));
+    modal?.addEventListener('click', (e) => {
+        if (e.target === modal) closePwaModal(true);
+    });
+
+    installBtn?.addEventListener('click', async () => {
         if (deferredPrompt) {
-            deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
-            if (outcome === 'accepted') {
-                deferredPrompt = null;
-                btn.remove();
+            try {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    deferredPrompt = null;
+                    closePwaModal(true);
+                    return;
+                }
+            } catch (_) {}
+        }
+        if (iosBox) {
+            iosBox.classList.remove('hidden');
+            if (!isIos) {
+                iosBox.innerHTML = '<strong>Comment installer sur Chrome / Edge :</strong><br>1. Touche le menu <strong>⋮</strong> en haut à droite de ton navigateur<br>2. Choisis <strong>« Installer l’application »</strong> ou <strong>« Ajouter à l’écran d’accueil »</strong> !';
             }
         }
     });
-    
-    // Insert before menu button or pause button
-    const pauseBtn = document.getElementById('pause-btn');
-    if (pauseBtn) {
-        header.insertBefore(btn, pauseBtn);
-    } else {
-        header.appendChild(btn);
-    }
+
+    // Afficher automatiquement une fois à l'entrée du jeu sur navigateur web (cooldown 24h si fermé)
+    try {
+        const lastDismiss = parseInt(localStorage.getItem('dabali_pwa_prompt_dismissed_at') || '0', 10);
+        const alreadyInstalled = localStorage.getItem('dabali_pwa_installed') === '1';
+        if (!alreadyInstalled && Date.now() - lastDismiss > 24 * 60 * 60 * 1000) {
+            setTimeout(() => {
+                if (!isRunningStandalonePwa() && !isNativeCapacitorApp()) {
+                    openPwaModal();
+                }
+            }, 3200);
+        }
+    } catch (_) {}
+}
+
+function initHelpCombosModal() {
+    const openBtn = document.getElementById('open-help-btn');
+    const modal = document.getElementById('help-combos-modal');
+    const closeBtn = document.getElementById('close-help-combos-btn');
+    const okBtn = document.getElementById('help-combos-ok-btn');
+    if (!modal) return;
+
+    const openHelp = () => {
+        if (typeof closeDrawer === 'function') closeDrawer();
+        modal.classList.remove('hidden');
+        modal.classList.add('active');
+    };
+    const closeHelp = () => {
+        modal.classList.remove('active');
+        modal.classList.add('hidden');
+        resetHintTimer();
+    };
+
+    openBtn?.addEventListener('click', openHelp);
+    closeBtn?.addEventListener('click', closeHelp);
+    okBtn?.addEventListener('click', closeHelp);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeHelp();
+    });
 }
 
 
@@ -6399,6 +6592,14 @@ function checkGameEnd() {
             document.getElementById("modal-title").innerText = "Garba Réussi ! 👑";
             document.getElementById("modal-message").innerText = `Bravo ${playerName} ! Score Céleste: ${score}`;
             document.getElementById("modal-btn").innerText = "Niveau Suivant";
+            const shareBtn = document.getElementById("victory-share-btn");
+            if (shareBtn) {
+                const starsEmoji = "⭐".repeat(Math.max(1, stars));
+                const quarterLabel = (typeof getLevelGroupName === "function" ? getLevelGroupName(level) : "Abidjan") || "Abidjan";
+                const shareMsg = `🔥 J'ai réussi le Niveau ${level} (${quarterLabel}) sur DABALI GAME 🇨🇮 avec ${starsEmoji} et ${score} points ! Essaie de battre mon score ici 👉 https://dabaligame.fun`;
+                shareBtn.setAttribute("href", `https://wa.me/?text=${encodeURIComponent(shareMsg)}`);
+                shareBtn.classList.remove("hidden");
+            }
             modalBtn.onclick = () => {
                 modalOverlay.classList.remove("active");
                 setTimeout(() => {
@@ -6429,6 +6630,7 @@ function checkGameEnd() {
             document.getElementById('modal-title').innerText = "Plus de mouvements !";
             document.getElementById('modal-message').innerText = `Dommage ${playerName}, tu n'as plus de mouvements.`;
             document.getElementById('modal-btn').innerText = "Réessayer";
+            document.getElementById('victory-share-btn')?.classList.add('hidden');
             
             modalBtn.onclick = () => {
                 startLevel(level);
@@ -6519,9 +6721,12 @@ function checkDailyReward() {
     if (last !== todayStr) {
         localStorage.setItem('dabali_daily_reward_date', todayStr);
         freeSuperCombos += 1;
+        BOOSTER_CONFIG.bomb.current = Math.min(9, (BOOSTER_CONFIG.bomb.current || 0) + 1);
+        BOOSTER_CONFIG.lightning.current = Math.min(9, (BOOSTER_CONFIG.lightning.current || 0) + 1);
         localStorage.setItem(STORAGE_KEYS.freeSuperCombos, String(freeSuperCombos));
         updateFreeSuperDisplay();
-        showToast('+1 combo quotidien');
+        updateBoostersUI();
+        showFloatingScore(window.innerWidth / 2, window.innerHeight / 2 - 60, '🎁 CADEAU DU JOUR ! +1 💣 +1 ⚡ +1 🌟', '#00FF7F');
         vibrate([80, 40, 80]);
     }
 }
@@ -6788,11 +6993,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const game = new DabaliGame();
     game.init();
 
-    // Start Live Heartbeat, Offline Sync, Live Notifications Polling, Polls & Feedback Modal
+    // Start Live Heartbeat, Offline Sync, Live Notifications Polling, Polls, Feedback, Help Guide & PWA Modal
     initOfflineIndicator();
     initHeartbeat();
     initFeedbackSystem();
     initPollSystem();
+    initHelpCombosModal();
+    initPwaExperience();
+    window.addEventListener('resize', () => {
+        if (window.DabaliCreatures) window.DabaliCreatures.reposition();
+    });
 
     // Synchronisation live des notifications pop-up / musiques / niveaux sans Expo (PWA & APK)
     setInterval(() => {

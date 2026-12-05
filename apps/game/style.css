@@ -395,13 +395,18 @@ body.dark-mode.theme-marche { background: radial-gradient(circle at 50% 30%, #1e
     z-index: 2;
 }
 
-.stars-markers i {
+.stars-markers i,
+.stars-markers .star-marker {
     position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     font-size: 1rem;
     color: rgba(255,255,255,0.8);
     transform: translate(-50%, -50%);
     top: 50%;
     text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.55));
     z-index: 3;
 }
 
@@ -409,9 +414,11 @@ body.dark-mode.theme-marche { background: radial-gradient(circle at 50% 30%, #1e
 .marker-2 { left: 66%; }
 .marker-3 { left: 95%; }
 
-.stars-markers i.active {
+.stars-markers i.active,
+.stars-markers .star-marker.active {
     color: gold;
     text-shadow: 0 0 5px orange;
+    filter: drop-shadow(0 0 6px orange);
 }
 
 .progress-bar-bg {
@@ -3923,4 +3930,488 @@ body[data-theme-event="fete_or"] #game-board {
     background: #e2e8f0;
     color: #1e293b;
     box-shadow: 0 3px 0 #cbd5e1;
+}
+
+/* ==========================================================================
+   DABALI GAME v4.0 — HUD INDESTRUCTIBLE (SVG INLINE), CREATURES ZUMA,
+   POP-UP PWA, GUIDE COMBOS, MODE FEVER x2 & PARTAGE WHATSAPP
+   ========================================================================== */
+.hud-icon-btn,
+#menu-btn,
+#pause-btn {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 215, 0, 0.72);
+    background: linear-gradient(145deg, rgba(20, 28, 48, 0.85), rgba(10, 15, 28, 0.92));
+    color: #FFD700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
+    flex-shrink: 0;
+}
+
+.hud-icon-btn:hover,
+#menu-btn:hover,
+#pause-btn:hover {
+    transform: scale(1.06);
+    border-color: #FFF;
+    background: linear-gradient(145deg, #FF8C00, #D97706);
+    color: #FFF;
+}
+
+.hud-icon-btn:active,
+#menu-btn:active,
+#pause-btn:active {
+    transform: scale(0.95);
+}
+
+.hud-icon-btn svg {
+    display: block;
+    pointer-events: none;
+}
+
+/* Mode Fever x2 */
+.fever-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 11px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #FF4500, #FFD700);
+    color: #160A00;
+    font-size: 0.74rem;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    box-shadow: 0 0 14px rgba(255, 165, 0, 0.8);
+    animation: feverPulse 0.85s ease-in-out infinite alternate;
+}
+
+.fever-badge.hidden {
+    display: none !important;
+}
+
+@keyframes feverPulse {
+    from { transform: scale(1); box-shadow: 0 0 10px rgba(255, 140, 0, 0.65); }
+    to { transform: scale(1.07); box-shadow: 0 0 22px rgba(255, 215, 0, 0.95); }
+}
+
+body.fever-active #game-board {
+    box-shadow: 0 0 38px rgba(255, 140, 0, 0.85), 0 0 65px rgba(255, 215, 0, 0.45), inset 0 0 24px rgba(255, 215, 0, 0.35) !important;
+    border-color: #FFD700 !important;
+}
+
+/* Partage WhatsApp sur l'écran de victoire */
+.victory-share-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 11px 20px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #25D366, #128C7E);
+    color: #FFFFFF;
+    font-size: 0.92rem;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgba(37, 211, 102, 0.42);
+    transition: transform 0.18s ease;
+}
+
+.victory-share-btn:hover {
+    transform: translateY(-2px);
+}
+
+.victory-share-btn.hidden {
+    display: none !important;
+}
+
+/* Pop-up PWA Pédagogique */
+.pwa-benefits-list {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 16px;
+    display: grid;
+    gap: 9px;
+    text-align: left;
+}
+
+.pwa-benefits-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 215, 0, 0.22);
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 0.86rem;
+    color: #F8FAFC;
+    line-height: 1.35;
+}
+
+.pwa-ios-guide-box {
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: #E0F2FE;
+    text-align: left;
+}
+
+.pwa-ios-guide-box.hidden { display: none !important; }
+
+.pwa-modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pwa-later-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #CBD5E1;
+    border-radius: 14px;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.pwa-later-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFF;
+}
+
+.help-drawer-btn {
+    background: rgba(245, 158, 11, 0.12);
+    border-radius: 12px;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    margin: 4px 0;
+}
+
+.pwa-drawer-btn {
+    background: rgba(16, 185, 129, 0.12);
+    border-radius: 12px;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    margin: 4px 0;
+}
+
+.pwa-drawer-btn.hidden { display: none !important; }
+
+/* Modale Aide & Guide des Combos */
+.help-combos-card {
+    max-width: 470px !important;
+    max-height: 88dvh;
+    display: flex;
+    flex-direction: column;
+}
+
+.help-scroll-area {
+    overflow-y: auto;
+    max-height: 54dvh;
+    padding-right: 4px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.help-section-title {
+    color: #FFD700;
+    font-size: 0.92rem;
+    font-weight: 800;
+    margin: 6px 0 2px;
+    letter-spacing: 0.3px;
+}
+
+.help-combo-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 215, 0, 0.2);
+    border-radius: 14px;
+    padding: 10px;
+}
+
+.help-combo-row strong {
+    display: block;
+    color: #FFE066;
+    font-size: 0.88rem;
+    margin-bottom: 2px;
+}
+
+.help-combo-row p {
+    margin: 0;
+    color: #E2E8F0;
+    font-size: 0.78rem;
+    line-height: 1.38;
+}
+
+.mini-pattern {
+    display: grid;
+    gap: 2px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 215, 0, 0.32);
+    border-radius: 10px;
+    padding: 5px;
+    flex-shrink: 0;
+    min-width: 66px;
+    justify-items: center;
+    align-items: center;
+}
+
+.mini-pattern span {
+    font-size: 0.8rem;
+    line-height: 1;
+}
+
+.pat-3 { grid-template-columns: repeat(3, 1fr); }
+.pat-4 { grid-template-columns: repeat(4, 1fr); }
+.pat-5 { grid-template-columns: repeat(5, 1fr); min-width: 78px; }
+.pat-2x2 { grid-template-columns: repeat(2, 1fr); }
+.pat-lt { grid-template-columns: repeat(3, 1fr); }
+
+.help-tip-box {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: grid;
+    gap: 6px;
+}
+
+.help-tip-box p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #E2E8F0;
+    line-height: 1.4;
+}
+
+/* ==========================================================================
+   LES VISITEURS DU GARBADROME (ZUMA TORTUE, SOURIS, LAPIN, CRABE)
+   ========================================================================== */
+.creature-stage-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 2px 12px 2px;
+    padding: 5px 12px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(14, 22, 38, 0.9), rgba(28, 20, 14, 0.9));
+    border: 1.5px solid var(--creature-accent, #10B981);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+    color: #FFFFFF;
+    z-index: 95;
+    flex-shrink: 0;
+    transition: transform 0.2s ease, border-color 0.25s ease;
+}
+
+.creature-stage-banner.is-warning {
+    animation: creatureWarnPulse 0.65s ease-in-out infinite alternate;
+}
+
+.creature-stage-banner.is-stunned {
+    opacity: 0.82;
+    border-color: #38BDF8;
+}
+
+@keyframes creatureWarnPulse {
+    from { box-shadow: 0 0 8px rgba(255, 122, 0, 0.55); transform: scale(1); }
+    to { box-shadow: 0 0 22px rgba(255, 69, 0, 0.95); transform: scale(1.02); }
+}
+
+.creature-avatar-mini {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.creature-avatar-mini svg {
+    width: 40px;
+    height: 40px;
+}
+
+.creature-banner-info {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+.creature-banner-name {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #FFD700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.creature-banner-status {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #E2E8F0;
+}
+
+.creature-tip-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 215, 0, 0.5);
+    background: rgba(255, 215, 0, 0.15);
+    color: #FFD700;
+    font-weight: 900;
+    font-size: 0.82rem;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.creature-board-token {
+    position: absolute;
+    z-index: 45;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: left 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.6));
+    animation: creatureBob 1.3s ease-in-out infinite alternate;
+}
+
+.creature-board-token.hidden {
+    display: none !important;
+}
+
+.creature-board-token svg {
+    width: 92%;
+    height: 92%;
+}
+
+@keyframes creatureBob {
+    from { transform: translateY(0) scale(0.96); }
+    to { transform: translateY(-4px) scale(1.06); }
+}
+
+.creature-projectile {
+    position: fixed;
+    z-index: 9500;
+    font-size: 1.9rem;
+    pointer-events: none;
+    filter: drop-shadow(0 0 12px #FF7A00);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.creature-intro-toast {
+    position: fixed;
+    top: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9600;
+    width: min(92vw, 390px);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(16, 24, 44, 0.97), rgba(34, 20, 12, 0.97));
+    border: 2px solid var(--creature-accent, #FFD700);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72);
+    color: #FFF;
+    cursor: pointer;
+    animation: fadeInScale 0.28s ease-out;
+}
+
+.creature-intro-svg {
+    flex-shrink: 0;
+}
+
+.creature-intro-body {
+    flex: 1;
+    text-align: left;
+}
+
+.creature-intro-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--creature-accent, #FFD700);
+    color: #091022;
+    font-size: 0.65rem;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    margin-bottom: 3px;
+}
+
+.creature-intro-body h4 {
+    margin: 0 0 3px;
+    font-size: 0.96rem;
+    color: #FFD700;
+}
+
+.creature-intro-body p {
+    margin: 0 0 3px;
+    font-size: 0.78rem;
+    color: #E2E8F0;
+    line-height: 1.35;
+}
+
+.creature-intro-tip {
+    color: #6EE7B7 !important;
+    font-weight: 700;
+}
+
+.creature-intro-close {
+    align-self: flex-start;
+    background: transparent;
+    border: none;
+    color: #94A3B8;
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+@keyframes fadeInScale {
+    from { opacity: 0; transform: translate(-50%, -10px) scale(0.94); }
+    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+/* Fix écrans peu hauts / paysage : garder #footer + boosters 100% visibles */
+@media (max-height: 740px) {
+    :root {
+        --tile-size: 38px;
+    }
+    .creature-stage-banner {
+        padding: 3px 10px;
+    }
+    .creature-avatar-mini,
+    .creature-avatar-mini svg {
+        width: 32px;
+        height: 32px;
+    }
+}
+
+@media (max-height: 620px) {
+    :root {
+        --tile-size: 32px;
+    }
+    #header {
+        padding: 4px 8px;
+        margin: 3px 6px 1px;
+    }
 }
