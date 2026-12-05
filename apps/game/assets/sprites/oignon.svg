@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="onionGrad" cx="35%" cy="30%" r="72%">
+      <stop offset="0%" stop-color="#f5d0fe"/>
+      <stop offset="40%" stop-color="#c026d3"/>
+      <stop offset="80%" stop-color="#701a75"/>
+      <stop offset="100%" stop-color="#4a044e"/>
+    </radialGradient>
+    <linearGradient id="sproutGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#86efac"/>
+      <stop offset="100%" stop-color="#16a34a"/>
+    </linearGradient>
+    <filter id="ds" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <g filter="url(#ds)">
+    <!-- Pousse verte -->
+    <path d="M64 34 C60 16 50 12 46 18 C54 22 58 28 60 36 Z" fill="url(#sproutGrad)"/>
+    <path d="M64 34 C68 14 80 10 84 18 C76 22 70 28 68 36 Z" fill="url(#sproutGrad)"/>
+    <!-- Bulbe 3D violet brillant -->
+    <path d="M64 28 C78 44 106 54 106 80 C106 104 88 114 64 114 C40 114 22 104 22 80 C22 54 50 44 64 28 Z" fill="url(#onionGrad)"/>
+    <!-- Stries 3D -->
+    <path d="M64 36 C48 56 42 84 50 108 M64 36 C80 56 86 84 78 108" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3"/>
+    <!-- Reflet glossy -->
+    <path d="M40 64 C34 74 36 88 44 96" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="7" stroke-linecap="round"/>
+  </g>
+</svg>

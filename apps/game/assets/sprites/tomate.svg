@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="tomatoGrad" cx="35%" cy="28%" r="70%">
+      <stop offset="0%" stop-color="#ff9e80"/>
+      <stop offset="40%" stop-color="#ff3d00"/>
+      <stop offset="82%" stop-color="#c62828"/>
+      <stop offset="100%" stop-color="#7f0000"/>
+    </radialGradient>
+    <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+    <filter id="ds" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <g filter="url(#ds)">
+    <!-- Corps tomate 3D dodue -->
+    <ellipse cx="64" cy="72" rx="46" ry="40" fill="url(#tomatoGrad)"/>
+    <!-- Étoile de feuilles vertes -->
+    <path d="M64 32 L54 22 L60 36 L40 34 L54 44 L44 54 L64 46 L84 54 L74 44 L88 34 L68 36 L74 22 Z" fill="url(#leafGrad)"/>
+    <path d="M64 36 C64 24 68 18 74 16" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/>
+    <!-- Reflet spéculaire glossy -->
+    <ellipse cx="44" cy="64" rx="11" ry="18" fill="rgba(255,255,255,0.45)" transform="rotate(-24 44 64)"/>
+    <circle cx="38" cy="84" r="4.5" fill="rgba(255,255,255,0.5)"/>
+  </g>
+</svg>

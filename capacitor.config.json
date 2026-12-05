@@ -1,12 +1,12 @@
 {
   "appId": "com.dabali.game",
   "appName": "DABALI",
-  "webDir": "www",
+  "webDir": "apps/game",
   "server": {
     "androidScheme": "https"
   },
   "android": {
-    "allowMixedContent": true,
+    "allowMixedContent": false,
     "captureInput": true,
     "webContentsDebuggingEnabled": false,
     "backgroundColor": "#0E1626"

@@ -1,29 +1,32 @@
 {
-  "name": "dabali-game",
-  "version": "1.0.0",
-  "description": "DABALI - Jeu Match-3 Ivoirien",
-  "main": "index.html",
+  "name": "dabali-game-monorepo",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DABALI GAME v3 Monorepo — Landing (dabaligame.fun), PWA/APK Game (game.dabaligame.fun), Admin No-Code (admin.dabaligame.fun), API (api.dabaligame.fun)",
   "scripts": {
-    "build": "rm -rf www && mkdir -p www/assets && cp index.html style.css script.js manifest.json sw.js www/ && cp -r assets/* www/assets/ && cp -r admin www/ && cp -r data www/",
-    "cap:sync": "npm run build && npx cap sync android",
+    "dev": "node scripts/dev-monorepo.js",
+    "cap:sync": "npx cap sync android",
     "cap:build": "npm run cap:sync && cd android && ./gradlew assembleDebug",
     "cap:open": "npx cap open android"
   },
   "keywords": [
     "dabali",
+    "monorepo",
     "game",
     "match3",
+    "abidjan",
+    "pwa",
     "capacitor",
     "android"
   ],
   "author": "Kévin Stéphane Assamoi",
   "license": "MIT",
   "dependencies": {
-    "@capacitor/android": "^8.6.0",
-    "@capacitor/core": "^8.6.0",
-    "pg": "^8.23.1"
+    "@capacitor/android": "^7.6.0",
+    "@capacitor/core": "^7.6.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.6.10"
+    "@capacitor/cli": "^7.6.0"
   }
 }

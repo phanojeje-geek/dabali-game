@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "DABALI GAME — Abidjan Saga 3D",
+  "short_name": "DABALI",
+  "description": "Jeu Match-3 aux saveurs ivoiriennes avec effets 3D/HD, combos explosifs et mode 100% hors-ligne.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0B1325",
+  "theme_color": "#0B1325",
+  "orientation": "portrait",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "assets/icone_dabali_192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icone_dabali.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icone_dabali.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

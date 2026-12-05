@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+    <title>Dabali Admin — Studio No-Code 🇨🇮</title>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="icon" type="image/png" href="./assets/icone_dabali_192.png">
+</head>
+<body>
+    <!-- Login Overlay (100% vérifié côté serveur via /api/auth) -->
+    <div id="login-modal" class="login-overlay">
+        <div class="login-card">
+            <div class="login-logo">
+                <span class="logo-emoji">🍲</span>
+                <h1>DABALI STUDIO</h1>
+                <p>Administration sécurisée • admin.dabaligame.fun</p>
+            </div>
+            <form id="login-form" autocomplete="off">
+                <div class="form-group">
+                    <label for="admin-pin"><i class="fas fa-shield-alt"></i> Clé secrète administrateur</label>
+                    <div class="password-input-wrapper" style="position: relative; display: flex; align-items: center;">
+                        <input type="password" id="admin-pin" name="password" placeholder="Entrez votre clé ADMIN_SECRET_KEY..." required autocomplete="current-password" style="width: 100%; padding-right: 44px;">
+                        <button type="button" id="toggle-pwd-btn" style="position: absolute; right: 12px; background: transparent; border: none; color: #FFD700; cursor: pointer; font-size: 1.15rem;" aria-label="Afficher ou masquer">
+                            <i class="fas fa-eye" id="toggle-pwd-icon"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="login-error" class="login-error hidden">Clé invalide ou serveur non configuré.</div>
+                <button type="submit" id="login-submit-btn" class="btn btn-primary btn-block">
+                    <span>Se connecter</span>
+                    <i class="fas fa-lock-open"></i>
+                </button>
+                <div class="login-hint">
+                    <i class="fas fa-eye-slash"></i> Espace privé non indexé par Google • Session chiffrée <code>HttpOnly</code>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Container -->
+    <div id="dashboard-app" class="dashboard-layout hidden">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <span class="brand-badge">🇨🇮 STUDIO v3</span>
+                    <h2>Dabali Admin</h2>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-tab="tab-overview">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Vue d'ensemble</span>
+                </button>
+                <button class="nav-item" data-tab="tab-levels">
+                    <i class="fas fa-th"></i>
+                    <span>Niveaux No-Code</span>
+                </button>
+                <button class="nav-item" data-tab="tab-sponsors">
+                    <i class="fas fa-bullhorn"></i>
+                    <span>Sponsors &amp; Pop-ups</span>
+                </button>
+                <button class="nav-item" data-tab="tab-promos">
+                    <i class="fas fa-ticket-alt"></i>
+                    <span>Codes Promo</span>
+                </button>
+                <button class="nav-item" data-tab="tab-feedbacks">
+                    <i class="fas fa-comments"></i>
+                    <span>Avis &amp; Bugs</span>
+                </button>
+                <button class="nav-item" data-tab="tab-polls">
+                    <i class="fas fa-poll"></i>
+                    <span>Sondages Joueurs</span>
+                </button>
+                <button class="nav-item" data-tab="tab-settings">
+                    <i class="fas fa-database"></i>
+                    <span>Supabase &amp; Config</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="https://game.dabaligame.fun" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm btn-block" id="open-game-link">
+                    <i class="fas fa-gamepad"></i>
+                    <span>Ouvrir le Jeu</span>
+                </a>
+                <button id="logout-btn" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Déconnexion
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h2 id="page-title">Vue d'ensemble</h2>
+                    <span class="status-indicator live">
+                        <span class="dot"></span> <strong>dabaligame.fun</strong> • PWA &amp; APK synchronisés
+                    </span>
+                </div>
+                <div class="topbar-right">
+                    <button id="refresh-all-btn" class="btn btn-outline btn-sm" type="button">
+                        <i class="fas fa-sync-alt"></i> Actualiser
+                    </button>
+                    <button id="sync-now-btn" class="btn btn-success" type="button">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span>Publier en Direct</span>
+                    </button>
+                </div>
+            </header>
+
+            <div id="toast-container" class="toast-container"></div>
+
+            <!-- TAB 1 : OVERVIEW -->
+            <section id="tab-overview" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-green"><i class="fas fa-users"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Joueurs en Direct</span>
+                            <h3 id="stat-online-players"><span class="pulse-dot"></span> 0</h3>
+                            <span class="stat-sub" id="stat-platform-split">PWA: 0 • APK: 0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon bg-gold"><i class="fas fa-map-marked-alt"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Niveaux Totaux</span>
+                            <h3 id="stat-levels-count">30</h3>
+                            <span class="stat-sub" id="stat-custom-levels-sub">30 Saga + 0 No-Code</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon bg-orange"><i class="fas fa-bullhorn"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Sponsors Actifs</span>
+                            <h3 id="stat-ads-count">0</h3>
+                            <span class="stat-sub" id="stat-announcement-status">Pop-up: Active</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon bg-gold"><i class="fas fa-star"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Note Joueurs</span>
+                            <h3 id="stat-avg-rating">5.0 ⭐</h3>
+                            <span class="stat-sub" id="stat-feedback-summary">0 avis reçus</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon bg-blue"><i class="fas fa-poll"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Votes Sondages</span>
+                            <h3 id="stat-poll-votes">0</h3>
+                            <span class="stat-sub">Participation communauté</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon bg-green"><i class="fas fa-ticket-alt"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Codes Promo Utilisés</span>
+                            <h3 id="stat-promo-uses">0</h3>
+                            <span class="stat-sub">Activations PWA + APK</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2-cols">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-bolt"></i> Actions Rapides</h3>
+                        </div>
+                        <div class="card-body action-buttons">
+                            <button type="button" class="quick-action-btn" data-go-tab="tab-levels">
+                                <i class="fas fa-th text-green"></i>
+                                <span>Créer un Niveau Visuellement (No-Code)</span>
+                            </button>
+                            <button type="button" class="quick-action-btn" data-go-tab="tab-promos">
+                                <i class="fas fa-ticket-alt text-gold"></i>
+                                <span>Créer un Code Promo Partenaire</span>
+                            </button>
+                            <button type="button" class="quick-action-btn" data-go-tab="tab-polls">
+                                <i class="fas fa-poll text-orange"></i>
+                                <span>Lancer un Sondage Joueurs</span>
+                            </button>
+                            <button type="button" class="quick-action-btn" data-go-tab="tab-sponsors">
+                                <i class="fas fa-bullhorn text-gold"></i>
+                                <span>Diffuser un Message Pop-up (PWA &amp; APK)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header flex-between">
+                            <h3><i class="fas fa-satellite-dish text-green"></i> Joueurs Actifs (3 dernières min)</h3>
+                            <span class="badge badge-green" id="live-players-badge">0 actif</span>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Joueur</th>
+                                            <th>Niveau</th>
+                                            <th>App</th>
+                                            <th>Activité</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="live-players-tbody">
+                                        <tr><td colspan="4" style="text-align:center; padding:22px; color:#94A3B8;">Aucun joueur connecté pour l'instant.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2 : NIVEAUX NO-CODE -->
+            <section id="tab-levels" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h3>Constructeur de Niveaux No-Code</h3>
+                        <p>Ajoute ou modifie des niveaux visuellement (quartier, objectifs, grille d'obstacles 8×8) sans écrire une seule ligne de code.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="btn-open-level-modal">
+                        <i class="fas fa-plus"></i> Nouveau Niveau (31+)
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Niveau</th>
+                                        <th>Quartier &amp; Commune</th>
+                                        <th>Coups / Temps</th>
+                                        <th>Objectifs</th>
+                                        <th>Obstacles</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="levels-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3 : SPONSORS & POP-UPS -->
+            <section id="tab-sponsors" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h3>Sponsors &amp; Messages Pop-up (PWA &amp; APK)</h3>
+                        <p>Gère les partenaires publicitaires et le message pop-up/bannière diffusé en direct aux joueurs.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="btn-open-ad-modal">
+                        <i class="fas fa-plus"></i> Nouveau Sponsor
+                    </button>
+                </div>
+
+                <!-- Message Pop-up / Bannière Flash -->
+                <div class="card mb-20">
+                    <div class="card-header">
+                        <h3><i class="fas fa-broadcast-tower text-gold"></i> Message Pop-up / Annonce en Direct</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="announcement-form">
+                            <div class="form-row">
+                                <div class="form-group col-4 toggle-group">
+                                    <span class="toggle-title">Activer le message</span>
+                                    <label class="switch" for="announcement-toggle">
+                                        <input type="checkbox" id="announcement-toggle" checked>
+                                        <span class="slider round"></span>
+                                    </label>
+                                </div>
+                                <div class="form-group col-4 toggle-group">
+                                    <span class="toggle-title">Afficher en Pop-up Modale</span>
+                                    <label class="switch" for="announcement-popup-toggle">
+                                        <input type="checkbox" id="announcement-popup-toggle">
+                                        <span class="slider round"></span>
+                                    </label>
+                                </div>
+                                <div class="form-group col-4">
+                                    <label for="announcement-target">Cible de diffusion</label>
+                                    <select id="announcement-target">
+                                        <option value="all">PWA + APK Android</option>
+                                        <option value="pwa">PWA Web uniquement</option>
+                                        <option value="apk">APK Android uniquement</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group col-4">
+                                    <label for="announcement-badge">Badge</label>
+                                    <input type="text" id="announcement-badge" value="Événement" placeholder="Événement, Promo, Urgent">
+                                </div>
+                                <div class="form-group col-8">
+                                    <label for="announcement-title">Titre du Pop-up</label>
+                                    <input type="text" id="announcement-title" value="Message du Chef Garbaman" placeholder="Ex: Tournoi d'Abidjan ce week-end !">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="announcement-text">Texte du message</label>
+                                <textarea id="announcement-text" rows="2" placeholder="Écris le message visible par tous les joueurs..."></textarea>
+                            </div>
+                            <button type="button" class="btn btn-success" id="btn-save-announcement">
+                                <i class="fas fa-save"></i> Enregistrer &amp; Publier le message
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Table Sponsors -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Partenaire</th>
+                                        <th>Message &amp; Code</th>
+                                        <th>Lien</th>
+                                        <th>Cible / Fréquence</th>
+                                        <th>Statut</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ads-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulateur Smartphone -->
+                <div class="card mt-20">
+                    <div class="card-header">
+                        <h3><i class="fas fa-mobile-alt"></i> Aperçu en jeu (PWA &amp; APK)</h3>
+                    </div>
+                    <div class="card-body flex-center">
+                        <div class="ad-preview-box">
+                            <div class="ad-preview-header">
+                                <span class="ad-sponsor-badge">PARTENAIRE OFFICIEL</span>
+                                <h4 id="preview-ad-partner">Garba Palace Abidjan</h4>
+                            </div>
+                            <div class="ad-preview-content">
+                                <p id="preview-ad-text">Votre message publicitaire apparaîtra ici.</p>
+                                <div class="ad-preview-code">Code : <strong id="preview-ad-code">GARBA15</strong></div>
+                            </div>
+                            <div class="ad-preview-actions">
+                                <a id="preview-ad-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
+                                    <i class="fab fa-whatsapp"></i> Visiter le Partenaire
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4 : CODES PROMO DYNAMIQUES -->
+            <section id="tab-promos" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h3>Codes Promo &amp; Récompenses Partenaires</h3>
+                        <p>Crée des codes cadeaux activables directement dans le jeu (PWA &amp; APK) avec suivi des utilisations.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="btn-open-promo-modal">
+                        <i class="fas fa-plus"></i> Créer un Code Promo
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Code</th>
+                                        <th>Récompense</th>
+                                        <th>Message au joueur</th>
+                                        <th>Utilisations</th>
+                                        <th>Expiration</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="promos-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5 : AVIS & BUGS (CLARIFIÉ) -->
+            <section id="tab-feedbacks" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h3>Avis, Suggestions &amp; Signalements de Bugs</h3>
+                        <p>Retours envoyés par les joueurs depuis le menu « Noter &amp; Donner son avis ».</p>
+                    </div>
+                    <div class="feedback-filters">
+                        <button type="button" class="filter-chip active" data-fb-filter="all">Tous (<span id="count-all">0</span>)</button>
+                        <button type="button" class="filter-chip" data-fb-filter="avis">⭐ Avis (<span id="count-avis">0</span>)</button>
+                        <button type="button" class="filter-chip" data-fb-filter="suggestion">💡 Idées (<span id="count-suggestion">0</span>)</button>
+                        <button type="button" class="filter-chip" data-fb-filter="bug">🐛 Bugs (<span id="count-bug">0</span>)</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Joueur</th>
+                                        <th>App / Niv.</th>
+                                        <th>Note</th>
+                                        <th>Catégorie</th>
+                                        <th>Message</th>
+                                        <th>Statut</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="feedbacks-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 6 : SONDAGES JOUEURS -->
+            <section id="tab-polls" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h3>Sondages Joueurs en Direct</h3>
+                        <p>Pose une question simple aux joueurs (ex. prochain quartier, nouvelle musique, combo préféré) et suis les votes en pourcentage.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="btn-open-poll-modal">
+                        <i class="fas fa-plus"></i> Nouveau Sondage
+                    </button>
+                </div>
+
+                <div id="polls-list" class="polls-grid">
+                    <!-- Dynamic Poll Cards -->
+                </div>
+            </section>
+
+            <!-- TAB 7 : SUPABASE & CONFIG -->
+            <section id="tab-settings" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h3>Base de Données Supabase &amp; Sécurité Serveur</h3>
+                        <p>Les clés secrètes (`ADMIN_SECRET_KEY` et `SUPABASE_SERVICE_ROLE_KEY`) sont configurées uniquement dans Vercel — jamais dans le navigateur.</p>
+                    </div>
+                </div>
+
+                <div class="card mb-20">
+                    <div class="card-header flex-between">
+                        <h3><i class="fas fa-database text-gold"></i> État de la Persistance Cloud</h3>
+                        <span class="badge" id="supabase-status-badge">Vérification...</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="supabase-info-grid">
+                            <div class="supabase-field">
+                                <label>Projet Supabase :</label>
+                                <strong>kreuuysqpbihdshlwafx</strong>
+                            </div>
+                            <div class="supabase-field">
+                                <label>Migration SQL v3 :</label>
+                                <code>supabase/migrations/001_dabali_v3.sql</code>
+                            </div>
+                        </div>
+                        <div class="buttons-row mt-15">
+                            <button type="button" class="btn btn-outline btn-sm" id="btn-test-api">
+                                <i class="fas fa-network-wired"></i> Tester les API
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-show-sql">
+                                <i class="fas fa-code"></i> Guide Variables Vercel &amp; SQL
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL : SPONSOR -->
+    <div id="ad-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="ad-modal-title">Nouveau Partenaire Publicitaire</h3>
+                <button type="button" class="close-btn" data-close-modal="ad-modal">&times;</button>
+            </div>
+            <form id="ad-form">
+                <input type="hidden" id="ad-id">
+                <div class="form-group">
+                    <label for="ad-partner">Nom du Partenaire *</label>
+                    <input type="text" id="ad-partner" placeholder="Ex: Restaurant Garba Palace" required>
+                </div>
+                <div class="form-group">
+                    <label for="ad-text">Message Publicitaire *</label>
+                    <textarea id="ad-text" rows="2" placeholder="Ex: Commandez votre garba chaud avec -15% !" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="ad-link">Lien de Redirection (HTTPS uniquement) *</label>
+                    <input type="url" id="ad-link" placeholder="https://wa.me/2250707070707" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-4">
+                        <label for="ad-code">Code Promo</label>
+                        <input type="text" id="ad-code" placeholder="GARBA15">
+                    </div>
+                    <div class="form-group col-4">
+                        <label for="ad-frequency">Fréquence</label>
+                        <select id="ad-frequency">
+                            <option value="2">Tous les 2 niveaux</option>
+                            <option value="3" selected>Tous les 3 niveaux</option>
+                            <option value="4">Tous les 4 niveaux</option>
+                            <option value="5">Tous les 5 niveaux</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-4">
+                        <label for="ad-target">Plateforme</label>
+                        <select id="ad-target">
+                            <option value="all">PWA + APK</option>
+                            <option value="pwa">PWA seul</option>
+                            <option value="apk">APK seul</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group toggle-group">
+                    <span class="toggle-title">Campagne active</span>
+                    <label class="switch" for="ad-enabled">
+                        <input type="checkbox" id="ad-enabled" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="ad-modal">Annuler</button>
+                    <button type="submit" class="btn btn-success"><i class="fas fa-check"></i> Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL : NIVEAU NO-CODE AVEC GRILLE VISUELLE 8x8 -->
+    <div id="level-modal" class="modal-overlay hidden">
+        <div class="modal-card modal-lg" style="max-width: 720px; max-height: 92vh; overflow-y: auto;">
+            <div class="modal-header">
+                <h3 id="level-modal-title">Constructeur de Niveau No-Code</h3>
+                <button type="button" class="close-btn" data-close-modal="level-modal">&times;</button>
+            </div>
+            <form id="level-form">
+                <div class="form-row">
+                    <div class="form-group col-4">
+                        <label for="level-number">Numéro *</label>
+                        <input type="number" id="level-number" min="1" max="500" value="31" required>
+                    </div>
+                    <div class="form-group col-4">
+                        <label for="level-moves">Coups *</label>
+                        <input type="number" id="level-moves" min="8" max="99" value="25" required>
+                    </div>
+                    <div class="form-group col-4">
+                        <label for="level-time">Temps (sec)</label>
+                        <input type="number" id="level-time" min="30" max="600" value="95" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="level-name">Nom du Quartier *</label>
+                        <input type="text" id="level-name" placeholder="Ex: Grand-Bassam Plage" required>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="level-commune">Commune / Zone</label>
+                        <input type="text" id="level-commune" placeholder="Ex: Grand-Bassam, Cocody, Bingerville">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <span class="toggle-title">Objectifs à récolter</span>
+                    <div class="goals-selection-grid">
+                        <div class="goal-input-item"><span>🍚 Attiéké</span><input type="number" id="goal-attieke" min="0" max="99" value="15"></div>
+                        <div class="goal-input-item"><span>🐟 Poisson</span><input type="number" id="goal-poisson" min="0" max="99" value="15"></div>
+                        <div class="goal-input-item"><span>🌶️ Piment</span><input type="number" id="goal-piment" min="0" max="99" value="10"></div>
+                        <div class="goal-input-item"><span>🧅 Oignon</span><input type="number" id="goal-oignon" min="0" max="99" value="0"></div>
+                        <div class="goal-input-item"><span>🍅 Tomate</span><input type="number" id="goal-tomate" min="0" max="99" value="0"></div>
+                        <div class="goal-input-item"><span>🍌 Alloco</span><input type="number" id="goal-alloco" min="0" max="99" value="10"></div>
+                        <div class="goal-input-item"><span>🟨 Maggi</span><input type="number" id="goal-maggi" min="0" max="99" value="0"></div>
+                        <div class="goal-input-item"><span>🍾 Boisson</span><input type="number" id="goal-huile" min="0" max="99" value="0"></div>
+                    </div>
+                </div>
+
+                <!-- ÉDITEUR DE GRILLE VISUEL 8x8 -->
+                <div class="form-group">
+                    <span class="toggle-title">Grille d'obstacles visuelle (clique sur les cases)</span>
+                    <div class="brush-palette" id="brush-palette">
+                        <button type="button" class="brush-btn active" data-brush="crate">📦 Caisse</button>
+                        <button type="button" class="brush-btn" data-brush="sachet">🛍️ Sachet</button>
+                        <button type="button" class="brush-btn" data-brush="frozen">🧊 Glace</button>
+                        <button type="button" class="brush-btn" data-brush="rock">🪨 Roche</button>
+                        <button type="button" class="brush-btn" data-brush="fire">🔥 Flamme</button>
+                        <button type="button" class="brush-btn" data-brush="erase">🧹 Gomme</button>
+                        <button type="button" class="brush-btn" id="btn-clear-grid">Tout vider</button>
+                    </div>
+                    <div id="level-grid-editor" class="level-grid-editor"></div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="level-modal">Annuler</button>
+                    <button type="submit" class="btn btn-success"><i class="fas fa-check"></i> Enregistrer le niveau</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL : CODE PROMO -->
+    <div id="promo-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Créer un Code Promo Dynamique</h3>
+                <button type="button" class="close-btn" data-close-modal="promo-modal">&times;</button>
+            </div>
+            <form id="promo-form">
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="promo-code">Code (Majuscules) *</label>
+                        <input type="text" id="promo-code" placeholder="EX: GARBA2026" maxlength="24" required>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="promo-reward-type">Type de récompense</label>
+                        <select id="promo-reward-type">
+                            <option value="boosters">Pack Boosters (Bombe/Foudre/Mélange)</option>
+                            <option value="super_combo">Super-Combos gratuits</option>
+                            <option value="extra_moves">Coups bonus immédiats</option>
+                            <option value="unlock_level">Débloquer le niveau suivant</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-4">
+                        <label for="promo-reward-value">Quantité</label>
+                        <input type="number" id="promo-reward-value" min="1" max="50" value="3" required>
+                    </div>
+                    <div class="form-group col-4">
+                        <label for="promo-max-uses">Max utilisations</label>
+                        <input type="number" id="promo-max-uses" min="1" max="100000" value="200" required>
+                    </div>
+                    <div class="form-group col-4">
+                        <label for="promo-expires">Expire le (optionnel)</label>
+                        <input type="date" id="promo-expires">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="promo-message">Message affiché au joueur *</label>
+                    <input type="text" id="promo-message" placeholder="Bravo ! Tu gagnes +3 Boosters offerts par Garba Palace !" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="promo-modal">Annuler</button>
+                    <button type="submit" class="btn btn-success"><i class="fas fa-check"></i> Créer &amp; Activer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL : SONDAGE -->
+    <div id="poll-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Créer un Sondage Joueurs</h3>
+                <button type="button" class="close-btn" data-close-modal="poll-modal">&times;</button>
+            </div>
+            <form id="poll-form">
+                <div class="form-group">
+                    <label for="poll-question">Question posée aux joueurs *</label>
+                    <input type="text" id="poll-question" placeholder="Ex: Quel prochain quartier veux-tu dans Dabali Game ?" required>
+                </div>
+                <div class="form-group">
+                    <label>Choix de réponses (2 à 4 options) *</label>
+                    <input type="text" class="poll-opt-input" placeholder="Option 1 (ex: Grand-Bassam)" required style="margin-bottom:8px;">
+                    <input type="text" class="poll-opt-input" placeholder="Option 2 (ex: Bingerville)" required style="margin-bottom:8px;">
+                    <input type="text" class="poll-opt-input" placeholder="Option 3 (optionnel)" style="margin-bottom:8px;">
+                    <input type="text" class="poll-opt-input" placeholder="Option 4 (optionnel)">
+                </div>
+                <div class="form-group">
+                    <label for="poll-target">Plateforme cible</label>
+                    <select id="poll-target">
+                        <option value="all">PWA + APK Android</option>
+                        <option value="pwa">PWA uniquement</option>
+                        <option value="apk">APK uniquement</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="poll-modal">Annuler</button>
+                    <button type="submit" class="btn btn-success"><i class="fas fa-paper-plane"></i> Publier le sondage</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL : GUIDE VERCEL & SQL -->
+    <div id="sql-modal" class="modal-overlay hidden">
+        <div class="modal-card modal-lg" style="max-width: 660px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-shield-alt text-gold"></i> Configuration Production (Vercel + Supabase)</h3>
+                <button type="button" class="close-btn" data-close-modal="sql-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 12px; color: #cbd5e1; font-size: 0.92rem;">
+                    1. Dans <strong>Vercel &gt; Settings &gt; Environment Variables</strong>, définis :
+                    <code>ADMIN_SECRET_KEY</code>, <code>SUPABASE_URL</code> et <code>SUPABASE_SERVICE_ROLE_KEY</code>.<br>
+                    2. Dans <strong>Supabase &gt; SQL Editor</strong>, exécute le fichier <code>supabase/migrations/001_dabali_v3.sql</code> de ton dépôt.
+                </p>
+                <div class="modal-footer" style="margin-top: 15px;">
+                    <button type="button" class="btn btn-secondary" data-close-modal="sql-modal">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./app.js"></script>
+</body>
+</html>

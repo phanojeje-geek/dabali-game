@@ -1,0 +1,178 @@
+// Dabali Game v3 — Service Worker 100% Offline-First (dédié uniquement à la PWA Jeu)
+const STATIC_CACHE = 'dabali-static-v50';
+const MEDIA_CACHE = 'dabali-media-v50';
+const API_CACHE = 'dabali-api-v50';
+
+const CORE_ASSETS = [
+  '/',
+  '/index.html',
+  '/style.css',
+  '/script.js',
+  '/vfx-engine.js',
+  '/lottie-fx.js',
+  '/manifest.json',
+  '/assets/icone_dabali.png',
+  '/assets/icone_dabali_192.png',
+  '/assets/splash_chef.webp',
+  '/assets/background_game.webp',
+  '/assets/map_saga_panoramic.webp',
+  '/assets/alloco.png',
+  '/assets/maggi.png',
+  '/assets/bottle.png',
+  '/assets/icon.svg',
+  '/assets/sprites/attieke.svg',
+  '/assets/sprites/poisson.svg',
+  '/assets/sprites/piment.svg',
+  '/assets/sprites/oignon.svg',
+  '/assets/sprites/tomate.svg',
+  '/data/game_config.json'
+];
+
+self.addEventListener('install', (event) => {
+  self.skipWaiting();
+  event.waitUntil(
+    caches.open(STATIC_CACHE).then((cache) =>
+      Promise.allSettled(
+        CORE_ASSETS.map((url) =>
+          cache.add(new Request(url, { cache: 'reload' })).catch((err) => {
+            console.warn('[SW] Precache skip:', url, err?.message || err);
+          })
+        )
+      )
+    )
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  const validCaches = new Set([STATIC_CACHE, MEDIA_CACHE, API_CACHE]);
+  event.waitUntil(
+    caches.keys()
+      .then((names) =>
+        Promise.all(names.map((name) => (validCaches.has(name) ? null : caches.delete(name))))
+      )
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (!url.protocol.startsWith('http')) return;
+
+  // Ne JAMAIS intercepter ni mettre en cache l'admin, la landing ou l'auth
+  if (
+    url.pathname.startsWith('/admin') ||
+    url.pathname.startsWith('/landing') ||
+    url.pathname.startsWith('/api/auth') ||
+    url.pathname.startsWith('/api/stats') ||
+    url.pathname.startsWith('/api/heartbeat')
+  ) {
+    return;
+  }
+
+  // 1. API lecture publique (/api/game-config, /api/polls) : Network-First avec fallback cache offline
+  if (url.pathname === '/api/game-config' || url.pathname === '/api/polls') {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.ok) {
+            const clone = response.clone();
+            caches.open(API_CACHE).then((cache) => cache.put(request, clone));
+          }
+          return response;
+        })
+        .catch(async () => {
+          const cached = await caches.match(request);
+          if (cached) return cached;
+          if (url.pathname === '/api/game-config') {
+            const fallback = await caches.match('/data/game_config.json');
+            if (fallback) return fallback;
+          }
+          return new Response(JSON.stringify({ offline: true }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+          });
+        })
+    );
+    return;
+  }
+
+  // 2. Navigation HTML du jeu : Network-First avec fallback /index.html offline
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.ok && (url.pathname === '/' || url.pathname === '/index.html')) {
+            const clone = response.clone();
+            caches.open(STATIC_CACHE).then((cache) => cache.put('/index.html', clone));
+          }
+          return response;
+        })
+        .catch(async () => {
+          return (await caches.match('/index.html')) || (await caches.match('/')) || new Response('Hors ligne', { status: 503 });
+        })
+    );
+    return;
+  }
+
+  // 3. Scripts & Styles locaux : Stale-While-Revalidate (démarrage instantané + mise à jour silencieuse)
+  if (url.origin === self.location.origin && (request.destination === 'script' || request.destination === 'style')) {
+    event.respondWith(
+      caches.open(STATIC_CACHE).then(async (cache) => {
+        const cached = await cache.match(request, { ignoreSearch: true });
+        const networkPromise = fetch(request)
+          .then((res) => {
+            if (res && res.ok) cache.put(url.pathname, res.clone());
+            return res;
+          })
+          .catch(() => cached);
+        return cached || networkPromise;
+      })
+    );
+    return;
+  }
+
+  // 4. Médias (audio, vidéo, images) : Cache-First avec mise en cache progressive pour jouer hors-ligne
+  if (url.origin === self.location.origin && url.pathname.startsWith('/assets/')) {
+    event.respondWith(
+      caches.open(MEDIA_CACHE).then(async (cache) => {
+        const cached = (await caches.match(request, { ignoreSearch: true })) || (await cache.match(request));
+        if (cached) return cached;
+        try {
+          const networkRes = await fetch(request);
+          if (networkRes && networkRes.ok && networkRes.status === 200) {
+            cache.put(request, networkRes.clone());
+          }
+          return networkRes;
+        } catch {
+          return new Response('', { status: 503 });
+        }
+      })
+    );
+    return;
+  }
+
+  // 5. Ressources externes (FontAwesome / Lottie CDN) : Cache-First avec fallback silencieux
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      if (cached) return cached;
+      return fetch(request)
+        .then((res) => {
+          if (res && res.ok) {
+            const clone = res.clone();
+            caches.open(MEDIA_CACHE).then((c) => c.put(request, clone));
+          }
+          return res;
+        })
+        .catch(() => new Response('', { status: 503 }));
+    })
+  );
+});

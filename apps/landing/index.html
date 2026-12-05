@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DABALI GAME 🇨🇮 — Le Puzzle Match-3 Gourmand d'Abidjan</title>
+    <meta name="description" content="Prépare le meilleur Dabali d'Abidjan ! Aligne attiéké, garba, alloco et piment dans 30+ quartiers d'Abidjan avec des super-combos 3D explosifs. Gratuit en PWA hors-ligne et sur Android.">
+    <meta name="theme-color" content="#0B1325">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://dabaligame.fun/">
+    <meta property="og:title" content="DABALI GAME 🇨🇮 — Le Match-3 aux Saveurs d'Abidjan">
+    <meta property="og:description" content="30+ quartiers d'Abidjan, super-combos explosifs 3D, musiques afro-urbaines et mode 100% hors-ligne. Joue gratuitement maintenant !">
+    <meta property="og:image" content="https://dabaligame.fun/assets/splash_chef.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" href="./assets/icone_dabali.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <!-- Canvas d'ambiance particules dorées & bulles 3D -->
+    <canvas id="hero-particles" aria-hidden="true"></canvas>
+
+    <!-- Navigation -->
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a href="#" class="brand">
+                <img src="./assets/icone_dabali_192.png" alt="Logo Dabali Game" class="brand-logo">
+                <div>
+                    <span class="brand-name">DABALI <span>GAME</span></span>
+                    <span class="brand-tag">🇨🇮 ABIDJAN SAGA</span>
+                </div>
+            </a>
+            <nav class="nav-links" aria-label="Navigation principale">
+                <a href="#univers">Univers</a>
+                <a href="#combos">Combos 3D</a>
+                <a href="#abidjan">30+ Quartiers</a>
+                <a href="#installer">PWA &amp; APK</a>
+                <a href="#partenaires">Sponsors</a>
+            </nav>
+            <a href="/" class="btn btn-gold btn-sm js-play-link">
+                <i class="fas fa-play"></i> Jouer maintenant
+            </a>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="container hero-grid">
+            <div class="hero-copy">
+                <div class="pill-badge">
+                    <span class="pulse-dot"></span> NOUVELLE ÉDITION 3D / HD • 100% HORS-LIGNE
+                </div>
+                <h1>
+                    Prépare le meilleur <span class="gradient-text">Dabali</span> d'Abidjan !
+                </h1>
+                <p class="hero-sub">
+                    Aligne <strong>Attiéké, Garba, Alloco, Piment &amp; Maggi</strong> dans un puzzle Match-3 explosif inspiré de <em>Candy Crush Saga</em>, rythmé par des percussions africaines et des combos 3D spectaculaires.
+                </p>
+
+                <div class="hero-cta-row">
+                    <a href="/" class="btn btn-gold btn-xl js-play-link">
+                        <span class="btn-shine"></span>
+                        <i class="fas fa-gamepad"></i>
+                        <span>JOUER GRATUITEMENT</span>
+                    </a>
+                    <a href="#installer" class="btn btn-glass btn-xl">
+                        <i class="fas fa-mobile-alt"></i>
+                        <span>Installer l'App</span>
+                    </a>
+                </div>
+
+                <div class="hero-stats">
+                    <div class="stat-pill">
+                        <strong>30+</strong>
+                        <span>Quartiers d'Abidjan</span>
+                    </div>
+                    <div class="stat-pill">
+                        <strong>7</strong>
+                        <span>Sons Afro-Urbains</span>
+                    </div>
+                    <div class="stat-pill">
+                        <strong>100%</strong>
+                        <span>Jouable Hors-Ligne</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phone 3D Showcase Mockup -->
+            <div class="hero-visual">
+                <div class="glow-ring"></div>
+                <div class="floating-chip chip-1"><img src="./assets/alloco.png" alt="Alloco"></div>
+                <div class="floating-chip chip-2"><img src="./assets/maggi.png" alt="Cube Maggi"></div>
+                <div class="floating-chip chip-3"><img src="./assets/bottle.png" alt="Boisson"></div>
+                <div class="floating-chip chip-4">🌶️</div>
+                <div class="floating-chip chip-5">🐟</div>
+
+                <div class="phone-frame">
+                    <div class="phone-notch"></div>
+                    <div class="phone-screen">
+                        <video autoplay loop muted playsinline poster="./assets/splash_chef.webp" class="phone-video">
+                            <source src="./assets/intro.mp4" type="video/mp4">
+                        </video>
+                        <div class="phone-overlay">
+                            <div class="phone-badge">✨ COMBO GARBA ROYAL !</div>
+                            <a href="/" class="phone-play-pill js-play-link">
+                                <i class="fas fa-play"></i> Lancer la partie
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- UNIVERS & POINTS FORTS -->
+    <section id="univers" class="section">
+        <div class="container">
+            <div class="section-head">
+                <span class="eyebrow">POURQUOI LES JOUEURS ADORENT</span>
+                <h2>Une expérience arcade <span class="gradient-text">100% Ivoirienne</span></h2>
+            </div>
+
+            <div class="features-grid">
+                <article class="feature-card">
+                    <div class="feat-icon icon-orange"><i class="fas fa-bolt"></i></div>
+                    <h3>Effets 3D &amp; Combos Explosifs</h3>
+                    <p>Bulles qui éclatent, ondes de choc lumineuses, éclairs électriques et cascades façon Candy Crush Saga à 60 FPS sur tous les smartphones.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feat-icon icon-green"><i class="fas fa-wifi"></i></div>
+                    <h3>PWA Jouable Sans Connexion</h3>
+                    <p>Installe Dabali Game sur iPhone ou Android en 2 secondes : ta progression, tes niveaux et tes sons fonctionnent même sans data mobile.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feat-icon icon-gold"><i class="fas fa-music"></i></div>
+                    <h3>Ambiance &amp; Sound Design Afro</h3>
+                    <p>7 pistes exclusives (Amapiano, Coupé-Décalé, Djembé, Rap) et une gamme musicale pentatonique ascendante à chaque cascade !</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feat-icon icon-cyan"><i class="fas fa-gift"></i></div>
+                    <h3>Codes Promo &amp; Sondages Live</h3>
+                    <p>Vote pour les prochains quartiers, profite des codes cadeaux des restaurants partenaires et reçois les nouveaux niveaux sans réinstaller.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- DEMO INTERACTIVE COMBOS -->
+    <section id="combos" class="section section-dark">
+        <div class="container">
+            <div class="section-head">
+                <span class="eyebrow">ARSENAL DU CHEF GARBAMAN</span>
+                <h2>Déclenche des <span class="gradient-text">Super-Combos</span> ravageurs</h2>
+                <p class="section-sub">Clique sur un combo pour voir un aperçu de son explosion !</p>
+            </div>
+
+            <div class="combos-grid">
+                <button type="button" class="combo-card" data-combo="striped">
+                    <span class="combo-emoji">⚡</span>
+                    <h3>Brochette Rayée (x4)</h3>
+                    <p>Aligne 4 ingrédients pour balayer toute une ligne ou colonne en un éclair doré.</p>
+                    <span class="combo-tag">Tester l'effet</span>
+                </button>
+                <button type="button" class="combo-card" data-combo="wrapped">
+                    <span class="combo-emoji">🍲</span>
+                    <h3>Marmite Explosive (L / T)</h3>
+                    <p>Double déflagration 3×3 avec onde de choc qui pulvérise sachets et caisses !</p>
+                    <span class="combo-tag">Tester l'effet</span>
+                </button>
+                <button type="button" class="combo-card" data-combo="fish">
+                    <span class="combo-emoji">🐟</span>
+                    <h3>Poisson Volant (2×2)</h3>
+                    <p>Un poisson braisé intelligent s'envole et détruit exactement ce dont tu as besoin.</p>
+                    <span class="combo-tag">Tester l'effet</span>
+                </button>
+                <button type="button" class="combo-card" data-combo="supreme">
+                    <span class="combo-emoji">🌟</span>
+                    <h3>Garba Suprême (x5)</h3>
+                    <p>Foudroie tous les ingrédients identiques de la grille dans une pluie d'étincelles !</p>
+                    <span class="combo-tag">Tester l'effet</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- CARTE D'ABIDJAN -->
+    <section id="abidjan" class="section">
+        <div class="container map-showcase">
+            <div class="map-visual">
+                <img src="./assets/map_saga_panoramic.webp" alt="Carte de la Saga d'Abidjan - 30 quartiers" loading="lazy">
+                <div class="map-floating-label">
+                    <i class="fas fa-map-marker-alt"></i> Cocody → Yopougon → Marcory → Plateau → Adjamé
+                </div>
+            </div>
+            <div class="map-copy">
+                <span class="eyebrow">LA SAGA D'ABIDJAN</span>
+                <h2>Traverse <span class="gradient-text">30+ quartiers</span> mythiques</h2>
+                <p>Des Deux Plateaux à Yopougon Siporex, en passant par Treichville Arras, Koumassi Remblais et le Plateau : chaque niveau t'offre ses défis, ses obstacles (sachets, caisses, blocs glacés) et ses étoiles à collectionner.</p>
+                <ul class="check-list">
+                    <li><i class="fas fa-check-circle"></i> Nouveaux niveaux ajoutés en direct sans mise à jour lourde</li>
+                    <li><i class="fas fa-check-circle"></i> Bonus du Chef Garbaman (+15s) et Jokers Éclair</li>
+                    <li><i class="fas fa-check-circle"></i> Sauvegarde automatique de ta progression locale</li>
+                </ul>
+                <a href="/" class="btn btn-gold js-play-link">
+                    <i class="fas fa-utensils"></i> Commencer l'aventure
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- INSTALLER PWA / APK -->
+    <section id="installer" class="section section-dark">
+        <div class="container">
+            <div class="section-head">
+                <span class="eyebrow">JOUE PARTOUT, MÊME SANS INTERNET</span>
+                <h2>Installe <span class="gradient-text">Dabali Game</span> sur ton téléphone</h2>
+            </div>
+
+            <div class="install-grid">
+                <div class="install-card">
+                    <div class="install-badge badge-green"><i class="fab fa-chrome"></i> Recommandé</div>
+                    <h3>Version Web &amp; PWA (iPhone / Android)</h3>
+                    <p>Zéro stockage saturé, mises à jour instantanées et mode hors-ligne complet intégré.</p>
+                    <ol class="steps-list">
+                        <li>Ouvre <strong>game.dabaligame.fun</strong> sur Safari ou Chrome</li>
+                        <li>Touche <em>« Partager → Sur l'écran d'accueil »</em> (iOS) ou <em>« Installer l'app »</em> (Android)</li>
+                        <li>Joue en plein écran, même sans connexion !</li>
+                    </ol>
+                    <a href="/" class="btn btn-gold btn-block js-play-link">
+                        <i class="fas fa-rocket"></i> Ouvrir la PWA maintenant
+                    </a>
+                </div>
+
+                <div class="install-card">
+                    <div class="install-badge badge-orange"><i class="fab fa-android"></i> Android Natif</div>
+                    <h3>Application Android (APK)</h3>
+                    <p>Embarque tout le jeu nativement dans ton smartphone Android avec vibrations haptiques et synchro live.</p>
+                    <ul class="steps-list">
+                        <li>Compatible Android 8+ (léger &amp; rapide)</li>
+                        <li>Synchronisé avec les nouveaux niveaux &amp; codes promo</li>
+                        <li>Idéal pour jouer partout sans navigateur</li>
+                    </ul>
+                    <a href="/" class="btn btn-glass btn-block js-play-link">
+                        <i class="fab fa-android"></i> Lancer sur Android / Web
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PARTENAIRES & SPONSORS -->
+    <section id="partenaires" class="section">
+        <div class="container sponsor-cta-box">
+            <div>
+                <span class="eyebrow">ESPACE MARQUES &amp; RESTAURANTS</span>
+                <h2>Devenez Partenaire Officiel <span class="gradient-text">Dabali Game</span></h2>
+                <p>Diffusez vos offres, codes promo et redirections WhatsApp directement auprès de joueurs engagés à Abidjan et dans toute la diaspora.</p>
+            </div>
+            <div class="sponsor-actions">
+                <a href="https://wa.me/2250707070707?text=Bonjour%2C%20je%20souhaite%20devenir%20partenaire%20de%20Dabali%20Game%20!" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
+                    <i class="fab fa-whatsapp"></i> Contacter l'équipe
+                </a>
+                <a href="/" class="btn btn-glass js-play-link">
+                    <i class="fas fa-play"></i> Essayer le jeu
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <img src="./assets/icone_dabali_192.png" alt="Dabali Game" width="40" height="40">
+                <div>
+                    <strong>DABALI GAME 🇨🇮</strong>
+                    <p>Créé avec passion à Abidjan par Kévin Stéphane Assamoi.</p>
+                </div>
+            </div>
+            <div class="footer-links">
+                <a href="/" class="js-play-link">Jouer</a>
+                <a href="#combos">Combos</a>
+                <a href="#installer">Installer</a>
+                <a href="#partenaires">Partenaires</a>
+            </div>
+            <p class="copyright">© <span id="year">2026</span> Dabali Game — dabaligame.fun</p>
+        </div>
+    </footer>
+
+    <script src="./app.js"></script>
+</body>
+</html>

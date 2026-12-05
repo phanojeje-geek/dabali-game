@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="fishBody" cx="35%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#8be9ff"/>
+      <stop offset="45%" stop-color="#0ea5e9"/>
+      <stop offset="85%" stop-color="#0369a1"/>
+      <stop offset="100%" stop-color="#0c4a6e"/>
+    </radialGradient>
+    <linearGradient id="finGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+    <filter id="ds" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <g filter="url(#ds)">
+    <!-- Queue -->
+    <path d="M88 64 L118 36 C122 54 122 74 118 92 Z" fill="url(#finGrad)"/>
+    <!-- Nageoire dorsale -->
+    <path d="M44 36 C56 16 78 20 84 38 Z" fill="url(#finGrad)"/>
+    <!-- Corps 3D glossy -->
+    <path d="M12 64 C24 28 78 24 98 64 C78 104 24 100 12 64 Z" fill="url(#fishBody)"/>
+    <!-- Reflet vitré supérieur -->
+    <path d="M26 50 C42 36 68 38 82 52" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="7" stroke-linecap="round"/>
+    <!-- Écailles brillantes -->
+    <path d="M52 56 Q60 64 52 72 M64 54 Q72 64 64 74 M76 58 Q82 64 76 70" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- Œil expressif 3D -->
+    <circle cx="34" cy="56" r="10" fill="#ffffff"/>
+    <circle cx="32" cy="56" r="5.5" fill="#0f172a"/>
+    <circle cx="30" cy="53" r="2.2" fill="#ffffff"/>
+    <!-- Sourire -->
+    <path d="M20 72 Q28 78 36 74" fill="none" stroke="#0c4a6e" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+</svg>
