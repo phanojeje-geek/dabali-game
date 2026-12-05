@@ -2643,8 +2643,22 @@ function spawnComboStars() {
 // Plateforme & résolution d'URL API (Compatible PWA Web + APK Android Capacitor + Mode Hors-Ligne)
 const PRODUCTION_API_ORIGIN = 'https://api.dabaligame.fun';
 
-function getAppPlatform() {
+function isNativeCapacitorApp() {
     if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
+        return true;
+    }
+    if (window.location.protocol === 'capacitor:' || window.location.protocol === 'file:') {
+        return true;
+    }
+    // Capacitor Android WebView utilise https://localhost (sans port)
+    if (window.location.hostname === 'localhost' && !window.location.port) {
+        return true;
+    }
+    return false;
+}
+
+function getAppPlatform() {
+    if (isNativeCapacitorApp()) {
         return 'apk';
     }
     if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
@@ -2655,8 +2669,7 @@ function getAppPlatform() {
 
 function getApiUrl(path) {
     const cleanPath = path.startsWith('/') ? path : `/${path}`;
-    const isCapacitorNative = window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform();
-    if (isCapacitorNative || window.location.protocol === 'capacitor:' || window.location.protocol === 'file:') {
+    if (isNativeCapacitorApp()) {
         return `${PRODUCTION_API_ORIGIN}${cleanPath}`;
     }
     return cleanPath;
@@ -2828,6 +2841,13 @@ function applyDynamicConfig(config, fromCache = false) {
 }
 
 function showAnnouncementBanner(announcement) {
+    const annSignature = `${announcement.sentAt || ''}|${announcement.badge || ''}|${announcement.title || ''}|${announcement.text || ''}|${announcement.asPopup ? '1' : '0'}`;
+    const seenStorageKey = 'dabali_last_announcement_sig';
+    try {
+        if (localStorage.getItem(seenStorageKey) === annSignature) return;
+        localStorage.setItem(seenStorageKey, annSignature);
+    } catch (_) {}
+
     // Option 1 : Affichage Pop-up Modale (diffusée sur PWA & APK)
     if (announcement.asPopup) {
         const overlay = document.getElementById('announcement-modal-overlay');
@@ -2837,29 +2857,33 @@ function showAnnouncementBanner(announcement) {
         const closeBtn = document.getElementById('close-announcement-modal');
         const okBtn = document.getElementById('announcement-modal-ok');
         if (overlay && badgeEl && titleEl && textEl) {
-            const seenKey = `dabali_ann_seen_${announcement.text.slice(0, 24)}`;
-            if (sessionStorage.getItem(seenKey)) return;
-            sessionStorage.setItem(seenKey, '1');
             badgeEl.textContent = announcement.badge || 'Événement';
             titleEl.textContent = announcement.title || 'Message du Chef';
             textEl.textContent = announcement.text;
             overlay.classList.remove('hidden');
-            const dismiss = () => overlay.classList.add('hidden');
+            overlay.classList.add('active');
+            const dismiss = () => {
+                overlay.classList.remove('active');
+                overlay.classList.add('hidden');
+                resetHintTimer();
+            };
             if (closeBtn) closeBtn.onclick = dismiss;
             if (okBtn) okBtn.onclick = dismiss;
+            overlay.onclick = (e) => { if (e.target === overlay) dismiss(); };
             return;
         }
     }
 
     // Option 2 : Bannière Flash sécurisée (anti-XSS)
-    if (document.getElementById('flash-announcement-banner')) return;
+    const prevBanner = document.getElementById('flash-announcement-banner');
+    if (prevBanner) prevBanner.remove();
     const banner = document.createElement('div');
     banner.id = 'flash-announcement-banner';
-    banner.style.cssText = "position:fixed; top:15px; left:50%; transform:translateX(-50%); background:linear-gradient(135deg, rgba(245, 158, 11, 0.95), rgba(180, 83, 9, 0.95)); border:1.5px solid #FFD700; border-radius:20px; padding:8px 18px; color:#FFF; font-size:0.85rem; font-weight:700; z-index:99999; display:flex; align-items:center; gap:10px; box-shadow:0 10px 25px rgba(0,0,0,0.4); max-width:90%;";
+    banner.style.cssText = "position:fixed; top:15px; left:50%; transform:translateX(-50%); background:linear-gradient(135deg, rgba(245, 158, 11, 0.96), rgba(180, 83, 9, 0.96)); border:1.5px solid #FFD700; border-radius:20px; padding:10px 16px; color:#FFF; font-size:0.85rem; font-weight:700; z-index:99999; display:flex; align-items:center; gap:10px; box-shadow:0 10px 25px rgba(0,0,0,0.45); max-width:92%;";
     banner.innerHTML = `
-        <span style="background:#FFF; color:#B45309; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:800;">${escapeHtml(announcement.badge || 'INFO')}</span>
+        <span style="background:#FFF; color:#B45309; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:800; flex-shrink:0;">${escapeHtml(announcement.badge || 'INFO')}</span>
         <span>${escapeHtml(announcement.text)}</span>
-        <button type="button" style="background:transparent; border:none; color:#FFF; font-size:1.1rem; cursor:pointer; padding:0 4px;" aria-label="Fermer">&times;</button>
+        <button type="button" style="background:transparent; border:none; color:#FFF; font-size:1.25rem; cursor:pointer; padding:0 4px; flex-shrink:0;" aria-label="Fermer">&times;</button>
     `;
     banner.querySelector('button')?.addEventListener('click', () => banner.remove());
     document.body.appendChild(banner);
@@ -2869,7 +2893,7 @@ function showAnnouncementBanner(announcement) {
             banner.style.transition = 'opacity 0.5s';
             setTimeout(() => banner.remove(), 500);
         }
-    }, 8000);
+    }, 9000);
 }
 
 function getEligibleAds() {
@@ -3256,12 +3280,26 @@ function initGame() {
         }
 
         if (promoCodeBtn && promoModalOverlay && promoCodeInput && promoSubmitBtn) {
+            const closePromoModal = () => {
+                promoModalOverlay.classList.remove('active');
+                promoModalOverlay.classList.add('hidden');
+                resetHintTimer();
+            };
+            const closePromoBtn = document.getElementById('close-promo-btn');
+            const cancelPromoBtn = document.getElementById('promo-cancel-btn');
+
             promoCodeBtn.addEventListener('click', () => {
+                if (typeof closeDrawer === 'function') closeDrawer();
                 promoMessageEl.innerText = '';
                 promoCodeInput.value = '';
                 promoModalOverlay.classList.remove('hidden');
                 promoModalOverlay.classList.add('active');
                 promoCodeInput.focus();
+            });
+            closePromoBtn?.addEventListener('click', closePromoModal);
+            cancelPromoBtn?.addEventListener('click', closePromoModal);
+            promoModalOverlay.addEventListener('click', (e) => {
+                if (e.target === promoModalOverlay) closePromoModal();
             });
             promoSubmitBtn.addEventListener('click', () => {
                 redeemPromoCode();
@@ -3269,6 +3307,8 @@ function initGame() {
             promoCodeInput.addEventListener('keydown', e => {
                 if (e.key === 'Enter') {
                     redeemPromoCode();
+                } else if (e.key === 'Escape') {
+                    closePromoModal();
                 }
             });
         }
@@ -3515,6 +3555,7 @@ function openDrawer() {
 function closeDrawer() {
     drawerMenu.classList.remove('open');
     drawerOverlay.classList.add('hidden');
+    resetHintTimer();
 }
 
 function togglePause() {
@@ -3647,6 +3688,7 @@ function togglePause() {
         
         const overlay = document.getElementById('pause-overlay');
         if (overlay) overlay.remove();
+        resetHintTimer();
     }
 }
 
@@ -3772,12 +3814,32 @@ function startTimer() {
     }, 1000);
 }
 
+function isBlockingOverlayVisible() {
+    const splash = document.getElementById('splash-screen');
+    if (splash && !splash.classList.contains('hidden') && getComputedStyle(splash).display !== 'none' && getComputedStyle(splash).opacity !== '0') {
+        return true;
+    }
+    const drawer = document.getElementById('drawer-menu');
+    if (drawer && drawer.classList.contains('open')) return true;
+    if (document.getElementById('pause-overlay')) return true;
+    const activeModal = document.querySelector('.modal-overlay.active:not(.hidden)');
+    if (activeModal) return true;
+    return false;
+}
+
 function resetHintTimer() {
     clearTimeout(hintTimeout);
     clearHints();
     
     if (moves > 0 && !isPaused && !isProcessing) {
-        hintTimeout = setTimeout(showHint, 10000);
+        hintTimeout = setTimeout(() => {
+            if (isBlockingOverlayVisible()) {
+                // Un écran/modale est encore ouvert : on réessaie automatiquement
+                resetHintTimer();
+                return;
+            }
+            showHint();
+        }, 6000);
     }
 
     if (moves > 0 && !isPaused && !isProcessing) {
@@ -5439,6 +5501,7 @@ async function attemptSwap(tile1, tile2) {
             selectedTile.el.classList.remove("selected");
             selectedTile = null;
         }
+        resetHintTimer();
     }
 }
 
@@ -6133,6 +6196,7 @@ async function resolveMatchesLoop() {
         comboCount = 0;
         checkGameEnd();
         saveGameState();
+        resetHintTimer();
     }
 }
 
@@ -6724,11 +6788,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const game = new DabaliGame();
     game.init();
 
-    // Start Live Heartbeat, Offline Sync, Polls & Feedback Modal
+    // Start Live Heartbeat, Offline Sync, Live Notifications Polling, Polls & Feedback Modal
     initOfflineIndicator();
     initHeartbeat();
     initFeedbackSystem();
     initPollSystem();
+
+    // Synchronisation live des notifications pop-up / musiques / niveaux sans Expo (PWA & APK)
+    setInterval(() => {
+        if (document.visibilityState === 'visible') {
+            fetchDynamicGameConfig();
+        }
+    }, 25000);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+            fetchDynamicGameConfig();
+        }
+    });
+    window.addEventListener('focus', () => fetchDynamicGameConfig());
 });
 
 /* ==========================================================================
@@ -6770,13 +6847,18 @@ function initPollSystem() {
     const statusEl = document.getElementById('poll-status-msg');
     if (!overlay || !container) return;
 
-    const closeModal = () => overlay.classList.add('hidden');
+    const closeModal = () => {
+        overlay.classList.remove('active');
+        overlay.classList.add('hidden');
+        resetHintTimer();
+    };
     closeBtn?.addEventListener('click', closeModal);
     overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
 
     const loadAndRenderPoll = async () => {
         if (typeof closeDrawer === 'function') closeDrawer();
         overlay.classList.remove('hidden');
+        overlay.classList.add('active');
         statusEl?.classList.add('hidden');
         container.innerHTML = `<p style="text-align:center;color:#94A3B8;">Chargement du sondage...</p>`;
 
@@ -6924,10 +7006,13 @@ function initFeedbackSystem() {
             statusEl.textContent = '';
         }
         overlay.classList.remove('hidden');
+        overlay.classList.add('active');
     };
 
     const closeModal = () => {
+        overlay.classList.remove('active');
         overlay.classList.add('hidden');
+        resetHintTimer();
     };
 
     if (openBtn) openBtn.addEventListener('click', openModal);

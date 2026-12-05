@@ -7,6 +7,7 @@ const ALLOWED_ORIGINS = new Set([
   'https://admin.dabaligame.fun',
   'https://api.dabaligame.fun',
   'https://localhost',
+  'http://localhost',
   'capacitor://localhost',
   'http://dabaligame.localhost:3001',
   'http://game.localhost:3002',
@@ -23,9 +24,9 @@ const rateBuckets = new Map();
 
 export function setCorsHeaders(req, res, methods = 'GET, POST, OPTIONS') {
   const origin = req.headers.origin;
+  res.setHeader('Vary', 'Origin');
   if (origin && ALLOWED_ORIGINS.has(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Credentials', 'true');
   } else if (!origin) {
     res.setHeader('Access-Control-Allow-Origin', 'https://game.dabaligame.fun');

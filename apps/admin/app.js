@@ -165,14 +165,17 @@ function applyRolePermissions(role) {
     });
 }
 
+let hasHydratedForms = false;
+
 function enterDashboard(role = 'admin') {
     applyRolePermissions(role);
     document.getElementById('login-modal')?.classList.add('hidden');
     document.getElementById('dashboard-app')?.classList.remove('hidden');
+    hasHydratedForms = false;
     switchTab('tab-overview');
-    refreshAllData(false);
+    refreshAllData(false, true);
     if (liveRefreshInterval) clearInterval(liveRefreshInterval);
-    liveRefreshInterval = setInterval(() => refreshAllData(false), 30000);
+    liveRefreshInterval = setInterval(() => refreshAllData(false, false), 30000);
 }
 
 function bindUIEvents() {
@@ -256,23 +259,33 @@ function bindUIEvents() {
         });
     });
 
-    // Close modals
+    // Close modals (bouton fermer, clic fond, touche Échap)
     document.querySelectorAll('[data-close-modal]').forEach(btn => {
         btn.addEventListener('click', () => {
             document.getElementById(btn.dataset.closeModal)?.classList.add('hidden');
         });
     });
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) overlay.classList.add('hidden');
+        });
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(el => el.classList.add('hidden'));
+        }
+    });
 
     // Topbar actions
-    document.getElementById('sync-now-btn')?.addEventListener('click', syncConfigToCloud);
-    document.getElementById('refresh-all-btn')?.addEventListener('click', () => refreshAllData(true));
+    document.getElementById('sync-now-btn')?.addEventListener('click', () => syncConfigToCloud(false));
+    document.getElementById('refresh-all-btn')?.addEventListener('click', () => refreshAllData(true, true));
 
     // Sponsors & Announcement
     document.getElementById('btn-open-ad-modal')?.addEventListener('click', () => openAdModal());
     document.getElementById('ad-form')?.addEventListener('submit', handleAdSubmit);
     document.getElementById('btn-save-announcement')?.addEventListener('click', () => {
-        saveAnnouncementFromForm();
-        syncConfigToCloud();
+        saveAnnouncementFromForm(true);
+        syncConfigToCloud(true);
     });
 
     ['ad-partner', 'ad-text', 'ad-code', 'ad-link'].forEach(id => {
@@ -360,7 +373,7 @@ function switchTab(tabId) {
 // ============================================================================
 // CHARGEMENT GLOBAL DES DONNÉES
 // ============================================================================
-async function refreshAllData(manual = false) {
+async function refreshAllData(manual = false, syncForms = false) {
     try {
         const requests = [
             apiFetch('/api/game-config'),
@@ -375,20 +388,24 @@ async function refreshAllData(manual = false) {
         if (cfgRes.ok) {
             const cfg = await cfgRes.json();
             if (cfg) {
+                const shouldHydrate = !hasHydratedForms || syncForms;
                 state = {
-                    version: cfg.version || '3.1.0',
-                    announcement: cfg.announcement || state.announcement,
-                    music: cfg.music || state.music,
-                    vfx: cfg.vfx || state.vfx,
+                    version: cfg.version || '3.2.0',
+                    announcement: shouldHydrate ? (cfg.announcement || state.announcement) : state.announcement,
+                    music: shouldHydrate ? (cfg.music || state.music) : state.music,
+                    vfx: shouldHydrate ? (cfg.vfx || state.vfx) : state.vfx,
                     ads: Array.isArray(cfg.ads) ? cfg.ads : [],
                     customLevels: Array.isArray(cfg.customLevels) ? cfg.customLevels : []
                 };
+                renderAds();
+                renderLevels();
+                if (shouldHydrate) {
+                    renderAnnouncement();
+                    renderStudioFx();
+                    hasHydratedForms = true;
+                }
+                renderSimulator();
             }
-            renderAds();
-            renderLevels();
-            renderAnnouncement();
-            renderStudioFx();
-            renderSimulator();
         }
 
         if (statsRes.ok) {
@@ -432,7 +449,8 @@ function renderGlobalStats(data) {
     if (onlineEl) onlineEl.innerHTML = `<span class="pulse-dot"></span> ${s.onlineCount ?? 0}`;
 
     const splitEl = document.getElementById('stat-platform-split');
-    if (splitEl) splitEl.textContent = `PWA: ${s.platforms?.pwa || 0} • APK: ${s.platforms?.apk || 0}`;
+    const webAndPwa = (s.platforms?.pwa || 0) + (s.platforms?.web || 0);
+    if (splitEl) splitEl.textContent = `Web/PWA: ${webAndPwa} • APK: ${s.platforms?.apk || 0}`;
 
     const customCount = state.customLevels.length;
     const lvlCountEl = document.getElementById('stat-levels-count');
@@ -689,14 +707,15 @@ function renderAnnouncement() {
     document.getElementById('announcement-text').value = a.text || '';
 }
 
-function saveAnnouncementFromForm() {
+function saveAnnouncementFromForm(forceNewBroadcast = false) {
     state.announcement = {
         enabled: document.getElementById('announcement-toggle').checked,
         asPopup: document.getElementById('announcement-popup-toggle').checked,
         target: document.getElementById('announcement-target').value,
         badge: document.getElementById('announcement-badge').value.trim() || 'Info',
         title: document.getElementById('announcement-title').value.trim() || 'Message du Chef',
-        text: document.getElementById('announcement-text').value.trim()
+        text: document.getElementById('announcement-text').value.trim(),
+        sentAt: forceNewBroadcast ? Date.now() : (state.announcement?.sentAt || Date.now())
     };
 }
 
@@ -936,8 +955,8 @@ function handleAddCustomTrack() {
     syncConfigToCloud();
 }
 
-async function syncConfigToCloud() {
-    saveAnnouncementFromForm();
+async function syncConfigToCloud(forceNewBroadcast = false) {
+    saveAnnouncementFromForm(forceNewBroadcast);
     saveStudioFxFromForm();
     const btn = document.getElementById('sync-now-btn');
     if (btn) btn.disabled = true;
@@ -948,7 +967,14 @@ async function syncConfigToCloud() {
         });
         const data = await res.json();
         if (res.ok) {
-            showToast(data.message || 'Publié en direct sur PWA & APK !', 'success');
+            const annEl = document.getElementById('stat-announcement-status');
+            if (annEl) annEl.textContent = `Pop-up: ${state.announcement?.enabled ? 'Active' : 'Off'}`;
+            showToast(
+                forceNewBroadcast
+                    ? 'Notification publiée ! Les joueurs PWA & APK la reçoivent en direct.'
+                    : (data.message || 'Publié en direct sur PWA & APK !'),
+                'success'
+            );
         } else {
             showToast(data.error || 'Erreur de publication.', 'error');
         }
@@ -1064,7 +1090,7 @@ function renderFeedbacks() {
                 <td><span class="status-badge ${isDone ? 'traité' : 'nouveau'}">${isDone ? 'Traité ✅' : 'Nouveau'}</span></td>
                 <td style="white-space:nowrap;">
                     ${!isDone ? `<button type="button" class="btn-action-sm btn-treat" data-treat-fb="${escapeHtml(f.id)}">Traiter</button>` : ''}
-                    <button type="button" class="btn-action-sm btn-del" data-del-fb="${escapeHtml(f.id)}"><i class="fas fa-trash"></i></button>
+                    ${currentUserRole === 'admin' ? `<button type="button" class="btn-action-sm btn-del" data-del-fb="${escapeHtml(f.id)}"><i class="fas fa-trash"></i></button>` : ''}
                 </td>
             </tr>
         `;
@@ -1114,9 +1140,9 @@ function renderPolls() {
                     <button type="button" class="action-icon-btn" data-toggle-poll="${escapeHtml(poll.id)}" data-active="${poll.active ? '1' : '0'}" title="Activer/Clôturer">
                         <i class="fas ${poll.active ? 'fa-pause' : 'fa-play'}"></i>
                     </button>
-                    <button type="button" class="action-icon-btn delete" data-del-poll="${escapeHtml(poll.id)}" title="Supprimer">
+                    ${currentUserRole === 'admin' ? `<button type="button" class="action-icon-btn delete" data-del-poll="${escapeHtml(poll.id)}" title="Supprimer">
                         <i class="fas fa-trash-alt"></i>
-                    </button>
+                    </button>` : ''}
                 </div>
             </div>
             <div class="card-body">

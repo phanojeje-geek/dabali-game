@@ -791,7 +791,8 @@ input:checked + .slider:before { transform: translateX(22px); }
 }
 .close-btn:hover { color: #FFF; }
 
-.modal-card form {
+.modal-card form,
+.modal-card .modal-body {
     padding: 24px;
     max-height: 80vh;
     overflow-y: auto;

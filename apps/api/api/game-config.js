@@ -64,13 +64,15 @@ let fallbackConfig = null;
 function validateAnnouncement(raw) {
   if (!raw || typeof raw !== 'object') return DEFAULT_CONFIG.announcement;
   const target = ['all', 'pwa', 'apk'].includes(raw.target) ? raw.target : 'all';
+  const sentAt = Number.isFinite(Number(raw.sentAt)) ? Number(raw.sentAt) : Date.now();
   return {
     enabled: Boolean(raw.enabled),
     badge: sanitizeText(raw.badge || 'Info', 30),
     title: sanitizeText(raw.title || 'Message du Chef', 80),
     text: sanitizeText(raw.text || '', 400),
     target,
-    asPopup: Boolean(raw.asPopup)
+    asPopup: Boolean(raw.asPopup),
+    sentAt
   };
 }
 
@@ -260,7 +262,7 @@ export default async function handler(req, res) {
       ? url.searchParams.get('platform')
       : 'all';
 
-    res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+    res.setHeader('Cache-Control', 'no-store, max-age=0');
 
     const dbConfig = await readConfigFromSupabase(platform);
     if (dbConfig) {
