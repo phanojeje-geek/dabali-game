@@ -1,6 +1,6 @@
 {
-  "version": "6.3.0",
+  "version": "6.3.1",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "Couloir de Sauvetage 3D intégré dans la grille, poursuite auto, coffre bonus & correctif modales !"
+  "notes": "Correctif Pause totale (chrono, vague, serpent, tortue et passage en arrière-plan figés à 100%) !"
 }

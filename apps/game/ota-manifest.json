@@ -1,11 +1,11 @@
 {
-  "version": "6.3.0",
+  "version": "6.3.1",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "Couloir de Sauvetage 3D intégré dans la grille, poursuite auto, coffre bonus & correctif modales !",
-  "releasedAt": "2026-12-06T18:29:01.104Z",
+  "notes": "Correctif Pause totale (chrono, vague, serpent, tortue et passage en arrière-plan figés à 100%) !",
+  "releasedAt": "2026-12-06T18:58:22.546Z",
   "fileCount": 61,
-  "totalBytes": 36541286,
+  "totalBytes": 36544754,
   "manifest": [
     {
       "file_name": "assets/alloco.png",
@@ -249,7 +249,7 @@
     },
     {
       "file_name": "creatures-engine.js",
-      "file_hash": "b5945ab159b567b29dcebd77efd3b80aa002aff4ecc66c2e77650bfb1ed7f98c",
+      "file_hash": "f30bf99db3389c17029f4e49c398f5b5ff904338b2bb5c12e30f407a93580a80",
       "download_url": "https://game.dabaligame.fun/creatures-engine.js"
     },
     {
@@ -259,7 +259,7 @@
     },
     {
       "file_name": "index.html",
-      "file_hash": "9d0fa11a7c73cc177ca9eb17ccc14fb9b11b9587d8b6e0d71ff3caaa1104b7bd",
+      "file_hash": "32d724559df443b6ea410f4e32edfb5f85fd4ce5a65797043a7307af3bf129e9",
       "download_url": "https://game.dabaligame.fun/index.html"
     },
     {
@@ -279,7 +279,7 @@
     },
     {
       "file_name": "ota-version.json",
-      "file_hash": "fe4d7de4811b21a3c5668ecddf1a6704770d650bb6c05889d55cfe05ca6f084f",
+      "file_hash": "e1b5be84bf6cc1a9b509e526611487f71047170d2fd21e9c8b149171672e6822",
       "download_url": "https://game.dabaligame.fun/ota-version.json"
     },
     {
@@ -294,17 +294,17 @@
     },
     {
       "file_name": "script.js",
-      "file_hash": "df192dece70402040de1d46fd14893dd8da1fd824f1f142700bb46025e879979",
+      "file_hash": "9912ca64e1751e183db8f28d04f117741184b5437aea56fd1315819b52f1cf91",
       "download_url": "https://game.dabaligame.fun/script.js"
     },
     {
       "file_name": "style.css",
-      "file_hash": "b9c84d75c5b45ab8ee8bf3dbb58dc6c34080d06b37aee8e75c60647660e19e51",
+      "file_hash": "ac4e938dfc6dfedf1f20aca5132852317e43955aa8e89ae789e020d0318e320d",
       "download_url": "https://game.dabaligame.fun/style.css"
     },
     {
       "file_name": "sw.js",
-      "file_hash": "a7708a0a5062c8a4963865120081c30ec5db9710424696ca3e056f27e13ef9d2",
+      "file_hash": "22219979564296ab513546ea4faa59f9cf53bdf98e95e444db07b5c9d6b8f359",
       "download_url": "https://game.dabaligame.fun/sw.js"
     },
     {

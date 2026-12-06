@@ -156,7 +156,7 @@ function initCreaturesForCurrentLevel() {
         getGrid: () => grid,
         getGridSize: () => GRID_SIZE,
         getTileMetrics: () => ({ tileSize: getRealTileSize(), gap: cachedGap || 4 }),
-        isGameActive: () => !isPaused && !isProcessing && moves > 0 && !isBlockingOverlayVisible(),
+        isGameActive: () => !isPaused && !isProcessing && moves > 0 && timeRemaining > 0 && document.visibilityState === 'visible' && !isBlockingOverlayVisible(),
         isObstacleId: (id) => isObstacleId(id),
         sabotageTileColor: (r, c) => {
             const tile = grid[r] && grid[r][c];
@@ -317,6 +317,9 @@ function cleanupTransientUI() {
 
     if (window.DabaliCreatures) window.DabaliCreatures.cleanup();
     if (window.DabaliRescue) window.DabaliRescue.cleanup();
+    if (document.body) document.body.classList.remove('game-paused');
+    const oldPauseOv = document.getElementById('pause-overlay');
+    if (oldPauseOv) oldPauseOv.remove();
     feverTurnsRemaining = 0;
     feverTriggeredThisMove = false;
     pendingFlyingFish = 0;
@@ -3835,25 +3838,50 @@ function openDrawer() {
     clearHint(); // Fix Capture 1: kill hand hint and cancel timer
     drawerMenu.classList.add('open');
     drawerOverlay.classList.remove('hidden');
+    document.body.classList.add('game-paused');
 }
 
 function closeDrawer() {
     drawerMenu.classList.remove('open');
     drawerOverlay.classList.add('hidden');
+    if (!isPaused && !isBlockingOverlayVisible()) {
+        document.body.classList.remove('game-paused');
+    }
     resetHintTimer();
 }
 
+function setGamePaused(shouldPause) {
+    if (shouldPause === isPaused) return;
+    togglePause();
+}
+
 function togglePause() {
+    // Ne pas ouvrir la pause si l'écran de fin ou le splash est affiché
+    if (!isPaused && (moves <= 0 || timeRemaining <= 0 || (splashScreen && splashScreen.style.display !== 'none' && !splashScreen.classList.contains('hidden')))) {
+        return;
+    }
+
     isPaused = !isPaused;
     const pauseBtn = document.getElementById('pause-btn');
     
     if (isPaused) {
         clearHints();
         clearInterval(timerInterval);
+        timerInterval = null;
+        if (postMutationCheckTimer) {
+            clearTimeout(postMutationCheckTimer);
+            postMutationCheckTimer = null;
+        }
         const activeBonus = document.getElementById('time-bonus-avatar');
         if (activeBonus) activeBonus.remove();
         if (window.timeBonusTimeout) clearTimeout(window.timeBonusTimeout);
-        isProcessing = true; // Block game
+        isProcessing = true; // Bloque immédiatement toute interaction sur la grille
+        document.body.classList.add('game-paused');
+        if (window.DabaliCreatures && window.DabaliCreatures.setPaused) window.DabaliCreatures.setPaused(true);
+        saveGameState();
+        if (ambientSynth && ambientSynth.audio && !ambientSynth.audio.paused) {
+            try { ambientSynth.audio.pause(); } catch (_) {}
+        }
         if (pauseBtn) pauseBtn.innerHTML = ICON_PLAY_SVG;
         
         // Remove existing overlay if any
@@ -3958,13 +3986,19 @@ function togglePause() {
             }
         });
     } else {
-        startTimer();
+        document.body.classList.remove('game-paused');
+        if (window.DabaliCreatures && window.DabaliCreatures.setPaused) window.DabaliCreatures.setPaused(false);
         isProcessing = false;
         if (pauseBtn) pauseBtn.innerHTML = ICON_PAUSE_SVG;
         
         const overlay = document.getElementById('pause-overlay');
         if (overlay) overlay.remove();
+        if (isMusicOn && ambientSynth) {
+            try { ambientSynth.startLoop(); } catch (_) {}
+        }
+        startTimer();
         resetHintTimer();
+        schedulePostMutationMatchCheck();
     }
 }
 
@@ -4081,7 +4115,8 @@ function startTimer() {
     clearInterval(timerInterval);
     updateTimerUI();
     timerInterval = setInterval(() => {
-        if (isPaused) return;
+        // Ne JAMAIS décompter le temps en pause, derrière un menu/modale, ou quand l'app est en arrière-plan !
+        if (isPaused || document.visibilityState !== 'visible' || isBlockingOverlayVisible()) return;
         timeRemaining--;
         updateTimerUI();
         
@@ -4093,6 +4128,7 @@ function startTimer() {
         
         if (timeRemaining <= 0) {
             clearInterval(timerInterval);
+            timerInterval = null;
             handleGameOver();
         }
     }, 1000);
@@ -4106,6 +4142,8 @@ function isBlockingOverlayVisible() {
     const drawer = document.getElementById('drawer-menu');
     if (drawer && drawer.classList.contains('open')) return true;
     if (document.getElementById('pause-overlay')) return true;
+    const previewModal = document.getElementById('level-preview-modal');
+    if (previewModal && !previewModal.classList.contains('hidden')) return true;
     const activeModal = document.querySelector('.modal-overlay.active:not(.hidden)');
     if (activeModal) return true;
     return false;
@@ -6598,6 +6636,10 @@ async function resolveMatchesLoop() {
         await triggerCelestialStrike(null, 3);
         return;
     } else {
+        // Si le joueur a cliqué sur Pause pendant une cascade, ne PAS déverrouiller ni lancer la suite !
+        if (isPaused) {
+            return;
+        }
         isProcessing = false;
         comboCount = 0;
 
@@ -7339,7 +7381,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }, 25000);
     document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
+        if (document.visibilityState === 'hidden') {
+            // Auto-pause propre quand le joueur quitte l'app / verrouille son téléphone pendant une partie !
+            if (!isPaused && Array.isArray(grid) && grid.length > 0 && moves > 0 && timeRemaining > 0 && !isBlockingOverlayVisible()) {
+                setGamePaused(true);
+            }
+        } else if (document.visibilityState === 'visible') {
             fetchDynamicGameConfig();
         }
     });

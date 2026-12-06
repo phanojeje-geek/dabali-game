@@ -5124,3 +5124,14 @@ body.fever-active #game-board {
     letter-spacing: 0.5px;
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
 }
+
+/* Figer immédiatement toutes les animations du plateau, tortue 3D et poursuite en Pause */
+body.game-paused #game-board *,
+body.game-paused #rescue-hud-strip,
+body.game-paused #creature-stage-banner {
+    animation-play-state: paused !important;
+}
+
+body.game-paused #game-board {
+    pointer-events: none;
+}

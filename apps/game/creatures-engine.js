@@ -185,6 +185,7 @@
     let isFiringNow = false;
     let firingStartedAt = 0;
     let firingSafetyTimer = null;
+    let pausedAt = 0;
 
     function isCenterBossLevel(lvl) {
         return lvl === 4 || lvl === 22 || lvl === 30;
@@ -968,6 +969,20 @@
                     }
                 }
                 renderPedestalBar();
+            }
+        },
+
+        setPaused(paused) {
+            if (!activeState) return;
+            if (paused) {
+                pausedAt = Date.now();
+            } else if (pausedAt > 0) {
+                // Décale lastAutoShotAt de la durée exacte de la pause pour que la Tortue ne tire pas instantanément à la reprise !
+                const delta = Date.now() - pausedAt;
+                if (activeState.lastAutoShotAt) {
+                    activeState.lastAutoShotAt += delta;
+                }
+                pausedAt = 0;
             }
         },
 
