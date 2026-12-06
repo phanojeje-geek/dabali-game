@@ -15,34 +15,8 @@
         29: { mode: 'snake', title: 'SAUVEZ LE CHEF : SERPENT ROYAL !', rocks: 7, rewardPts: 500, bonusMoves: 3 }
     };
 
-    const SNAKE_SVG = `<svg viewBox="0 0 88 54" width="66" height="40" aria-hidden="true">
-        <defs>
-            <linearGradient id="snkBody" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#A3E635"/>
-                <stop offset="55%" stop-color="#22C55E"/>
-                <stop offset="100%" stop-color="#14532D"/>
-            </linearGradient>
-        </defs>
-        <path d="M2,28 Q16,12 30,26 T58,26 L74,26 C82,26 84,36 74,38 L54,38 Q38,44 24,34 T2,36 Z" fill="url(#snkBody)" stroke="#052E16" stroke-width="2.4"/>
-        <ellipse cx="69" cy="27" rx="13" ry="11" fill="url(#snkBody)" stroke="#052E16" stroke-width="2.4"/>
-        <circle cx="72" cy="23" r="4" fill="#FEF08A" stroke="#14532D" stroke-width="1.4"/>
-        <circle cx="73" cy="23" r="2" fill="#111"/>
-        <path d="M81,29 L87,27 M84,28 L87,31" stroke="#EF4444" stroke-width="2" stroke-linecap="round"/>
-    </svg>`;
-
-    const CHEF_SVG = `<svg viewBox="0 0 56 64" width="38" height="44" aria-hidden="true">
-        <!-- Toque blanche de Chef -->
-        <path d="M14,22 C10,12 18,6 28,8 C38,6 46,12 42,22 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
-        <rect x="15" y="19" width="26" height="6" rx="2" fill="#FFD700" stroke="#92400E" stroke-width="1.5"/>
-        <!-- Visage -->
-        <circle cx="28" cy="31" r="10" fill="#8D5524" stroke="#3E2723" stroke-width="2"/>
-        <circle cx="25" cy="30" r="2.2" fill="#FFF"/><circle cx="25.5" cy="30" r="1.1" fill="#111"/>
-        <circle cx="32" cy="30" r="2.2" fill="#FFF"/><circle cx="32.5" cy="30" r="1.1" fill="#111"/>
-        <path d="M25,35 Q28,38 32,35" stroke="#FFF" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-        <!-- Tablier & bras qui poussent -->
-        <rect x="17" y="40" width="22" height="18" rx="6" fill="#FF7A00" stroke="#7C2D12" stroke-width="2"/>
-        <path d="M36,44 L48,42" stroke="#8D5524" stroke-width="5" stroke-linecap="round"/>
-    </svg>`;
+    const SNAKE_3D_HTML = `<img src="assets/sprites/snake_3d.png" alt="Serpent Python 3D" class="rescue-snake-img" draggable="false">`;
+    const CHEF_3D_HTML = `<img src="assets/sprites/chef_avatar_3d.png" alt="Chef Garbaman 3D" class="rescue-chef-img" draggable="false">`;
 
     let stageEl = null;
     let state = null;
@@ -77,8 +51,8 @@
         }
 
         const dangerVisual = state.cfg.mode === 'snake'
-            ? `<div class="rescue-snake-actor" style="left:${Math.max(-6, Math.round(dangerPct * 0.42) - 10)}%;">${SNAKE_SVG}</div>`
-            : `<div class="rescue-water-wave" style="width:${Math.max(14, Math.round(dangerPct * 0.58))}%;">🌊🌊</div>`;
+            ? `<div class="rescue-snake-actor" style="left:${Math.max(-6, Math.round(dangerPct * 0.4) - 8)}%;">${SNAKE_3D_HTML}</div>`
+            : `<div class="rescue-water-wave" style="width:${Math.max(16, Math.round(dangerPct * 0.56))}%;">🌊🌊</div>`;
 
         stageEl.classList.toggle('rescue-saved', state.saved);
         stageEl.classList.toggle('rescue-danger-high', !state.saved && dangerPct >= 62);
@@ -90,7 +64,7 @@
             </div>
             <div class="rescue-track">
                 ${dangerVisual}
-                <div class="rescue-chef-actor" style="left:${chefLeftPct}%;">${CHEF_SVG}</div>
+                <div class="rescue-chef-actor" style="left:${chefLeftPct}%;">${CHEF_3D_HTML}</div>
                 <div class="rescue-rocks-wall" style="left:${Math.min(72, chefLeftPct + 14)}%;">${rocksHtml}</div>
                 <div class="rescue-exit-sign">SORTIE ➔</div>
             </div>

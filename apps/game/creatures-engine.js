@@ -140,47 +140,17 @@
         }
     };
 
-    // Vraie Tortue Zuma 3D (rendu Blender/Pixar transparent 320x320, orientée 6h pour rotation 360°)
+    // TOUS LES ANIMAUX EN VRAI RENDU 3D STUDIO TRANSPARENT (Pixar / Supercell / Zuma)
     const ZUMA_3D_CENTER_HTML = `<img src="assets/sprites/zuma_turtle_3d.png" alt="Tortue Zuma 3D" class="zuma-3d-img zuma-rotator" draggable="false">`;
-    const ZUMA_3D_MINI_HTML = `<img src="assets/sprites/zuma_turtle_3d.png" alt="Tortue 3D" class="zuma-mini-img" draggable="false">`;
+    const sprite3d = (file, alt) => `<img src="assets/sprites/${file}" alt="${alt}" class="creature-3d-sprite" draggable="false">`;
 
     const SVGS = {
-        zuma_boss: ZUMA_3D_MINI_HTML,
-        bird: `<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
-            <path d="M8,32 Q22,12 36,24 Q52,14 58,28 Q46,34 40,42 Q26,48 16,38 Z" fill="#38BDF8" stroke="#0C4A6E" stroke-width="2.4"/>
-            <polygon points="48,26 62,31 48,36" fill="#F59E0B" stroke="#78350F" stroke-width="2"/>
-            <circle cx="42" cy="27" r="4" fill="#FFF"/><circle cx="43" cy="27" r="2" fill="#111"/>
-            <path d="M22,28 Q30,16 38,26" fill="#0284C7" stroke="#0C4A6E" stroke-width="2"/>
-        </svg>`,
-        mouse: `<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
-            <circle cx="17" cy="18" r="11" fill="#94A3B8" stroke="#1E293B" stroke-width="2.4"/><circle cx="17" cy="18" r="6" fill="#FDA4AF"/>
-            <circle cx="47" cy="18" r="11" fill="#94A3B8" stroke="#1E293B" stroke-width="2.4"/><circle cx="47" cy="18" r="6" fill="#FDA4AF"/>
-            <ellipse cx="32" cy="36" rx="19" ry="17" fill="#CBD5E1" stroke="#1E293B" stroke-width="2.6"/>
-            <circle cx="25" cy="32" r="3.6" fill="#111"/><circle cx="39" cy="32" r="3.6" fill="#111"/>
-            <ellipse cx="32" cy="40" rx="4.5" ry="3.2" fill="#FB7185"/>
-        </svg>`,
-        rabbit: `<svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true">
-            <ellipse cx="23" cy="15" rx="6" ry="13" transform="rotate(-12 23 15)" fill="#FFF" stroke="#9D174D" stroke-width="2.3"/>
-            <ellipse cx="41" cy="15" rx="6" ry="13" transform="rotate(12 41 15)" fill="#FFF" stroke="#9D174D" stroke-width="2.3"/>
-            <circle cx="32" cy="39" r="18" fill="#FDF2F8" stroke="#9D174D" stroke-width="2.5"/>
-            <circle cx="25.5" cy="36" r="3.4" fill="#1E1B4B"/><circle cx="38.5" cy="36" r="3.4" fill="#1E1B4B"/>
-            <polygon points="32,42 29,39 35,39" fill="#EC4899"/>
-        </svg>`,
-        crab: `<svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true">
-            <path d="M12 28 C4 18, 12 8, 20 14 C16 17, 17 21, 22 22" fill="#EF4444" stroke="#7F1D1D" stroke-width="2.4"/>
-            <path d="M52 28 C60 18, 52 8, 44 14 C48 17, 47 21, 42 22" fill="#EF4444" stroke="#7F1D1D" stroke-width="2.4"/>
-            <ellipse cx="32" cy="39" rx="20" ry="14" fill="#EF4444" stroke="#7F1D1D" stroke-width="2.6"/>
-            <circle cx="23" cy="18" r="4.5" fill="#FFF" stroke="#7F1D1D" stroke-width="2"/><circle cx="23" cy="18" r="2" fill="#111"/>
-            <circle cx="41" cy="18" r="4.5" fill="#FFF" stroke="#7F1D1D" stroke-width="2"/><circle cx="41" cy="18" r="2" fill="#111"/>
-        </svg>`,
-        monkey: `<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
-            <circle cx="14" cy="30" r="8" fill="#92400E" stroke="#451A03" stroke-width="2.2"/><circle cx="14" cy="30" r="4" fill="#FDE68A"/>
-            <circle cx="50" cy="30" r="8" fill="#92400E" stroke="#451A03" stroke-width="2.2"/><circle cx="50" cy="30" r="4" fill="#FDE68A"/>
-            <circle cx="32" cy="34" r="19" fill="#92400E" stroke="#451A03" stroke-width="2.5"/>
-            <ellipse cx="32" cy="40" rx="13" ry="10" fill="#FDE68A"/>
-            <circle cx="25" cy="31" r="3.2" fill="#111"/><circle cx="39" cy="31" r="3.2" fill="#111"/>
-            <path d="M26,42 Q32,47 38,42" stroke="#451A03" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-        </svg>`,
+        zuma_boss: sprite3d('zuma_turtle_3d.png', 'Tortue Zuma 3D'),
+        bird: sprite3d('bird_3d.png', 'Oiseau Calao 3D'),
+        mouse: sprite3d('mouse_3d.png', 'Souris 3D'),
+        rabbit: sprite3d('rabbit_3d.png', 'Lapin 3D'),
+        crab: sprite3d('crab_3d.png', 'Crabe 3D'),
+        monkey: sprite3d('monkey_3d.png', 'Singe 3D'),
         fire_boss: `<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
             <path d="M32,6 C46,20 52,32 48,46 C44,56 20,56 16,46 C12,32 20,20 32,6 Z" fill="#F97316" stroke="#9A3412" stroke-width="2.5"/>
             <path d="M32,20 C40,30 42,40 36,48 C30,52 24,48 24,40 C24,32 28,26 32,20 Z" fill="#FDE047"/>
