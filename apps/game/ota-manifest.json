@@ -1,11 +1,11 @@
 {
-  "version": "6.4.0",
+  "version": "6.5.0",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "Grand Labyrinthe 3D multi-étages, comètes d'énergie vers les briques, poursuite rapide & Compagnon 3D !",
-  "releasedAt": "2026-12-06T20:06:12.397Z",
-  "fileCount": 63,
-  "totalBytes": 36734229,
+  "notes": "Moteur 3D vivant 60 FPS (Chef & Apprentie sans téléportation), difficulté calibrée sur les tuiles cassées (45-72 briques) & 8 poursuivants 3D (Rocher, Crocodile, Guêpe, Lave, Tornade) !",
+  "releasedAt": "2026-12-06T23:31:53.556Z",
+  "fileCount": 66,
+  "totalBytes": 37091150,
   "manifest": [
     {
       "file_name": "assets/alloco.png",
@@ -193,6 +193,11 @@
       "download_url": "https://game.dabaligame.fun/assets/sprites/bird_3d.png"
     },
     {
+      "file_name": "assets/sprites/boulder_3d.png",
+      "file_hash": "46a27440d88c29cbad22163cdd2fc1e31e2fbd634b362a7a2c6b892c4384093b",
+      "download_url": "https://game.dabaligame.fun/assets/sprites/boulder_3d.png"
+    },
+    {
       "file_name": "assets/sprites/chef_avatar_3d.png",
       "file_hash": "9e711b1048299a52df1aa11b75749800e1399f7cd8185f3ed274319fbbf3f349",
       "download_url": "https://game.dabaligame.fun/assets/sprites/chef_avatar_3d.png"
@@ -206,6 +211,11 @@
       "file_name": "assets/sprites/crab_3d.png",
       "file_hash": "588544a366e80c02dda27ee57173b9b715db2f7df4c09de8ce9af5d191d4c63c",
       "download_url": "https://game.dabaligame.fun/assets/sprites/crab_3d.png"
+    },
+    {
+      "file_name": "assets/sprites/crocodile_3d.png",
+      "file_hash": "0703b742a80af96eda8e3ba8418fcc1b64363521131a6f60a3a2b363367afb4b",
+      "download_url": "https://game.dabaligame.fun/assets/sprites/crocodile_3d.png"
     },
     {
       "file_name": "assets/sprites/monkey_3d.png",
@@ -248,6 +258,11 @@
       "download_url": "https://game.dabaligame.fun/assets/sprites/tomate.svg"
     },
     {
+      "file_name": "assets/sprites/wasp_3d.png",
+      "file_hash": "30ed5bbffc41203073b94da40598f8196603d1c3ce42a8e0e7f47e322d36ae3e",
+      "download_url": "https://game.dabaligame.fun/assets/sprites/wasp_3d.png"
+    },
+    {
       "file_name": "assets/sprites/zuma_turtle_3d.png",
       "file_hash": "ee845a37802e2f1860963b336d953bb890346d9154a7967184699ae25ea9e529",
       "download_url": "https://game.dabaligame.fun/assets/sprites/zuma_turtle_3d.png"
@@ -259,7 +274,7 @@
     },
     {
       "file_name": "creatures-engine.js",
-      "file_hash": "f30bf99db3389c17029f4e49c398f5b5ff904338b2bb5c12e30f407a93580a80",
+      "file_hash": "85befae9c63b64b127dbdad06b6444b1014a770388fd59663a0eb9964a175948",
       "download_url": "https://game.dabaligame.fun/creatures-engine.js"
     },
     {
@@ -269,7 +284,7 @@
     },
     {
       "file_name": "index.html",
-      "file_hash": "49b5817b92a89182c76b7d1091f10f80b8a8ae012add059e261e129f6e617931",
+      "file_hash": "9d93c29a4190a842cf1108d5c60bbcbd18983b2bd2548b329930ed69e3e2e0e3",
       "download_url": "https://game.dabaligame.fun/index.html"
     },
     {
@@ -289,12 +304,12 @@
     },
     {
       "file_name": "ota-version.json",
-      "file_hash": "bc598c550328d8a0182beaa1430fc49712b97f6e6f43a584a5a84b5fc574d576",
+      "file_hash": "8141ff6df5f1820413b0af88b05215d0293c87be622cbb6771fe772b15ab687b",
       "download_url": "https://game.dabaligame.fun/ota-version.json"
     },
     {
       "file_name": "rescue-stage.js",
-      "file_hash": "6b6c7fcdc6f138c1de0558a9ec92a8e7fb293558702b1315507a2efa2974c787",
+      "file_hash": "cae75dcecaa466612640079d5ff2650b041c0162e5e02abf48ec2c939d49c98d",
       "download_url": "https://game.dabaligame.fun/rescue-stage.js"
     },
     {
@@ -309,12 +324,12 @@
     },
     {
       "file_name": "style.css",
-      "file_hash": "87c8b32b8618ceed0d4f353bd0aa3a4a62f338335925c61658b84cc632e44bc6",
+      "file_hash": "889e7bccb19f08e174abcc00776d1c3047c4c77366b6a989779d9e9c7713f6a3",
       "download_url": "https://game.dabaligame.fun/style.css"
     },
     {
       "file_name": "sw.js",
-      "file_hash": "882e3a6fa6a72137e1d563fdc396c71583efbc48e73b74d63cc72d38d7cce7fa",
+      "file_hash": "b0e2034552e9e959c0a1fabf6595c88082a37f74a555f1aeecb5d6cd28bfa787",
       "download_url": "https://game.dabaligame.fun/sw.js"
     },
     {

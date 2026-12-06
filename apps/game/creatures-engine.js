@@ -193,8 +193,8 @@
 
     function getChallengeForLevel(lvl) {
         if (!Number.isFinite(lvl) || lvl < 3) return null;
-        // Niveaux dédiés aux scènes de Sauvetage (gérés par rescue-stage.js)
-        if ([5, 8, 17, 25, 26, 29].includes(lvl)) return null;
+        // Niveaux dédiés aux scènes de Sauvetage 3D 60 FPS (gérés par rescue-stage.js)
+        if ([5, 8, 12, 17, 21, 25, 26, 29].includes(lvl)) return null;
         if (lvl === 3) return { id: 'bird' };
         if (lvl === 4) return { id: 'zuma_boss', hp: 6, interval: 3, autoFireSec: 7.0 };
         if (lvl === 6 || lvl === 7) return { id: 'mouse' };

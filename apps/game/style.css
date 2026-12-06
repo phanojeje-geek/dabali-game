@@ -5138,7 +5138,7 @@ body.game-paused #game-board {
 }
 
 /* ==========================================================================
-   DABALI GAME v6.4 — GRAND DIORAMA LABYRINTHE 3D MULTI-ÉTAGES + COMÈTES
+   DABALI GAME v6.5 — MOTEUR 3D VIVANT 60 FPS + POURSUIVANTS MULTI-ÉTAGES
    ========================================================================== */
 .rescue-diorama-stage {
     width: calc(100% - 16px);
@@ -5170,6 +5170,12 @@ body.game-paused #game-board {
     border-color: #EF4444;
     box-shadow: 0 0 24px rgba(239, 68, 68, 0.78);
     animation: creatureWarnPulse 0.55s ease-in-out infinite alternate;
+}
+
+.rescue-diorama-stage.rescue-danger-critical {
+    border-color: #DC2626;
+    box-shadow: 0 0 30px rgba(220, 38, 38, 0.95);
+    animation: creatureWarnPulse 0.32s ease-in-out infinite alternate;
 }
 
 .rescue-diorama-stage.rescue-saved {
@@ -5204,26 +5210,75 @@ body.game-paused #game-board {
     z-index: 1;
 }
 
+/* Ambiances thématiques par niveau de sauvetage */
+.rescue-mode-lava_snake .rescue-cave-bg {
+    filter: sepia(0.35) saturate(1.55) hue-rotate(-22deg) brightness(0.92);
+}
+
+.rescue-mode-tornado_electric .rescue-cave-bg {
+    filter: saturate(1.15) hue-rotate(175deg) brightness(0.88) contrast(1.08);
+}
+
+.rescue-mode-tsunami_snake .rescue-cave-bg {
+    filter: saturate(1.25) contrast(1.08) brightness(0.92);
+}
+
 .rescue-cave-water {
     position: absolute;
     left: 0;
     bottom: 0;
-    width: 28%;
-    height: 18%;
+    width: 24%;
+    height: 16%;
     z-index: 2;
     border-top-right-radius: 36px;
-    background: linear-gradient(90deg, rgba(2, 132, 199, 0.85) 0%, rgba(14, 165, 233, 0.72) 72%, rgba(186, 230, 253, 0.85) 100%);
-    border-top: 2.5px solid rgba(224, 242, 254, 0.9);
+    background: linear-gradient(90deg, rgba(2, 132, 199, 0.86) 0%, rgba(14, 165, 233, 0.72) 72%, rgba(186, 230, 253, 0.88) 100%);
+    border-top: 2.5px solid rgba(224, 242, 254, 0.92);
     border-right: 2.5px solid rgba(224, 242, 254, 0.85);
     box-shadow: 0 -4px 16px rgba(56, 189, 248, 0.65);
-    transition: width 0.75s linear, height 0.75s linear;
-    animation: caveWaterSurge 1.1s ease-in-out infinite alternate;
+    animation: caveWaterSurge 1.05s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+
+.rescue-cave-lava {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 24%;
+    height: 16%;
+    z-index: 2;
+    border-top-right-radius: 34px;
+    background: linear-gradient(90deg, rgba(153, 27, 27, 0.92) 0%, rgba(234, 88, 12, 0.86) 68%, rgba(254, 240, 138, 0.92) 100%);
+    border-top: 2.5px solid #FEF08A;
+    border-right: 2.5px solid #FDBA74;
+    box-shadow: 0 -6px 20px rgba(249, 115, 22, 0.85);
+    animation: caveLavaGlow 0.85s ease-in-out infinite alternate;
     pointer-events: none;
 }
 
 @keyframes caveWaterSurge {
     from { filter: brightness(0.95); transform: translateY(1px); }
     to { filter: brightness(1.15); transform: translateY(-2px); }
+}
+
+@keyframes caveLavaGlow {
+    from { filter: brightness(0.96) saturate(1.15); transform: translateY(1px); }
+    to { filter: brightness(1.22) saturate(1.4); transform: translateY(-2px); }
+}
+
+.cave-danger-vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(ellipse at center, transparent 42%, rgba(220, 38, 38, 0.72) 100%);
+    box-shadow: inset 0 0 26px rgba(239, 68, 68, 0.85);
+    animation: dangerVignettePulse 0.48s ease-in-out infinite alternate;
+}
+
+@keyframes dangerVignettePulse {
+    from { filter: brightness(0.85); }
+    to { filter: brightness(1.25); }
 }
 
 .rescue-cave-exit {
@@ -5249,6 +5304,36 @@ body.game-paused #game-board {
     pointer-events: none;
 }
 
+.rescue-dust-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.chef-dust-puff {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    margin-left: -4.5px;
+    margin-top: -7px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(254, 243, 199, 0.9) 0%, rgba(217, 119, 6, 0.45) 65%, transparent 100%);
+    animation: dustPuffFade 0.42s ease-out forwards;
+}
+
+.chef-dust-puff.dust-boulder {
+    width: 13px;
+    height: 13px;
+    background: radial-gradient(circle, rgba(226, 232, 240, 0.9) 0%, rgba(100, 116, 139, 0.55) 70%, transparent 100%);
+}
+
+@keyframes dustPuffFade {
+    0% { transform: scale(0.5) translate(0, 0); opacity: 0.95; }
+    100% { transform: scale(1.8) translate(0, -10px); opacity: 0; }
+}
+
 .labyrinth-brick-wall {
     position: absolute;
     transform: translate(-50%, -100%);
@@ -5257,24 +5342,29 @@ body.game-paused #game-board {
     gap: 1.5px;
     padding: 2px;
     border-radius: 5px;
-    background: rgba(15, 23, 42, 0.55);
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.75);
+    background: rgba(15, 23, 42, 0.6);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.78);
+}
+
+.labyrinth-brick-wall.is-cracked {
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.65), 0 3px 8px rgba(0, 0, 0, 0.78);
 }
 
 .labyrinth-wall-badge {
     position: absolute;
-    top: -11px;
+    top: -12px;
     left: 50%;
     transform: translateX(-50%);
     background: #0F172A;
     color: #FDE047;
-    border: 1px solid #FDE047;
+    border: 1.2px solid #FDE047;
     border-radius: 999px;
-    font-size: 0.55rem;
+    font-size: 0.56rem;
     font-weight: 900;
     padding: 0 5px;
-    line-height: 1.3;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.7);
+    line-height: 1.35;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.75);
+    white-space: nowrap;
 }
 
 .labyrinth-brick-row {
@@ -5296,24 +5386,23 @@ body.game-paused #game-board {
 .labyrinth-brick.b-blue { background: linear-gradient(145deg, #60A5FA, #1D4ED8); }
 .labyrinth-brick.b-purple { background: linear-gradient(145deg, #C084FC, #7E22CE); }
 
+/* Acteurs 3D pilotés à 60 FPS par requestAnimationFrame (AUCUNE transition CSS lente !) */
 .rescue-actor {
     position: absolute;
     transform: translate(-50%, -95%);
     z-index: 6;
-    transition: left 0.65s linear, top 0.65s linear;
     pointer-events: none;
+    will-change: left, top;
 }
 
 .rescue-actor.rescue-chef {
     height: 31%;
     z-index: 8;
-    transition: left 0.55s cubic-bezier(0.34, 1.45, 0.64, 1), top 0.55s cubic-bezier(0.34, 1.45, 0.64, 1);
 }
 
 .rescue-actor.rescue-companion {
     height: 29%;
     z-index: 7;
-    transition: left 0.58s cubic-bezier(0.34, 1.45, 0.64, 1), top 0.58s cubic-bezier(0.34, 1.45, 0.64, 1);
 }
 
 .rescue-actor.rescue-pursuer {
@@ -5321,7 +5410,47 @@ body.game-paused #game-board {
     z-index: 7;
 }
 
+.rescue-actor.pursuer-boulder {
+    height: 31%;
+}
+
+.rescue-actor.pursuer-wasp {
+    height: 29%;
+    transform: translate(-50%, -118%);
+}
+
+.rescue-actor.pursuer-tornado {
+    height: 35%;
+    width: 34px;
+}
+
+/* Ombre portée 3D au sol sous chaque personnage */
+.actor-shadow {
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 72%;
+    height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.25) 60%, transparent 100%);
+    z-index: 0;
+}
+
+.actor-shadow.actor-shadow-wasp {
+    bottom: -14px;
+    width: 64%;
+    opacity: 0.7;
+}
+
+.actor-shadow.actor-shadow-boulder {
+    width: 82%;
+    height: 8px;
+}
+
 .rescue-actor img {
+    position: relative;
+    z-index: 1;
     height: 100%;
     width: auto;
     display: block;
@@ -5329,32 +5458,206 @@ body.game-paused #game-board {
     filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
 }
 
+/* Bulle d'émotion vivante au-dessus du Chef (💦 / 😱 VITE ! / 🎉) */
+.chef-emotion-bubble {
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.75);
+    z-index: 12;
+    background: rgba(15, 23, 42, 0.92);
+    color: #FEF08A;
+    border: 1px solid #F59E0B;
+    border-radius: 999px;
+    padding: 1px 6px;
+    font-size: 0.54rem;
+    font-weight: 900;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.chef-emotion-bubble.visible {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+    animation: emotionPopBob 0.55s ease-in-out infinite alternate;
+}
+
+.rescue-danger-critical .chef-emotion-bubble.visible {
+    background: #B91C1C;
+    border-color: #FEF08A;
+    color: #FFFFFF;
+}
+
+@keyframes emotionPopBob {
+    from { transform: translateX(-50%) translateY(0px) scale(0.98); }
+    to { transform: translateX(-50%) translateY(-3px) scale(1.06); }
+}
+
+/* Animations vivantes du Chef 3D : Respiration, Poussée, Course, Escalier, Panique */
 .rescue-actor.rescue-chef img {
-    animation: labyrinthChefBounce 0.45s ease-in-out infinite alternate;
+    animation: labyrinthChefIdle 0.65s ease-in-out infinite alternate;
+}
+
+.rescue-actor.rescue-chef.is-pushing img {
+    animation: labyrinthChefPush 0.42s ease-in-out infinite alternate;
+}
+
+.rescue-actor.rescue-chef.is-running img {
+    animation: labyrinthChefStride 0.2s ease-in-out infinite alternate;
+}
+
+.rescue-actor.rescue-chef.is-climbing img {
+    animation: labyrinthChefClimb 0.18s ease-in-out infinite alternate;
+}
+
+.rescue-actor.rescue-chef.is-panicking:not(.is-running) img {
+    animation: labyrinthChefPanic 0.22s ease-in-out infinite alternate;
 }
 
 .rescue-actor.rescue-companion img {
-    animation: labyrinthChefBounce 0.42s ease-in-out infinite alternate-reverse;
+    animation: labyrinthChefIdle 0.58s ease-in-out infinite alternate-reverse;
 }
 
-.rescue-actor.rescue-pursuer img {
-    animation: labyrinthPursuerSlither 0.55s ease-in-out infinite alternate;
+.rescue-actor.rescue-companion.is-running img {
+    animation: labyrinthChefStride 0.19s ease-in-out infinite alternate-reverse;
 }
 
-@keyframes labyrinthChefBounce {
-    from { transform: scaleX(var(--face-dir, 1)) translateY(0px) rotate(-3deg); }
-    to { transform: scaleX(var(--face-dir, 1)) translateY(-3px) rotate(4deg); }
+@keyframes labyrinthChefIdle {
+    from { transform: scaleX(var(--face-dir, 1)) translateY(0px) scaleY(1); }
+    to { transform: scaleX(var(--face-dir, 1)) translateY(-2px) scaleY(1.03); }
+}
+
+@keyframes labyrinthChefPush {
+    from { transform: scaleX(var(--face-dir, 1)) translateX(-1px) rotate(6deg) scaleY(0.96); }
+    to { transform: scaleX(var(--face-dir, 1)) translateX(2.5px) rotate(11deg) scaleY(1.01); }
+}
+
+@keyframes labyrinthChefStride {
+    from { transform: scaleX(var(--face-dir, 1)) translateY(1px) rotate(-5deg) scale(1.02); }
+    to { transform: scaleX(var(--face-dir, 1)) translateY(-5px) rotate(8deg) scale(1.07); }
+}
+
+@keyframes labyrinthChefClimb {
+    from { transform: scaleX(var(--face-dir, 1)) translateY(1px) rotate(-9deg) scale(1.03); }
+    to { transform: scaleX(var(--face-dir, 1)) translateY(-6px) rotate(4deg) scale(1.07); }
+}
+
+@keyframes labyrinthChefPanic {
+    from { transform: scaleX(var(--face-dir, 1)) translateX(-1.5px) rotate(-4deg); }
+    to { transform: scaleX(var(--face-dir, 1)) translateX(1.5px) rotate(5deg); }
+}
+
+/* Animations 3D spécifiques à chaque Poursuivant */
+.rescue-actor.pursuer-snake img {
+    animation: labyrinthPursuerSlither 0.42s ease-in-out infinite alternate;
+}
+
+.rescue-mode-lava_snake .rescue-actor.pursuer-snake img {
+    filter: hue-rotate(-105deg) saturate(1.9) drop-shadow(0 0 10px rgba(249, 115, 22, 0.95));
+}
+
+.rescue-mode-tsunami_snake .rescue-actor.pursuer-snake img {
+    filter: saturate(1.35) drop-shadow(0 0 10px rgba(250, 204, 21, 0.85));
+}
+
+.rescue-actor.pursuer-boulder img {
+    transform: rotate(var(--roll-deg, 0deg));
+    animation: none;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.9));
+}
+
+.rescue-actor.pursuer-crocodile img {
+    animation: crocLunge3d 0.38s ease-in-out infinite alternate;
+}
+
+.rescue-actor.pursuer-crab img {
+    animation: crabScuttle3d 0.3s ease-in-out infinite alternate;
+}
+
+.rescue-actor.pursuer-wasp img {
+    animation: waspHover3d 0.24s ease-in-out infinite alternate;
 }
 
 @keyframes labyrinthPursuerSlither {
-    from { transform: scaleX(var(--face-dir, 1)) translateY(-1px) scale(0.97); }
-    to { transform: scaleX(var(--face-dir, 1)) translateY(2px) scale(1.06); }
+    from { transform: scaleX(var(--face-dir, 1)) translateY(-1px) skewX(-4deg) scale(0.98); }
+    to { transform: scaleX(var(--face-dir, 1)) translateY(2px) skewX(5deg) scale(1.07); }
+}
+
+@keyframes crocLunge3d {
+    from { transform: scaleX(var(--face-dir, 1)) translateY(0px) rotate(-3deg) scale(0.98); }
+    to { transform: scaleX(var(--face-dir, 1)) translateY(-2px) rotate(4deg) scale(1.08); }
+}
+
+@keyframes crabScuttle3d {
+    from { transform: scaleX(var(--face-dir, 1)) translateY(1px) rotate(-7deg); }
+    to { transform: scaleX(var(--face-dir, 1)) translateY(-3px) rotate(7deg) scale(1.05); }
+}
+
+@keyframes waspHover3d {
+    from { transform: scaleX(var(--face-dir, 1)) translateY(-4px) rotate(-6deg) scale(1.02); }
+    to { transform: scaleX(var(--face-dir, 1)) translateY(3px) rotate(5deg) scale(1.08); }
+}
+
+/* Tornade Électrique 3D (Niveau 26) */
+.rescue-tornado-vortex {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    z-index: 2;
+    filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.95));
+    animation: tornadoSway3d 0.4s ease-in-out infinite alternate;
+}
+
+.tornado-ring {
+    display: block;
+    border-radius: 50%;
+    border: 2.5px solid #BAE6FD;
+    background: linear-gradient(90deg, rgba(14, 165, 233, 0.85), rgba(224, 242, 254, 0.92), rgba(59, 130, 246, 0.85));
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
+    margin-bottom: 1.5px;
+    animation: tornadoSpinBand 0.35s linear infinite;
+}
+
+.tornado-ring.r1 { width: 32px; height: 9px; }
+.tornado-ring.r2 { width: 25px; height: 8px; animation-delay: -0.09s; }
+.tornado-ring.r3 { width: 18px; height: 7px; animation-delay: -0.18s; }
+.tornado-ring.r4 { width: 11px; height: 6px; animation-delay: -0.27s; }
+
+.tornado-spark {
+    position: absolute;
+    top: -4px;
+    right: -3px;
+    font-size: 0.72rem;
+    animation: sparkFlicker 0.25s ease-in-out infinite alternate;
+}
+
+@keyframes tornadoSway3d {
+    from { transform: translateX(-2px) rotate(-5deg); }
+    to { transform: translateX(2px) rotate(5deg); }
+}
+
+@keyframes tornadoSpinBand {
+    0% { transform: scaleX(1); }
+    50% { transform: scaleX(0.76); }
+    100% { transform: scaleX(1); }
+}
+
+@keyframes sparkFlicker {
+    from { opacity: 0.45; transform: scale(0.85) rotate(-12deg); }
+    to { opacity: 1; transform: scale(1.2) rotate(12deg); }
 }
 
 .labyrinth-saved-overlay {
     position: absolute;
     inset: 0;
-    z-index: 10;
+    z-index: 11;
     display: flex;
     align-items: center;
     justify-content: center;
