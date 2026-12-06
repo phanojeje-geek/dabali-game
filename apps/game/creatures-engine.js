@@ -20,11 +20,12 @@
             badge: 'BOSS 3D AUTONOME',
             accent: '#10B981',
             interval: 3,
-            autoFireSec: 5.5,
+            autoFireSec: 7.0,
             hp: 6,
             rewardPoints: 500,
+            rewardMoves: 2,
             shortRule: 'Autonome au centre ! Elle repère tes tuiles de même couleur et tire des boules 3D pour changer leur couleur et casser tes combos !',
-            tipRule: 'Fais vite des matchs autour de son arène centrale ou des Super-Combos pour détruire ses PV (+500 pts) !'
+            tipRule: 'Fais des matchs autour de son arène centrale ou des Super-Combos pour détruire ses PV (+500 pts & +2 Coups) !'
         },
         bird: {
             id: 'bird',
@@ -182,6 +183,8 @@
     let introTimer = null;
     let autonomousTimer = null;
     let isFiringNow = false;
+    let firingStartedAt = 0;
+    let firingSafetyTimer = null;
 
     function isCenterBossLevel(lvl) {
         return lvl === 4 || lvl === 22 || lvl === 30;
@@ -192,7 +195,7 @@
         // Niveaux dédiés aux scènes de Sauvetage (gérés par rescue-stage.js)
         if ([5, 8, 17, 25, 26, 29].includes(lvl)) return null;
         if (lvl === 3) return { id: 'bird' };
-        if (lvl === 4) return { id: 'zuma_boss', hp: 6, interval: 3, autoFireSec: 5.5 };
+        if (lvl === 4) return { id: 'zuma_boss', hp: 6, interval: 3, autoFireSec: 7.0 };
         if (lvl === 6 || lvl === 7) return { id: 'mouse' };
         if (lvl === 9 || lvl === 10) return { id: 'rabbit' };
         if (lvl === 11 || lvl === 12) return { id: 'crab' };
@@ -200,13 +203,22 @@
         if (lvl === 15) return { id: 'fire_boss' };
         if (lvl === 16 || lvl === 18) return { id: 'conveyor' };
         if (lvl >= 19 && lvl <= 21) return { id: 'mystery' };
-        if (lvl === 22) return { id: 'zuma_boss', hp: 8, interval: 2, autoFireSec: 4.5 };
+        if (lvl === 22) return { id: 'zuma_boss', hp: 8, interval: 2, autoFireSec: 5.5 };
         if (lvl === 23 || lvl === 24) return { id: 'bird' };
         if (lvl === 27) return { id: 'monkey' };
         if (lvl === 28) return { id: 'tornado' };
-        if (lvl === 30) return { id: 'zuma_boss', hp: 10, interval: 2, autoFireSec: 4.0 };
+        if (lvl === 30) return { id: 'zuma_boss', hp: 10, interval: 2, autoFireSec: 4.8 };
         const cycle = ['mouse', 'rabbit', 'crab', 'monkey', 'mystery', 'tornado'];
         return { id: cycle[(lvl - 31) % cycle.length] };
+    }
+
+    function resetFiringLock() {
+        isFiringNow = false;
+        firingStartedAt = 0;
+        if (firingSafetyTimer) {
+            clearTimeout(firingSafetyTimer);
+            firingSafetyTimer = null;
+        }
     }
 
     function stopAutonomousLoop() {
@@ -214,7 +226,7 @@
             clearInterval(autonomousTimer);
             autonomousTimer = null;
         }
-        isFiringNow = false;
+        resetFiringLock();
     }
 
     function cleanup() {
@@ -308,13 +320,19 @@
     function startAutonomousZumaLoop() {
         stopAutonomousLoop();
         if (!activeState || activeState.spec.id !== 'zuma_boss' || activeState.defeated) return;
-        const intervalMs = Math.round((activeState.autoFireSec || 5.5) * 1000);
+        const intervalMs = Math.round((activeState.autoFireSec || 7.0) * 1000);
         activeState.lastAutoShotAt = Date.now();
 
         autonomousTimer = setInterval(() => {
             if (!activeState || activeState.defeated || activeState.spec.id !== 'zuma_boss' || !gameApi) {
                 stopAutonomousLoop();
                 return;
+            }
+            // Garde-fou anti-blocage : si un tir est resté coincé > 1.5s, on libère le verrou
+            if (isFiringNow && firingStartedAt > 0 && (Date.now() - firingStartedAt) > 1500) {
+                resetFiringLock();
+                centerBossEl?.classList.remove('is-aiming', 'is-firing');
+                document.querySelectorAll('.zuma-target-reticle').forEach(el => el.remove());
             }
             if (isFiringNow) return;
             if (gameApi.isGameActive && !gameApi.isGameActive()) return;
@@ -327,12 +345,12 @@
                     fireZumaSabotageShot(target);
                 }
             } else if (centerBossEl) {
-                // Elle tourne lentement en scannant les paires de même couleur !
+                // Elle tourne lentement en continu en scannant les paires de même couleur !
                 activeState.angle = (activeState.angle + 22) % 360;
                 const rot = centerBossEl.querySelector('.zuma-rotator');
                 if (rot) rot.style.transform = `rotate(${activeState.angle}deg)`;
             }
-        }, 900);
+        }, 850);
     }
 
     function pickRandomNormalCell(exclude = null) {
@@ -367,7 +385,7 @@
         const gridEl = document.getElementById('grid');
         if (!gridEl) return;
 
-        if (!centerBossEl) {
+        if (!centerBossEl || !centerBossEl.isConnected) {
             centerBossEl = document.createElement('div');
             centerBossEl.id = 'zuma-center-boss';
             centerBossEl.className = 'zuma-center-boss';
@@ -378,9 +396,8 @@
         const hpPct = Math.max(0, Math.round((activeState.hp / activeState.maxHp) * 100));
 
         centerBossEl.classList.toggle('is-defeated', defeated);
-        centerBossEl.classList.toggle('is-aiming', !defeated && activeState.countdown <= 1);
-
         if (defeated) {
+            centerBossEl.classList.remove('is-aiming', 'is-firing', 'is-hit');
             centerBossEl.innerHTML = `
                 <div class="zuma-victory-medallion">
                     <span>👑</span>
@@ -388,13 +405,27 @@
                 </div>
             `;
         } else {
-            centerBossEl.innerHTML = `
-                <div class="zuma-hp-bar"><div class="zuma-hp-fill" style="width:${hpPct}%;"></div><span>${activeState.hp}/${activeState.maxHp} PV</span></div>
-                ${ZUMA_3D_CENTER_HTML}
-                <div class="zuma-shot-pill">🎯 IA ACTIVE</div>
-            `;
-            const rot = centerBossEl.querySelector('.zuma-rotator');
+            // Mise à jour DOM en place (sans détruire la tortue 3D pendant sa rotation / ses tirs !)
+            let hpFill = centerBossEl.querySelector('.zuma-hp-fill');
+            let hpText = centerBossEl.querySelector('.zuma-hp-text');
+            let rot = centerBossEl.querySelector('.zuma-rotator');
+            if (!hpFill || !hpText || !rot) {
+                centerBossEl.innerHTML = `
+                    <div class="zuma-hp-bar"><div class="zuma-hp-fill" style="width:${hpPct}%;"></div><span class="zuma-hp-text">${activeState.hp}/${activeState.maxHp} PV</span></div>
+                    ${ZUMA_3D_CENTER_HTML}
+                    <div class="zuma-shot-pill">🎯 IA ACTIVE</div>
+                `;
+                hpFill = centerBossEl.querySelector('.zuma-hp-fill');
+                hpText = centerBossEl.querySelector('.zuma-hp-text');
+                rot = centerBossEl.querySelector('.zuma-rotator');
+            } else {
+                hpFill.style.width = `${hpPct}%`;
+                hpText.textContent = `${activeState.hp}/${activeState.maxHp} PV`;
+            }
             if (rot) rot.style.transform = `rotate(${activeState.angle || 0}deg)`;
+            if (!isFiringNow) {
+                centerBossEl.classList.toggle('is-aiming', activeState.countdown <= 1);
+            }
         }
         positionCenterBoss();
     }
@@ -512,10 +543,18 @@
     }
 
     function fireZumaSabotageShot(targetCell) {
-        if (!targetCell || !targetCell.tile?.el || !centerBossEl || isFiringNow) return;
-        isFiringNow = true;
+        if (!targetCell || !targetCell.tile?.el || !targetCell.tile.el.isConnected || !centerBossEl || isFiringNow) return;
         const bossRect = centerBossEl.getBoundingClientRect();
         const targetRect = targetCell.tile.el.getBoundingClientRect();
+        if (bossRect.width <= 0 || targetRect.width <= 0) return;
+
+        isFiringNow = true;
+        firingStartedAt = Date.now();
+        if (firingSafetyTimer) clearTimeout(firingSafetyTimer);
+        firingSafetyTimer = setTimeout(() => {
+            resetFiringLock();
+            centerBossEl?.classList.remove('is-aiming', 'is-firing');
+        }, 1400);
 
         const startX = bossRect.left + bossRect.width / 2;
         const startY = bossRect.top + bossRect.height / 2;
@@ -541,7 +580,7 @@
         setTimeout(() => {
             if (!activeState || activeState.defeated || !centerBossEl) {
                 if (reticle.parentNode) reticle.remove();
-                isFiringNow = false;
+                resetFiringLock();
                 return;
             }
             centerBossEl.classList.remove('is-aiming');
@@ -562,7 +601,7 @@
             setTimeout(() => {
                 if (orb.parentNode) orb.remove();
                 if (reticle.parentNode) reticle.remove();
-                isFiringNow = false;
+                resetFiringLock();
                 if (!gameApi || !activeState || activeState.defeated) return;
                 if (gameApi.isGameActive && !gameApi.isGameActive()) return;
 
@@ -574,6 +613,7 @@
                     gameApi.showFloatingText(endX, endY - 16, '🐢 SABOTAGE !', '#FF7A00');
                     if (window.DabaliVFX) window.DabaliVFX.burst(endX, endY, '#C026D3', 18);
                     if (window.DabaliAudioPro) window.DabaliAudioPro.playDjembe('slap', 0, 0.75);
+                    if (gameApi.resolvePostMutationMatches) gameApi.resolvePostMutationMatches();
                 }
             }, 390);
         }, 300);
@@ -633,6 +673,7 @@
                     const rct = tile.el.getBoundingClientRect();
                     gameApi.showFloatingText(rct.left + rct.width / 2, rct.top - 12, '🐰 HOP ! MÉLANGE !', '#EC4899');
                 }
+                if (gameApi.resolvePostMutationMatches) gameApi.resolvePostMutationMatches();
             }
             activeState.countdown = activeState.interval;
             renderBoardToken();
@@ -683,6 +724,7 @@
 
         if (spec.id === 'conveyor') {
             if (gameApi.shiftRowRight) gameApi.shiftRowRight(3);
+            if (gameApi.resolvePostMutationMatches) gameApi.resolvePostMutationMatches();
             renderPedestalBar();
             return;
         }
@@ -704,6 +746,7 @@
             gameApi.swapTwoNormalTiles(rr + 1, cc, rr + 1, cc + 1);
             gameApi.swapTwoNormalTiles(rr, cc, rr + 1, cc + 1);
             gameApi.showFloatingText(window.innerWidth / 2, window.innerHeight / 2 - 35, '🌪️ TORNADE TROPICALE !', '#818CF8');
+            if (gameApi.resolvePostMutationMatches) gameApi.resolvePostMutationMatches();
             activeState.countdown = activeState.interval;
             renderPedestalBar();
         }
@@ -824,6 +867,8 @@
                 if (damage > 0) {
                     activeState.hp = Math.max(0, activeState.hp - damage);
                     if (centerBossEl) {
+                        centerBossEl.classList.remove('is-hit');
+                        void centerBossEl.offsetWidth;
                         centerBossEl.classList.add('is-hit');
                         setTimeout(() => centerBossEl?.classList.remove('is-hit'), 360);
                         const rct = centerBossEl.getBoundingClientRect();
@@ -831,7 +876,10 @@
                             activeState.defeated = true;
                             stopAutonomousLoop();
                             gameApi.addBonusScore(spec.rewardPoints);
-                            gameApi.showFloatingText(rct.left + rct.width / 2, rct.top, `👑 TORTUE 3D VAINCUE ! +${spec.rewardPoints} PTS !`, '#00FF7F');
+                            if (spec.rewardMoves && gameApi.addBonusMoves) {
+                                gameApi.addBonusMoves(spec.rewardMoves);
+                            }
+                            gameApi.showFloatingText(rct.left + rct.width / 2, rct.top, `👑 TORTUE 3D VAINCUE ! +${spec.rewardPoints} PTS & +2 COUPS !`, '#00FF7F');
                             if (window.DabaliVFX) window.DabaliVFX.burst(rct.left + rct.width / 2, rct.top + rct.height / 2, '#FFD700', 34);
                             if (window.DabaliAudioPro) window.DabaliAudioPro.playDjembeRoll('victory');
                             renderCenterZumaBoss();
@@ -841,6 +889,11 @@
                             gameApi.showFloatingText(rct.left + rct.width / 2, rct.top - 6, `💥 -${damage} PV ZUMA !`, '#FFD700');
                         }
                     }
+                    // La tortue reste 100% vivante & active après avoir encaissé des dégâts (zéro blocage !)
+                    activeState.angle = (activeState.angle + 54) % 360;
+                    activeState.countdown = activeState.interval;
+                    activeState.lastAutoShotAt = Date.now() - 1200;
+                    if (!autonomousTimer) startAutonomousZumaLoop();
                     renderCenterZumaBoss();
                     renderPedestalBar();
                     return;

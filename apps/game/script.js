@@ -80,6 +80,59 @@ let feverTriggeredThisMove = false;
 let turnDestroyedCells = [];
 let turnMaxCombo = 0;
 let turnUsedSuperCombo = false;
+let turnCelestialTriggered = false;
+let pendingFlyingFish = 0;
+let postMutationCheckTimer = null;
+
+function getActiveIngredientsForLevel(lvl = level) {
+    const currentLvlCfg = (typeof LEVELS !== 'undefined') ? (LEVELS.find(l => l.id === lvl) || LEVELS[0]) : null;
+    if (currentLvlCfg && currentLvlCfg.goals) {
+        const goalIds = Object.keys(currentLvlCfg.goals);
+        const goalIngs = INGREDIENTS.filter(i => goalIds.includes(i.id));
+        const nonGoalIngs = INGREDIENTS.filter(i => !goalIds.includes(i.id));
+        // Équilibrage fluide : 5 ingrédients Niv. 1-5 (ex: Niv. 4 = 4 objectifs + 1 seul intrus), 6 Niv. 6-14, 6-7 ensuite
+        const baseTarget = (lvl <= 5) ? 5 : (lvl <= 14 ? 6 : 7);
+        const targetPoolSize = Math.min(INGREDIENTS.length, Math.max(baseTarget, goalIngs.length));
+        const pool = [...goalIngs];
+        for (const ing of nonGoalIngs) {
+            if (pool.length >= targetPoolSize) break;
+            pool.push(ing);
+        }
+        if (pool.length > 0) return pool;
+    }
+    return INGREDIENTS.slice(0, lvl <= 5 ? 5 : 6);
+}
+
+function wouldCreateMatchAt(r, c, typeId) {
+    const same = (rr, cc) => {
+        if (rr < 0 || rr >= GRID_SIZE || cc < 0 || cc >= GRID_SIZE) return false;
+        const t = grid[rr]?.[cc];
+        return Boolean(t && t.type && !isObstacleId(t.type.id) && t.type.id === typeId);
+    };
+    let hCount = 1;
+    for (let i = c - 1; i >= 0 && same(r, i); i--) hCount++;
+    for (let i = c + 1; i < GRID_SIZE && same(r, i); i++) hCount++;
+    if (hCount >= 3) return true;
+
+    let vCount = 1;
+    for (let i = r - 1; i >= 0 && same(i, c); i--) vCount++;
+    for (let i = r + 1; i < GRID_SIZE && same(i, c); i++) vCount++;
+    return vCount >= 3;
+}
+
+function schedulePostMutationMatchCheck() {
+    if (postMutationCheckTimer) clearTimeout(postMutationCheckTimer);
+    postMutationCheckTimer = setTimeout(() => {
+        postMutationCheckTimer = null;
+        if (isProcessing || isPaused || moves <= 0) return;
+        const res = findMatches(null);
+        const hasMatch = (res.matches && res.matches.length > 0) || (res.spawns && res.spawns.length > 0);
+        if (hasMatch) {
+            isProcessing = true;
+            resolveMatchesLoop();
+        }
+    }, 180);
+}
 
 function updateFeverUI() {
     const badge = document.getElementById('fever-badge');
@@ -107,14 +160,23 @@ function initCreaturesForCurrentLevel() {
         isObstacleId: (id) => isObstacleId(id),
         sabotageTileColor: (r, c) => {
             const tile = grid[r] && grid[r][c];
-            if (!tile || !tile.type || isObstacleId(tile.type.id)) return false;
+            if (!tile || !tile.type || isObstacleId(tile.type.id) || isSpecialTile(tile)) return false;
+            const activePool = getActiveIngredientsForLevel(level);
             const forbidden = new Set([tile.type.id]);
             [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dr, dc]) => {
                 const nb = grid[r + dr]?.[c + dc];
                 if (nb && nb.type && nb.type.id) forbidden.add(nb.type.id);
             });
-            const candidates = INGREDIENTS.filter(ing => !forbidden.has(ing.id));
-            const pool = candidates.length > 0 ? candidates : INGREDIENTS.filter(ing => ing.id !== tile.type.id);
+            // 1. Privilégier une couleur du niveau qui ne touche aucun voisin ET ne crée aucun alignement de 3
+            let pool = activePool.filter(ing => !forbidden.has(ing.id) && !wouldCreateMatchAt(r, c, ing.id));
+            // 2. Sinon au moins une couleur différente qui ne crée pas un alignement de 3
+            if (!pool.length) {
+                pool = activePool.filter(ing => ing.id !== tile.type.id && !wouldCreateMatchAt(r, c, ing.id));
+            }
+            // 3. Dernier recours : n'importe quelle autre couleur du niveau
+            if (!pool.length) {
+                pool = activePool.filter(ing => ing.id !== tile.type.id);
+            }
             if (!pool.length) return false;
             const picked = pool[Math.floor(Math.random() * pool.length)];
             tile.type = { ...picked };
@@ -126,6 +188,9 @@ function initCreaturesForCurrentLevel() {
                 setTimeout(() => tile.el?.classList.remove('zuma-sabotaged'), 550);
             }
             return true;
+        },
+        resolvePostMutationMatches: () => {
+            schedulePostMutationMatchCheck();
         },
         placeObstacleAt: (r, c, key) => {
             const tile = grid[r] && grid[r][c];
@@ -213,6 +278,12 @@ function cleanupTransientUI() {
     if (window.DabaliRescue) window.DabaliRescue.cleanup();
     feverTurnsRemaining = 0;
     feverTriggeredThisMove = false;
+    pendingFlyingFish = 0;
+    turnCelestialTriggered = false;
+    if (postMutationCheckTimer) {
+        clearTimeout(postMutationCheckTimer);
+        postMutationCheckTimer = null;
+    }
     updateFeverUI();
 
     if (window.chefHelperInterval) {
@@ -510,7 +581,7 @@ function handleBoosterInput(tile) {
     if (!activeBooster) return false;
 
     if (activeBooster === 'bomb') {
-        if (!tile) return false;
+        if (!tile || isProcessing) return false;
         bombBlast(tile);
         useBooster('bomb');
         activeBooster = null;
@@ -617,7 +688,8 @@ function updateBoostersUI() {
 }
 
 function bombBlast(centerTile) {
-    if (!centerTile) return;
+    if (!centerTile || isProcessing) return;
+    isProcessing = true;
     const tiles = [];
     for (let dr = -1; dr <= 1; dr++) {
         for (let dc = -1; dc <= 1; dc++) {
@@ -625,9 +697,13 @@ function bombBlast(centerTile) {
             const nc = centerTile.c + dc;
             if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE) {
                 const t = grid[nr][nc];
-                if (t) tiles.push(t);
+                if (t && t.type && t.type.id !== 'hole') tiles.push(t);
             }
         }
+    }
+    if (tiles.length === 0) {
+        isProcessing = false;
+        return;
     }
     
     // Trigger cinematic explosion animation (Shockwave + Sparks + Screen Shake)
@@ -689,12 +765,18 @@ function createBombShockwave(centerTile) {
 }
 
 function lineClearRow(r) {
+    if (isProcessing) return;
+    isProcessing = true;
     showLightningBeam('row', r);
     showLightningBolt('row', r);
     const tiles = [];
     for (let c = 0; c < GRID_SIZE; c++) {
         const t = grid[r][c];
-        if (t) tiles.push(t);
+        if (t && t.type && t.type.id !== 'hole') tiles.push(t);
+    }
+    if (tiles.length === 0) {
+        isProcessing = false;
+        return;
     }
     soundManager.playImpact();
     vibrate([40, 40]);
@@ -702,12 +784,18 @@ function lineClearRow(r) {
 }
 
 function lineClearCol(c) {
+    if (isProcessing) return;
+    isProcessing = true;
     showLightningBeam('col', c);
     showLightningBolt('col', c);
     const tiles = [];
     for (let r = 0; r < GRID_SIZE; r++) {
         const t = grid[r][c];
-        if (t) tiles.push(t);
+        if (t && t.type && t.type.id !== 'hole') tiles.push(t);
+    }
+    if (tiles.length === 0) {
+        isProcessing = false;
+        return;
     }
     soundManager.playImpact();
     vibrate([40, 40]);
@@ -1072,9 +1160,10 @@ function saveGameState() {
     }
 
     const gridState = grid.map(row => row.map(tile => {
-        if (!tile) return null; // Handle holes
+        if (!tile || !tile.type) return null; // Handle holes
         return {
             type: tile.type.id,
+            special: tile.type.special || null,
             isObstacle: isObstacleId(tile.type.id)
         };
     }));
@@ -1140,16 +1229,23 @@ function loadGameState() {
                 }
 
                 let type;
-                if (tileData.isObstacle) {
+                if (tileData.type === 'color_bomb' || tileData.special === 'color_bomb') {
+                    type = { id: 'color_bomb', name: "Attiéké d'Or Magique", emoji: '🌟', special: 'color_bomb' };
+                } else if (tileData.type === 'joker' || tileData.special === 'joker') {
+                    type = { id: 'joker', name: 'Joker Éclair', emoji: '⚡', special: 'joker' };
+                } else if (tileData.isObstacle) {
                      // Find obstacle def
                      for(let k in OBSTACLES) {
                          if(OBSTACLES[k].id === tileData.type) type = OBSTACLES[k];
                      }
                 } else {
-                     type = INGREDIENTS.find(i => i.id === tileData.type);
+                     const baseIng = INGREDIENTS.find(i => i.id === tileData.type);
+                     if (baseIng) {
+                         type = tileData.special ? { ...baseIng, special: tileData.special } : { ...baseIng };
+                     }
                 }
                 
-                if (!type) type = INGREDIENTS[0]; // Fallback
+                if (!type) type = { ...INGREDIENTS[0] }; // Fallback
 
                 const el = document.createElement('div');
                 el.className = 'tile';
@@ -1157,9 +1253,9 @@ function loadGameState() {
                 el.dataset.r = r;
                 el.dataset.c = c;
                 
-                // Position tile in grid (Fix Capture 4: restore coordinates so tiles don't collapse at 0,0)
-                const tileSize = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--tile-size')) || 40;
-                const gap = 4;
+                // Position tile in grid avec getRealTileSize() pour un alignement parfait avec le boss central
+                const tileSize = getRealTileSize();
+                const gap = cachedGap || 4;
                 el.style.position = 'absolute';
                 el.style.width = `${tileSize}px`;
                 el.style.height = `${tileSize}px`;
@@ -2695,10 +2791,10 @@ async function redeemPromoCode() {
         updateUI();
     } else if (reward.type === 'boosters') {
         const qty = reward.value || 2;
-        document.querySelectorAll('.booster-count').forEach(el => {
-            const cur = parseInt(el.textContent, 10) || 0;
-            el.textContent = String(cur + qty);
-        });
+        BOOSTER_CONFIG.bomb.current = Math.min(9, (BOOSTER_CONFIG.bomb.current || 0) + qty);
+        BOOSTER_CONFIG.lightning.current = Math.min(9, (BOOSTER_CONFIG.lightning.current || 0) + qty);
+        BOOSTER_CONFIG.shuffle.current = Math.min(9, (BOOSTER_CONFIG.shuffle.current || 0) + Math.max(1, Math.floor(qty / 2)));
+        updateBoostersUI();
     }
 
     usedCodes.push(raw);
@@ -3285,6 +3381,7 @@ function initGame() {
                 if (name) {
                     playerName = name;
                     localStorage.setItem(STORAGE_KEYS.playerName, playerName);
+                    if (typeof window.sendDabaliHeartbeat === 'function') window.sendDabaliHeartbeat();
                 }
                 if (nameModalOverlay) {
                     nameModalOverlay.classList.remove('active');
@@ -3793,18 +3890,11 @@ function togglePause() {
             });
         }
 
-        // Close cross on pause modal: hides modal while leaving game paused
+        // Close cross on pause modal: reprend directement la partie pour éviter un écran bloqué
         const pauseCloseBtn = document.getElementById('pause-close-btn');
         if (pauseCloseBtn) {
             pauseCloseBtn.addEventListener('click', () => {
-                const ov = document.getElementById('pause-overlay');
-                if (ov) ov.remove();
-                // Game remains paused: timer is stopped, pause button shows play icon
-                isPaused = true;
-                isProcessing = true;
-                if (pauseBtn) {
-                    pauseBtn.innerHTML = ICON_PLAY_SVG;
-                }
+                if (isPaused) togglePause();
             });
         }
 
@@ -3852,8 +3942,10 @@ function startLevel(lvl, resume = false) {
             // Resume timer & garantit le démarrage de la main d'aide 3D
             startTimer();
             initCreaturesForCurrentLevel();
+            if (typeof window.sendDabaliHeartbeat === 'function') window.sendDabaliHeartbeat();
             window.lastPlayerActionTime = Date.now();
             resetHintTimer();
+            schedulePostMutationMatchCheck();
             return;
         }
 
@@ -3902,6 +3994,7 @@ function startLevel(lvl, resume = false) {
         for (let k in currentGoals) goalProgress[k] = 0;
 
         console.log("[DEBUG] Updating UI...");
+        initBoosterState();
         checkDailyReward();
         renderGoals(); // Initial Render
         
@@ -3929,6 +4022,7 @@ function startLevel(lvl, resume = false) {
         createGrid(obstacleCount);
         initCreaturesForCurrentLevel();
         resetHintTimer();
+        if (typeof window.sendDabaliHeartbeat === 'function') window.sendDabaliHeartbeat();
         
         saveGameState(); // Initial save
         console.log("[DEBUG] startLevel finished successfully");
@@ -4032,7 +4126,11 @@ const clearHint = clearHints;
 
 function isHoleTile(r, c) {
     if (r < 0 || r >= GRID_SIZE || c < 0 || c >= GRID_SIZE) return false;
-    if (currentLayout && currentLayout[r] && currentLayout[r][c] === 0) return true;
+    const lvlLayout = (LEVELS.find(l => l.id === level) || LEVELS[0])?.layout;
+    if (lvlLayout && lvlLayout[r] && lvlLayout[r][c] === 0) return true;
+    if (window.DabaliCreatures && window.DabaliCreatures.isCenterBossLevel(level) && (r === 3 || r === 4) && (c === 3 || c === 4)) {
+        return true;
+    }
     const tile = grid[r] && grid[r][c];
     if (!tile) return true;
     if (tile.type && (tile.type.id === 'hole' || tile.type.id === 'crate')) return true;
@@ -4082,12 +4180,22 @@ async function showHint() {
     clearHints();
     if (moves <= 0 || isPaused || isProcessing) return;
 
+    // Auto-réparation : si 3 tuiles identiques sont déjà alignées, on les casse immédiatement !
+    const existingMatches = findMatches(null);
+    if ((existingMatches.matches && existingMatches.matches.length > 0) || (existingMatches.spawns && existingMatches.spawns.length > 0)) {
+        isProcessing = true;
+        resolveMatchesLoop();
+        return;
+    }
+
     const candidateMoves = [];
 
     for (let r = 0; r < GRID_SIZE; r++) {
         for (let c = 0; c < GRID_SIZE; c++) {
             const t1 = grid[r][c];
-            if (!t1 || isObstacleId(t1.type.id)) continue;
+            if (!t1 || !t1.type) continue;
+            const isT1Sachet = t1.type.id === 'sachet';
+            if (isObstacleId(t1.type.id) && !isT1Sachet) continue;
 
             const neighbors = [
                 { r: r, c: c + 1 }, // Right
@@ -4097,7 +4205,33 @@ async function showHint() {
             for (const n of neighbors) {
                 if (n.r >= GRID_SIZE || n.c >= GRID_SIZE) continue;
                 const t2 = grid[n.r][n.c];
-                if (!t2 || isObstacleId(t2.type.id)) continue;
+                if (!t2 || !t2.type) continue;
+                const isT2Sachet = t2.type.id === 'sachet';
+                if (isObstacleId(t2.type.id) && !isT2Sachet) continue;
+
+                // Super-combos toujours valides (Boule Magique, Joker, Double Spécial, Sachet + Spécial/Sachet)
+                const isSpecialPair =
+                    (isColorBombTile(t1) && !isObstacleId(t2.type.id)) ||
+                    (isColorBombTile(t2) && !isObstacleId(t1.type.id)) ||
+                    ((t1.type.id === 'joker' || t1.type.special === 'joker') && !isObstacleId(t2.type.id)) ||
+                    ((t2.type.id === 'joker' || t2.type.special === 'joker') && !isObstacleId(t1.type.id)) ||
+                    (isSpecialTile(t1) && isSpecialTile(t2)) ||
+                    (isT1Sachet && (isT2Sachet || isSpecialTile(t2) || isColorBombTile(t2))) ||
+                    (isT2Sachet && (isT1Sachet || isSpecialTile(t1) || isColorBombTile(t1)));
+
+                if (isSpecialPair) {
+                    candidateMoves.push({
+                        from: { r, c },
+                        to: { r: n.r, c: n.c },
+                        matchedPositions: [{ r, c }, { r: n.r, c: n.c }],
+                        matchedType: t1.type.id,
+                        voidScore: calculateVoidScore({ r, c }, { r: n.r, c: n.c }),
+                        priority: 30
+                    });
+                    continue;
+                }
+
+                if (isT1Sachet || isT2Sachet) continue;
 
                 // CRITICAL: NEVER SWAP IDENTICAL TILES!
                 if (t1.type.id === t2.type.id) continue;
@@ -4528,6 +4662,7 @@ function reshuffleGrid() {
             tile.el.classList.add("pop-anim");
         }
     }
+    schedulePostMutationMatchCheck();
 }
 
 function createGrid(obstacleCount = 0) {
@@ -4675,40 +4810,28 @@ function renderGoals() {
 }
 
 function createRandomTile(r, c) {
-    // Équilibrage intelligent : Tous les ingrédients demandés en objectifs DOIVENT être dans le pool !
-    let availablePool = [];
-    const currentLvlCfg = (typeof LEVELS !== 'undefined' && typeof level !== 'undefined') ? 
-        (LEVELS.find(l => l.id === level) || LEVELS[0]) : null;
+    // Équilibrage intelligent : utilise le pool d'ingrédients optimisé pour le niveau (tous les objectifs inclus !)
+    const availablePool = getActiveIngredientsForLevel(typeof level !== 'undefined' ? level : 1);
 
-    if (currentLvlCfg && currentLvlCfg.goals) {
-        const goalIds = Object.keys(currentLvlCfg.goals);
-        const goalIngs = INGREDIENTS.filter(i => goalIds.includes(i.id));
-        const nonGoalIngs = INGREDIENTS.filter(i => !goalIds.includes(i.id));
-        
-        // Taille de pool adaptée : Niv 1 = 5, Niv 2-3 = 6, supérieurs = 6-7
-        const targetPoolSize = (typeof level !== 'undefined' && level === 1) ? 5 : 
-                               (typeof level !== 'undefined' && level <= 3) ? 6 : 7;
-        availablePool = [...goalIngs];
-        for (const ing of nonGoalIngs) {
-            if (availablePool.length >= targetPoolSize) break;
-            availablePool.push(ing);
+    // Petit coup de pouce fluide (+18%) sur les ingrédients d'objectifs encore non atteints
+    let type = availablePool[Math.floor(Math.random() * availablePool.length)];
+    if (currentGoals && Math.random() < 0.18) {
+        const neededGoals = availablePool.filter(ing => currentGoals[ing.id] && (goalProgress[ing.id] || 0) < currentGoals[ing.id]);
+        if (neededGoals.length > 0) {
+            type = neededGoals[Math.floor(Math.random() * neededGoals.length)];
         }
-    } else {
-        const poolSize = (typeof level !== 'undefined' && level === 1) ? 5 :
-                         (typeof level !== 'undefined' && level <= 3) ? 6 : INGREDIENTS.length;
-        availablePool = INGREDIENTS.slice(0, poolSize);
     }
+    type = { ...type };
 
-    const type = availablePool[Math.floor(Math.random() * availablePool.length)];
     const el = document.createElement('div');
     el.className = 'tile';
     renderTileContent(el, type);
     el.dataset.r = r;
     el.dataset.c = c;
 
-    // Initial absolute positioning to avoid stacking at (0,0)
-    const tileSize = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--tile-size')) || 40;
-    const gap = 4;
+    // Initial absolute positioning using getRealTileSize() for perfect alignment
+    const tileSize = getRealTileSize();
+    const gap = cachedGap || 4;
     el.style.position = 'absolute';
     el.style.width = `${tileSize}px`;
     el.style.height = `${tileSize}px`;
@@ -5629,6 +5752,7 @@ async function attemptSwap(tile1, tile2) {
     turnDestroyedCells = [];
     turnMaxCombo = 0;
     turnUsedSuperCombo = false;
+    turnCelestialTriggered = false;
     feverTriggeredThisMove = false;
     
     // 1. Check Super-Combo FIRST
@@ -5944,7 +6068,7 @@ function findMatches(lastSwapAction = null) {
             });
             spawnLocations.add(`${spawnTile.r},${spawnTile.c}`);
             if (run[0] && run[0].type && run[0].type.id === "poisson") {
-                setTimeout(() => spawnFlyingFish(spawnTile, 3), 350);
+                pendingFlyingFish = Math.min(2, pendingFlyingFish + 1);
             }
             run.forEach(t => { if (t !== spawnTile) toDestroy.add(t); });
         } else {
@@ -6027,8 +6151,10 @@ function findMatches(lastSwapAction = null) {
                     if (obs.type.id === "sachet") {
                         const giftTypes = ["striped_h", "striped_v", "wrapped"];
                         const giftSpecial = giftTypes[Math.floor(Math.random() * giftTypes.length)];
-                        const giftIng = INGREDIENTS.filter(i => i.id !== "alloco")[Math.floor(Math.random() * 5)];
+                        const lvlPool = getActiveIngredientsForLevel(level);
+                        const giftIng = lvlPool[Math.floor(Math.random() * lvlPool.length)] || INGREDIENTS[0];
                         obs.type = { ...giftIng, special: giftSpecial };
+                        obs.el.classList.remove("obstacle");
                         renderTileContent(obs.el, obs.type);
                         obs.el.classList.add("pop-anim");
                         const rct = obs.el.getBoundingClientRect();
@@ -6344,10 +6470,13 @@ async function applyGravity() {
             setTimeout(() => el.classList.remove("tile-land-bounce"), 240);
         });
 
-        // PASSE DE SÉCURITÉ ABSOLUE : Garantir zéro case vide (null) sur la grille !
+        // PASSE DE SÉCURITÉ ABSOLUE : Garantir zéro case vide (null) sur la grille (tout en respectant les trous & arène Boss 2x2) !
         for (let r = 0; r < GRID_SIZE; r++) {
             for (let c = 0; c < GRID_SIZE; c++) {
-                const isHole = currentLayout && currentLayout[r] && currentLayout[r][c] === 0;
+                const isCenterBossHole = window.DabaliCreatures && window.DabaliCreatures.isCenterBossLevel(level) && (r === 3 || r === 4) && (c === 3 || c === 4);
+                const isHole = isCenterBossHole ||
+                               (currentLayout && currentLayout[r] && currentLayout[r][c] === 0) ||
+                               (grid[r][c] && grid[r][c].type && grid[r][c].type.id === 'hole');
                 if (!isHole && grid[r][c] === null) {
                     const fallbackTile = createRandomTile(r, c);
                     grid[r][c] = fallbackTile;
@@ -6373,10 +6502,18 @@ async function resolveMatchesLoop() {
         if (comboCount > 1) {
             showComboText(comboCount);
         }
-        if (comboCount === 4) {
-            triggerCelestialStrike(null, 3);
-        }
         await processMatches(matchResult);
+        return;
+    } else if (pendingFlyingFish > 0) {
+        // Exécution séquentielle et sans race-condition du Poisson Braisé Volant !
+        pendingFlyingFish = 0;
+        await spawnFlyingFish(null, 3);
+        return;
+    } else if (turnMaxCombo >= 4 && !turnCelestialTriggered) {
+        // Frappe Céleste proprement séquencée (sans chevaucher applyGravity !)
+        turnCelestialTriggered = true;
+        await triggerCelestialStrike(null, 3);
+        return;
     } else {
         isProcessing = false;
         comboCount = 0;
@@ -6402,6 +6539,7 @@ async function resolveMatchesLoop() {
         turnDestroyedCells = [];
         turnMaxCombo = 0;
         turnUsedSuperCombo = false;
+        turnCelestialTriggered = false;
 
         checkGameEnd();
         saveGameState();
@@ -7141,6 +7279,7 @@ function initHeartbeat() {
         } catch (_) {}
     };
 
+    window.sendDabaliHeartbeat = sendBeat;
     sendBeat();
     setInterval(sendBeat, 60000);
 }

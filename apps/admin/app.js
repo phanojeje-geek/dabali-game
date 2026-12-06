@@ -64,6 +64,7 @@ let state = {
 let allFeedbacks = [];
 let allPolls = [];
 let allPromos = [];
+let allPlayersHistory = [];
 let currentFbFilter = 'all';
 let currentBrush = 'crate';
 let editorGridMap = new Map(); // "r-c" => obstacleType
@@ -320,6 +321,12 @@ function bindUIEvents() {
         });
     });
 
+    // Historique Joueurs (recherche, filtres & export CSV)
+    document.getElementById('players-search-input')?.addEventListener('input', renderPlayersHistory);
+    document.getElementById('players-status-filter')?.addEventListener('change', renderPlayersHistory);
+    document.getElementById('players-platform-filter')?.addEventListener('change', renderPlayersHistory);
+    document.getElementById('btn-export-players-csv')?.addEventListener('click', exportPlayersHistoryCsv);
+
     // Settings
     document.getElementById('btn-test-api')?.addEventListener('click', testApiConnection);
     document.getElementById('btn-show-sql')?.addEventListener('click', () => {
@@ -358,6 +365,7 @@ function switchTab(tabId) {
 
     const titles = {
         'tab-overview': "Vue d'ensemble",
+        'tab-players': 'Historique des Joueurs',
         'tab-levels': 'Niveaux No-Code (Grille 8×8)',
         'tab-studio-fx': 'Musique en Direct & Effets 3D',
         'tab-sponsors': 'Sponsors & Pop-ups',
@@ -415,7 +423,9 @@ async function refreshAllData(manual = false, syncForms = false) {
 
         if (hbRes.ok) {
             const hbData = await hbRes.json();
+            allPlayersHistory = Array.isArray(hbData.history) ? hbData.history : (hbData.sessions || []);
             renderLiveSessions(hbData.sessions || [], hbData.onlineCount || 0);
+            renderPlayersHistory(hbData);
         }
 
         if (fbRes.ok) {
@@ -506,6 +516,139 @@ function renderLiveSessions(sessions, count) {
             <td>${s.lastSeenSecondsAgo < 20 ? "À l'instant" : `Il y a ${s.lastSeenSecondsAgo}s`}</td>
         </tr>
     `).join('');
+}
+
+function formatDateTimeFr(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '-';
+    return d.toLocaleString('fr-FR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+}
+
+function formatRelativeAgo(seconds) {
+    const s = Math.max(0, Number(seconds) || 0);
+    if (s < 25) return "À l'instant";
+    if (s < 60) return `Il y a ${s}s`;
+    const mins = Math.round(s / 60);
+    if (mins < 60) return `Il y a ${mins} min`;
+    const hrs = Math.round(mins / 60);
+    if (hrs < 24) return `Il y a ${hrs} h`;
+    const days = Math.round(hrs / 24);
+    return `Il y a ${days} j`;
+}
+
+function renderPlayersHistory(hbMeta) {
+    const history = Array.isArray(allPlayersHistory) ? allPlayersHistory : [];
+    const onlineCount = history.filter(h => h.isOnline).length;
+    const uniqueCount = hbMeta && typeof hbMeta.uniquePlayersCount === 'number'
+        ? hbMeta.uniquePlayersCount
+        : new Set(history.map(h => (h.playerName || 'Joueur').trim().toLowerCase())).size;
+    const webPwaCount = history.filter(h => h.platform === 'pwa' || h.platform === 'web').length;
+    const apkCount = history.filter(h => h.platform === 'apk').length;
+    const maxLvl = history.reduce((m, h) => Math.max(m, Number(h.level) || 1), 1);
+
+    const quickCountEl = document.getElementById('quick-history-count');
+    if (quickCountEl) quickCountEl.textContent = String(history.length);
+    const statOnlineEl = document.getElementById('history-stat-online');
+    if (statOnlineEl) statOnlineEl.textContent = String(onlineCount);
+    const statTotalEl = document.getElementById('history-stat-total');
+    if (statTotalEl) statTotalEl.textContent = String(history.length);
+    const statUniqueEl = document.getElementById('history-stat-unique');
+    if (statUniqueEl) statUniqueEl.textContent = `${uniqueCount} pseudo${uniqueCount > 1 ? 's' : ''} distinct${uniqueCount > 1 ? 's' : ''}`;
+    const statPlatformsEl = document.getElementById('history-stat-platforms');
+    if (statPlatformsEl) statPlatformsEl.textContent = `${webPwaCount} / ${apkCount}`;
+    const statMaxEl = document.getElementById('history-stat-maxlvl');
+    if (statMaxEl) statMaxEl.textContent = `Niv. ${maxLvl}`;
+
+    const tbody = document.getElementById('players-history-tbody');
+    if (!tbody) return;
+
+    const searchVal = (document.getElementById('players-search-input')?.value || '').trim().toLowerCase();
+    const statusFilter = document.getElementById('players-status-filter')?.value || 'all';
+    const platformFilter = document.getElementById('players-platform-filter')?.value || 'all';
+
+    const filtered = history.filter(item => {
+        if (statusFilter === 'online' && !item.isOnline) return false;
+        if (statusFilter === 'offline' && item.isOnline) return false;
+        if (platformFilter !== 'all' && (item.platform || 'pwa') !== platformFilter) return false;
+        if (searchVal) {
+            const hay = `${item.playerName || ''} ${item.sessionId || ''} niv ${item.level || ''}`.toLowerCase();
+            if (!hay.includes(searchVal)) return false;
+        }
+        return true;
+    });
+
+    if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:26px; color:#94A3B8;">Aucun joueur trouvé pour ce filtre.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = filtered.map(p => {
+        const statusBadge = p.isOnline
+            ? `<span class="badge badge-green"><span class="pulse-dot" style="width:7px;height:7px;margin-right:4px;"></span>En ligne</span>`
+            : `<span class="badge badge-inactive">Hors ligne</span>`;
+        const plat = (p.platform || 'pwa').toUpperCase();
+        return `
+            <tr>
+                <td>
+                    <strong>${escapeHtml(p.playerName || 'Joueur')}</strong>
+                    <div style="font-size:0.73rem;color:#94A3B8;font-family:monospace;">Réf: ${escapeHtml(p.sessionId || '-')}</div>
+                </td>
+                <td>${statusBadge}</td>
+                <td><span class="badge badge-gold">Niv. ${escapeHtml(p.level || 1)}</span></td>
+                <td><span class="badge">${escapeHtml(plat)}</span></td>
+                <td style="white-space:nowrap;font-size:0.82rem;color:#CBD5E1;">${escapeHtml(formatDateTimeFr(p.firstSeen))}</td>
+                <td style="white-space:nowrap;font-size:0.82rem;">
+                    <div>${escapeHtml(formatDateTimeFr(p.lastSeen))}</div>
+                    <div style="font-size:0.73rem;color:#94A3B8;">${escapeHtml(formatRelativeAgo(p.lastSeenSecondsAgo))}</div>
+                </td>
+                <td style="white-space:nowrap;font-size:0.82rem;color:#94A3B8;">${escapeHtml(p.durationMinutes || 1)} min</td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function csvSafeCell(value) {
+    let str = String(value ?? '').replace(/"/g, '""');
+    // Protection anti CSV Formula Injection (=, +, -, @)
+    if (/^[=+\-@]/.test(str)) str = "'" + str;
+    return `"${str}"`;
+}
+
+function exportPlayersHistoryCsv() {
+    if (!allPlayersHistory.length) {
+        showToast("Aucun joueur à exporter pour l'instant.", 'info');
+        return;
+    }
+    const headers = ['Pseudo', 'Reference_Session', 'Statut', 'Niveau', 'Plateforme', 'Premiere_Visite', 'Derniere_Activite', 'Duree_Min'];
+    const rows = allPlayersHistory.map(p => [
+        csvSafeCell(p.playerName || 'Joueur'),
+        csvSafeCell(p.sessionId || ''),
+        csvSafeCell(p.isOnline ? 'En ligne' : 'Hors ligne'),
+        csvSafeCell(p.level || 1),
+        csvSafeCell((p.platform || 'pwa').toUpperCase()),
+        csvSafeCell(formatDateTimeFr(p.firstSeen)),
+        csvSafeCell(formatDateTimeFr(p.lastSeen)),
+        csvSafeCell(p.durationMinutes || 1)
+    ].join(';'));
+
+    const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `dabali-historique-joueurs-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('Historique CSV téléchargé !', 'success');
 }
 
 // ============================================================================

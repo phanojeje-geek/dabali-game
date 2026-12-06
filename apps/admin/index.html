@@ -57,6 +57,10 @@
                     <i class="fas fa-chart-pie"></i>
                     <span>Vue d'ensemble</span>
                 </button>
+                <button class="nav-item" data-tab="tab-players">
+                    <i class="fas fa-history"></i>
+                    <span>Historique Joueurs</span>
+                </button>
                 <button class="nav-item" data-tab="tab-levels">
                     <i class="fas fa-th"></i>
                     <span>Niveaux No-Code</span>
@@ -183,6 +187,10 @@
                             <h3><i class="fas fa-bolt"></i> Actions Rapides</h3>
                         </div>
                         <div class="card-body action-buttons">
+                            <button type="button" class="quick-action-btn" data-go-tab="tab-players">
+                                <i class="fas fa-history text-green"></i>
+                                <span>Voir l'Historique Complet des Joueurs (<span id="quick-history-count">0</span>)</span>
+                            </button>
                             <button type="button" class="quick-action-btn" data-go-tab="tab-levels">
                                 <i class="fas fa-th text-green"></i>
                                 <span>Créer un Niveau Visuellement (No-Code)</span>
@@ -205,7 +213,12 @@
                     <div class="card">
                         <div class="card-header flex-between">
                             <h3><i class="fas fa-satellite-dish text-green"></i> Joueurs Actifs (3 dernières min)</h3>
-                            <span class="badge badge-green" id="live-players-badge">0 actif</span>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <span class="badge badge-green" id="live-players-badge">0 actif</span>
+                                <button type="button" class="btn btn-outline btn-sm" data-go-tab="tab-players">
+                                    <i class="fas fa-history"></i> Historique
+                                </button>
+                            </div>
                         </div>
                         <div class="card-body p-0">
                             <div class="table-responsive">
@@ -223,6 +236,101 @@
                                     </tbody>
                                 </table>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 1B : HISTORIQUE DES JOUEURS -->
+            <section id="tab-players" class="tab-content hidden">
+                <div class="section-header">
+                    <div>
+                        <h3>Historique des Joueurs (En ligne &amp; Passés)</h3>
+                        <p>Retrouve toutes les personnes qui ont joué sur Dabali Game (Web, PWA &amp; APK) avec leur pseudo, référence de session, date/heure, niveau atteint et durée.</p>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" id="btn-export-players-csv">
+                        <i class="fas fa-file-csv"></i> Exporter CSV
+                    </button>
+                </div>
+
+                <div class="stats-grid" style="margin-bottom:18px;">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-green"><i class="fas fa-signal"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">En Ligne Maintenant</span>
+                            <h3 id="history-stat-online">0</h3>
+                            <span class="stat-sub">Actifs (&lt; 3 min)</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon bg-gold"><i class="fas fa-users"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Sessions Enregistrées</span>
+                            <h3 id="history-stat-total">0</h3>
+                            <span class="stat-sub" id="history-stat-unique">0 joueurs distincts</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon bg-blue"><i class="fas fa-mobile-alt"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Plateformes (Historique)</span>
+                            <h3 id="history-stat-platforms">0 / 0</h3>
+                            <span class="stat-sub">Web+PWA / APK Android</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon bg-orange"><i class="fas fa-trophy"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Niveau Max Atteint</span>
+                            <h3 id="history-stat-maxlvl">Niv. 1</h3>
+                            <span class="stat-sub">Meilleure progression</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-20">
+                    <div class="card-body">
+                        <div class="players-toolbar">
+                            <div class="players-search-wrap">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="players-search-input" placeholder="Rechercher par pseudo, nom ou référence session...">
+                            </div>
+                            <div class="players-filters-wrap">
+                                <select id="players-status-filter" aria-label="Filtrer par statut">
+                                    <option value="all">Tous les statuts</option>
+                                    <option value="online">🟢 En ligne uniquement</option>
+                                    <option value="offline">⚪ Hors ligne (passés)</option>
+                                </select>
+                                <select id="players-platform-filter" aria-label="Filtrer par plateforme">
+                                    <option value="all">Toutes les apps</option>
+                                    <option value="apk">APK Android</option>
+                                    <option value="pwa">PWA Installée</option>
+                                    <option value="web">Navigateur Web</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Joueur &amp; Référence</th>
+                                        <th>Statut</th>
+                                        <th>Niveau</th>
+                                        <th>App</th>
+                                        <th>Première visite</th>
+                                        <th>Dernière activité</th>
+                                        <th>Durée</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="players-history-tbody">
+                                    <tr><td colspan="7" style="text-align:center; padding:26px; color:#94A3B8;">Chargement de l'historique des joueurs...</td></tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>

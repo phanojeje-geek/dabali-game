@@ -1,5 +1,5 @@
 // Vercel Serverless Function: /api/heartbeat
-// Suivi temps réel des joueurs persisté dans Supabase (sessions actives < 3 minutes)
+// Suivi temps réel + Historique persistant des joueurs dans Supabase (player_sessions)
 
 import {
   setCorsHeaders,
@@ -10,23 +10,67 @@ import {
 } from './_lib/security.js';
 import { supabaseFetch } from './_lib/supabase.js';
 
-const activeSessionsFallback = new Map();
+const sessionsHistoryFallback = new Map();
+const ONLINE_WINDOW_MS = 3 * 60 * 1000;
+const MAX_LOCAL_HISTORY = 250;
 
-function purgeLocalStale() {
-  const cutoff = Date.now() - 3 * 60 * 1000;
-  for (const [id, session] of activeSessionsFallback.entries()) {
-    if (session.lastSeen < cutoff) activeSessionsFallback.delete(id);
-  }
+function trimLocalHistory() {
+  if (sessionsHistoryFallback.size <= MAX_LOCAL_HISTORY) return;
+  const sorted = Array.from(sessionsHistoryFallback.entries())
+    .sort((a, b) => b[1].lastSeen - a[1].lastSeen)
+    .slice(0, MAX_LOCAL_HISTORY);
+  sessionsHistoryFallback.clear();
+  for (const [k, v] of sorted) sessionsHistoryFallback.set(k, v);
+}
+
+function buildHeartbeatResponse(source, rawRows) {
+  const now = Date.now();
+  const history = rawRows.map(s => {
+    const firstMs = new Date(s.first_seen || s.firstSeen || s.last_seen || s.lastSeen || now).getTime();
+    const lastMs = new Date(s.last_seen || s.lastSeen || now).getTime();
+    const safeFirst = Number.isFinite(firstMs) ? firstMs : now;
+    const safeLast = Number.isFinite(lastMs) ? lastMs : now;
+    const lastSeenSecondsAgo = Math.max(0, Math.round((now - safeLast) / 1000));
+    const isOnline = (now - safeLast) <= ONLINE_WINDOW_MS;
+    const durationMinutes = Math.max(1, Math.round(Math.abs(safeLast - safeFirst) / 60000));
+    return {
+      sessionId: s.session_id || s.sessionId || 'anon',
+      playerName: s.player_name || s.playerName || 'Joueur',
+      level: Number(s.level) || 1,
+      platform: s.platform || 'pwa',
+      firstSeen: new Date(safeFirst).toISOString(),
+      lastSeen: new Date(safeLast).toISOString(),
+      durationMinutes,
+      activeMinutes: durationMinutes,
+      lastSeenSecondsAgo,
+      isOnline
+    };
+  });
+
+  const sessions = history.filter(item => item.isOnline);
+  const uniqueNames = new Set(
+    history.map(h => (h.playerName || 'Joueur').trim().toLowerCase()).filter(Boolean)
+  );
+
+  return {
+    source,
+    onlineCount: sessions.length,
+    sessions,
+    totalHistoryCount: history.length,
+    uniquePlayersCount: uniqueNames.size,
+    history
+  };
 }
 
 export default async function handler(req, res) {
   setCorsHeaders(req, res, 'GET, POST, OPTIONS');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
   }
 
-  // POST: Ping envoyé par le jeu (PWA / APK)
+  // POST: Ping envoyé par le jeu (PWA / APK / Web)
   if (req.method === 'POST') {
     const rl = checkRateLimit(req, 'heartbeat', 30, 60_000);
     if (!rl.allowed) {
@@ -54,13 +98,8 @@ export default async function handler(req, res) {
       }
     });
 
-    if (sb.ok) {
-      return res.status(200).json({ success: true, persisted: 'supabase' });
-    }
-
-    purgeLocalStale();
-    const existing = activeSessionsFallback.get(sessionId);
-    activeSessionsFallback.set(sessionId, {
+    const existing = sessionsHistoryFallback.get(sessionId);
+    sessionsHistoryFallback.set(sessionId, {
       sessionId,
       playerName,
       level,
@@ -68,56 +107,34 @@ export default async function handler(req, res) {
       firstSeen: existing ? existing.firstSeen : Date.now(),
       lastSeen: Date.now()
     });
+    trimLocalHistory();
+
+    if (sb.ok) {
+      return res.status(200).json({ success: true, persisted: 'supabase' });
+    }
 
     return res.status(200).json({ success: true, persisted: 'local' });
   }
 
-  // GET: Liste réelle des joueurs actifs (Admin & Éditeur)
+  // GET: Liste des joueurs actifs (< 3 min) + Historique complet persistant (Admin & Éditeur)
   if (req.method === 'GET') {
     const auth = requireRole(req, ['admin', 'editor']);
     if (!auth.ok) {
       return res.status(auth.status).json({ error: auth.error });
     }
 
-    const cutoffIso = new Date(Date.now() - 3 * 60 * 1000).toISOString();
     const sb = await supabaseFetch(
-      `player_sessions?last_seen=gte.${encodeURIComponent(cutoffIso)}&select=*&order=last_seen.desc&limit=100`,
+      'player_sessions?select=*&order=last_seen.desc&limit=250',
       { preferServiceRole: true }
     );
 
     if (sb.ok && Array.isArray(sb.data)) {
-      const now = Date.now();
-      const sessions = sb.data.map(s => ({
-        sessionId: s.session_id,
-        playerName: s.player_name || 'Joueur',
-        level: s.level || 1,
-        platform: s.platform || 'pwa',
-        activeMinutes: Math.max(1, Math.round((now - new Date(s.first_seen || s.last_seen).getTime()) / 60000)),
-        lastSeenSecondsAgo: Math.max(0, Math.round((now - new Date(s.last_seen).getTime()) / 1000))
-      }));
-      return res.status(200).json({
-        source: 'supabase',
-        onlineCount: sessions.length,
-        sessions
-      });
+      return res.status(200).json(buildHeartbeatResponse('supabase', sb.data));
     }
 
-    purgeLocalStale();
-    const now = Date.now();
-    const sessions = Array.from(activeSessionsFallback.values()).map(s => ({
-      sessionId: s.sessionId,
-      playerName: s.playerName,
-      level: s.level,
-      platform: s.platform,
-      activeMinutes: Math.max(1, Math.round((now - s.firstSeen) / 60000)),
-      lastSeenSecondsAgo: Math.max(0, Math.round((now - s.lastSeen) / 1000))
-    }));
-
-    return res.status(200).json({
-      source: 'local',
-      onlineCount: sessions.length,
-      sessions
-    });
+    const localSorted = Array.from(sessionsHistoryFallback.values())
+      .sort((a, b) => b.lastSeen - a.lastSeen);
+    return res.status(200).json(buildHeartbeatResponse('local', localSorted));
   }
 
   return res.status(405).json({ error: 'Méthode non autorisée' });

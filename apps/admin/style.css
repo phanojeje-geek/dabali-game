@@ -1222,3 +1222,56 @@ input:checked + .slider:before { transform: translateX(22px); }
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: translateY(0); }
 }
+
+/* ==========================================================================
+   HISTORIQUE DES JOUEURS (BARRE DE RECHERCHE & FILTRES RESPONSIVE)
+   ========================================================================== */
+.players-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.players-search-wrap {
+    position: relative;
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+.players-search-wrap i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.players-search-wrap input {
+    width: 100%;
+    padding-left: 38px;
+}
+
+.players-filters-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    flex: 0 1 auto;
+}
+
+.players-filters-wrap select {
+    min-width: 165px;
+    padding: 10px 12px;
+}
+
+@media (max-width: 640px) {
+    .players-filters-wrap {
+        width: 100%;
+    }
+    .players-filters-wrap select {
+        flex: 1 1 140px;
+        min-width: 0;
+    }
+}
