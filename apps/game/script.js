@@ -98,7 +98,30 @@ function initCreaturesForCurrentLevel() {
         getGrid: () => grid,
         getGridSize: () => GRID_SIZE,
         getTileMetrics: () => ({ tileSize: (typeof tileSize === 'number' && tileSize > 0) ? tileSize : 40, gap: 4 }),
+        isGameActive: () => !isPaused && !isProcessing && moves > 0 && !isBlockingOverlayVisible(),
         isObstacleId: (id) => isObstacleId(id),
+        sabotageTileColor: (r, c) => {
+            const tile = grid[r] && grid[r][c];
+            if (!tile || !tile.type || isObstacleId(tile.type.id)) return false;
+            const forbidden = new Set([tile.type.id]);
+            [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dr, dc]) => {
+                const nb = grid[r + dr]?.[c + dc];
+                if (nb && nb.type && nb.type.id) forbidden.add(nb.type.id);
+            });
+            const candidates = INGREDIENTS.filter(ing => !forbidden.has(ing.id));
+            const pool = candidates.length > 0 ? candidates : INGREDIENTS.filter(ing => ing.id !== tile.type.id);
+            if (!pool.length) return false;
+            const picked = pool[Math.floor(Math.random() * pool.length)];
+            tile.type = { ...picked };
+            renderTileContent(tile.el, tile.type);
+            if (tile.el) {
+                tile.el.classList.remove('zuma-sabotaged');
+                void tile.el.offsetWidth;
+                tile.el.classList.add('zuma-sabotaged');
+                setTimeout(() => tile.el?.classList.remove('zuma-sabotaged'), 550);
+            }
+            return true;
+        },
         placeObstacleAt: (r, c, key) => {
             const tile = grid[r] && grid[r][c];
             const obs = OBSTACLES[key];
@@ -1085,13 +1108,27 @@ function loadGameState() {
             let row = [];
             for (let c = 0; c < GRID_SIZE; c++) {
                 const tileData = state.gridState[r][c];
-                
-                if (!tileData) {
-                    // Restore hole
+                const isCenterBossHole = window.DabaliCreatures && window.DabaliCreatures.isCenterBossLevel(level) && (r === 3 || r === 4) && (c === 3 || c === 4);
+                const lvlLayout = (LEVELS.find(l => l.id === level) || LEVELS[0]).layout;
+                const isLayoutHole = lvlLayout && lvlLayout[r] && lvlLayout[r][c] === 0;
+
+                if (!tileData || tileData.type === 'hole' || isCenterBossHole || isLayoutHole) {
                     const emptyEl = document.createElement('div');
-                    emptyEl.className = 'tile-empty';
+                    emptyEl.className = isCenterBossHole ? 'tile-empty boss-arena-slot' : 'tile-empty';
+                    const gap = 4;
+                    const tSize = (typeof tileSize === 'number' && tileSize > 0) ? tileSize : 40;
+                    emptyEl.style.position = 'absolute';
+                    emptyEl.style.left = `${c * (tSize + gap)}px`;
+                    emptyEl.style.top = `${r * (tSize + gap)}px`;
+                    emptyEl.style.width = `${tSize}px`;
+                    emptyEl.style.height = `${tSize}px`;
                     gridEl.appendChild(emptyEl);
-                    row.push(null);
+                    row.push({
+                        r: r,
+                        c: c,
+                        type: { id: 'hole', name: 'Hole' },
+                        el: emptyEl
+                    });
                     continue;
                 }
 
@@ -4505,7 +4542,7 @@ function createGrid(obstacleCount = 0) {
                 const isCenterBossHole = window.DabaliCreatures && window.DabaliCreatures.isCenterBossLevel(level) && (r === 3 || r === 4) && (c === 3 || c === 4);
                 if ((layout && layout[r] && layout[r][c] === 0) || isCenterBossHole) {
                     const emptyEl = document.createElement('div');
-                    emptyEl.className = 'tile-empty';
+                    emptyEl.className = isCenterBossHole ? 'tile-empty boss-arena-slot' : 'tile-empty';
                     const gap = 4;
                     const tSize = (typeof tileSize === 'number' && tileSize > 0) ? tileSize : 40;
                     emptyEl.style.position = 'absolute';

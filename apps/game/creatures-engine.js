@@ -15,15 +15,16 @@
     const CREATURE_SPECS = {
         zuma_boss: {
             id: 'zuma_boss',
-            name: 'Totem Zuma 3D',
+            name: 'Tortue Zuma 3D (IA Sabotage)',
             emoji: '🐢',
-            badge: 'BOSS CENTRAL ZUMA',
+            badge: 'BOSS 3D AUTONOME',
             accent: '#10B981',
-            interval: 4,
+            interval: 3,
+            autoFireSec: 5.5,
             hp: 6,
             rewardPoints: 500,
-            shortRule: 'Trône au milieu du plateau, pivote à 360° et tire des boules 3D tous les 4 coups !',
-            tipRule: 'Fais des matchs autour du socle central ou des Super-Combos pour détruire ses PV (+500 pts) !'
+            shortRule: 'Autonome au centre ! Elle repère tes tuiles de même couleur et tire des boules 3D pour changer leur couleur et casser tes combos !',
+            tipRule: 'Fais vite des matchs autour de son arène centrale ou des Super-Combos pour détruire ses PV (+500 pts) !'
         },
         bird: {
             id: 'bird',
@@ -139,62 +140,12 @@
         }
     };
 
-    // SVG 3D détaillé inspiré des images Zuma envoyées par kéké (Grenouille-Tortue Totem Maya/Baoulé)
-    const ZUMA_3D_CENTER_SVG = `<svg viewBox="0 0 120 120" class="zuma-center-svg" aria-hidden="true">
-        <defs>
-            <radialGradient id="zumaRingGrad" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#064E3B"/>
-                <stop offset="72%" stop-color="#059669"/>
-                <stop offset="100%" stop-color="#14532D"/>
-            </radialGradient>
-            <radialGradient id="zumaBodyGrad" cx="45%" cy="35%" r="65%">
-                <stop offset="0%" stop-color="#BEF264"/>
-                <stop offset="48%" stop-color="#22C55E"/>
-                <stop offset="100%" stop-color="#14532D"/>
-            </radialGradient>
-            <radialGradient id="zumaGemGrad" cx="35%" cy="35%" r="65%">
-                <stop offset="0%" stop-color="#F5D0FE"/>
-                <stop offset="50%" stop-color="#C026D3"/>
-                <stop offset="100%" stop-color="#581C87"/>
-            </radialGradient>
-            <radialGradient id="zumaOrbGrad" cx="35%" cy="30%" r="65%">
-                <stop offset="0%" stop-color="#FEF08A"/>
-                <stop offset="45%" stop-color="#FF7A00"/>
-                <stop offset="100%" stop-color="#DC2626"/>
-            </radialGradient>
-        </defs>
-        <!-- Socle pierre Zuma -->
-        <circle cx="60" cy="60" r="56" fill="url(#zumaRingGrad)" stroke="#FFD700" stroke-width="4.5"/>
-        <circle cx="60" cy="60" r="47" fill="none" stroke="rgba(255,215,0,0.45)" stroke-width="2" stroke-dasharray="7 5"/>
-        <!-- Groupe rotatif 360° (pointe vers le bas par défaut) -->
-        <g class="zuma-rotator" style="transform-origin:60px 60px;">
-            <!-- Pattes tribales -->
-            <path d="M24,42 C14,34 14,24 24,26 L34,38 Z" fill="#4ADE80" stroke="#052E16" stroke-width="2.4"/>
-            <path d="M96,42 C106,34 106,24 96,26 L86,38 Z" fill="#4ADE80" stroke="#052E16" stroke-width="2.4"/>
-            <path d="M26,76 C16,84 18,94 28,90 L38,80 Z" fill="#4ADE80" stroke="#052E16" stroke-width="2.4"/>
-            <path d="M94,76 C104,84 102,94 92,90 L82,80 Z" fill="#4ADE80" stroke="#052E16" stroke-width="2.4"/>
-            <!-- Corps & carapace tribale dorée -->
-            <ellipse cx="60" cy="56" rx="34" ry="30" fill="url(#zumaBodyGrad)" stroke="#052E16" stroke-width="3"/>
-            <path d="M40,42 Q60,26 80,42 L74,62 Q60,54 46,62 Z" fill="rgba(255,215,0,0.38)" stroke="#FDE047" stroke-width="2.2"/>
-            <!-- Joyau frontal violet Zuma -->
-            <circle cx="60" cy="40" r="9.5" fill="url(#zumaGemGrad)" stroke="#FDE047" stroke-width="2.2"/>
-            <ellipse cx="57" cy="37" rx="3" ry="2" fill="rgba(255,255,255,0.75)"/>
-            <!-- Grands yeux expressifs -->
-            <circle cx="43" cy="64" r="10.5" fill="#FFFFFF" stroke="#052E16" stroke-width="2.5"/>
-            <circle cx="44" cy="66" r="5.5" fill="#059669"/><circle cx="44.5" cy="67" r="2.7" fill="#0F172A"/>
-            <circle cx="41.5" cy="62.5" r="2" fill="#FFF"/>
-            <circle cx="77" cy="64" r="10.5" fill="#FFFFFF" stroke="#052E16" stroke-width="2.5"/>
-            <circle cx="76" cy="66" r="5.5" fill="#059669"/><circle cx="75.5" cy="67" r="2.7" fill="#0F172A"/>
-            <circle cx="73.5" cy="62.5" r="2" fill="#FFF"/>
-            <!-- Mâchoire & Boule d'énergie 3D prête à tirer -->
-            <path d="M42,80 Q60,96 78,80 Q60,86 42,80 Z" fill="#450A0A" stroke="#052E16" stroke-width="2"/>
-            <circle class="zuma-loaded-orb" cx="60" cy="92" r="11" fill="url(#zumaOrbGrad)" stroke="#FEF08A" stroke-width="2.2"/>
-            <ellipse cx="56" cy="88" rx="3.5" ry="2.2" fill="rgba(255,255,255,0.75)"/>
-        </g>
-    </svg>`;
+    // Vraie Tortue Zuma 3D (rendu Blender/Pixar transparent 320x320, orientée 6h pour rotation 360°)
+    const ZUMA_3D_CENTER_HTML = `<img src="assets/sprites/zuma_turtle_3d.png" alt="Tortue Zuma 3D" class="zuma-3d-img zuma-rotator" draggable="false">`;
+    const ZUMA_3D_MINI_HTML = `<img src="assets/sprites/zuma_turtle_3d.png" alt="Tortue 3D" class="zuma-mini-img" draggable="false">`;
 
     const SVGS = {
-        zuma_boss: ZUMA_3D_CENTER_SVG,
+        zuma_boss: ZUMA_3D_MINI_HTML,
         bird: `<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
             <path d="M8,32 Q22,12 36,24 Q52,14 58,28 Q46,34 40,42 Q26,48 16,38 Z" fill="#38BDF8" stroke="#0C4A6E" stroke-width="2.4"/>
             <polygon points="48,26 62,31 48,36" fill="#F59E0B" stroke="#78350F" stroke-width="2"/>
@@ -259,6 +210,8 @@
     let centerBossEl = null;
     let boardTokenEl = null;
     let introTimer = null;
+    let autonomousTimer = null;
+    let isFiringNow = false;
 
     function isCenterBossLevel(lvl) {
         return lvl === 4 || lvl === 22 || lvl === 30;
@@ -269,7 +222,7 @@
         // Niveaux dédiés aux scènes de Sauvetage (gérés par rescue-stage.js)
         if ([5, 8, 17, 25, 26, 29].includes(lvl)) return null;
         if (lvl === 3) return { id: 'bird' };
-        if (lvl === 4) return { id: 'zuma_boss', hp: 6, interval: 4 };
+        if (lvl === 4) return { id: 'zuma_boss', hp: 6, interval: 3, autoFireSec: 5.5 };
         if (lvl === 6 || lvl === 7) return { id: 'mouse' };
         if (lvl === 9 || lvl === 10) return { id: 'rabbit' };
         if (lvl === 11 || lvl === 12) return { id: 'crab' };
@@ -277,16 +230,25 @@
         if (lvl === 15) return { id: 'fire_boss' };
         if (lvl === 16 || lvl === 18) return { id: 'conveyor' };
         if (lvl >= 19 && lvl <= 21) return { id: 'mystery' };
-        if (lvl === 22) return { id: 'zuma_boss', hp: 8, interval: 3 };
+        if (lvl === 22) return { id: 'zuma_boss', hp: 8, interval: 2, autoFireSec: 4.5 };
         if (lvl === 23 || lvl === 24) return { id: 'bird' };
         if (lvl === 27) return { id: 'monkey' };
         if (lvl === 28) return { id: 'tornado' };
-        if (lvl === 30) return { id: 'zuma_boss', hp: 10, interval: 3 };
+        if (lvl === 30) return { id: 'zuma_boss', hp: 10, interval: 2, autoFireSec: 4.0 };
         const cycle = ['mouse', 'rabbit', 'crab', 'monkey', 'mystery', 'tornado'];
         return { id: cycle[(lvl - 31) % cycle.length] };
     }
 
+    function stopAutonomousLoop() {
+        if (autonomousTimer) {
+            clearInterval(autonomousTimer);
+            autonomousTimer = null;
+        }
+        isFiringNow = false;
+    }
+
     function cleanup() {
+        stopAutonomousLoop();
         if (introTimer) {
             clearTimeout(introTimer);
             introTimer = null;
@@ -294,11 +256,113 @@
         if (pedestalEl && pedestalEl.parentNode) pedestalEl.remove();
         if (centerBossEl && centerBossEl.parentNode) centerBossEl.remove();
         if (boardTokenEl && boardTokenEl.parentNode) boardTokenEl.remove();
-        document.querySelectorAll('.creature-projectile, .creature-intro-toast, .zuma-aim-beam').forEach(el => el.remove());
+        document.querySelectorAll('.creature-projectile, .creature-intro-toast, .zuma-target-reticle').forEach(el => el.remove());
         pedestalEl = null;
         centerBossEl = null;
         boardTokenEl = null;
         activeState = null;
+    }
+
+    // IA ANTI-JOUEUR : Repère les paires / trios de MÊME COULEUR prêts à casser !
+    function findSameColorThreatTile() {
+        if (!gameApi) return null;
+        const grid = gameApi.getGrid();
+        const size = gameApi.getGridSize();
+        const hotThreats = [];
+        const pairs = [];
+
+        const isNormal = (r, c) => {
+            if (r < 0 || r >= size || c < 0 || c >= size) return null;
+            const t = grid[r]?.[c];
+            if (!t || !t.type || gameApi.isObstacleId(t.type.id)) return null;
+            return t;
+        };
+
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                const t = isNormal(r, c);
+                if (!t) continue;
+
+                // Paire horizontale de même couleur
+                const right = isNormal(r, c + 1);
+                if (right && right.type.id === t.type.id) {
+                    const entry = { r, c, tile: t };
+                    // Vérifier si un 3e identique est proche (1 coup de casser !)
+                    const nearby = [
+                        isNormal(r, c - 2), isNormal(r - 1, c - 1), isNormal(r + 1, c - 1),
+                        isNormal(r, c + 3), isNormal(r - 1, c + 2), isNormal(r + 1, c + 2)
+                    ];
+                    if (nearby.some(n => n && n.type.id === t.type.id)) {
+                        hotThreats.push(Math.random() < 0.5 ? entry : { r, c: c + 1, tile: right });
+                    } else {
+                        pairs.push(entry);
+                    }
+                }
+
+                // Paire verticale de même couleur
+                const down = isNormal(r + 1, c);
+                if (down && down.type.id === t.type.id) {
+                    const entry = { r, c, tile: t };
+                    const nearby = [
+                        isNormal(r - 2, c), isNormal(r - 1, c - 1), isNormal(r - 1, c + 1),
+                        isNormal(r + 3, c), isNormal(r + 2, c - 1), isNormal(r + 2, c + 1)
+                    ];
+                    if (nearby.some(n => n && n.type.id === t.type.id)) {
+                        hotThreats.push(Math.random() < 0.5 ? entry : { r: r + 1, c, tile: down });
+                    } else {
+                        pairs.push(entry);
+                    }
+                }
+
+                // Motif X _ X (1 tuile entre deux identiques)
+                const skipRight = isNormal(r, c + 2);
+                if (skipRight && skipRight.type.id === t.type.id) {
+                    const midUp = isNormal(r - 1, c + 1);
+                    const midDown = isNormal(r + 1, c + 1);
+                    if ((midUp && midUp.type.id === t.type.id) || (midDown && midDown.type.id === t.type.id)) {
+                        hotThreats.push(Math.random() < 0.5 ? { r, c, tile: t } : { r, c: c + 2, tile: skipRight });
+                    }
+                }
+            }
+        }
+
+        if (hotThreats.length > 0) {
+            return hotThreats[Math.floor(Math.random() * hotThreats.length)];
+        }
+        if (pairs.length > 0) {
+            return pairs[Math.floor(Math.random() * pairs.length)];
+        }
+        return pickRandomNormalCell();
+    }
+
+    function startAutonomousZumaLoop() {
+        stopAutonomousLoop();
+        if (!activeState || activeState.spec.id !== 'zuma_boss' || activeState.defeated) return;
+        const intervalMs = Math.round((activeState.autoFireSec || 5.5) * 1000);
+        activeState.lastAutoShotAt = Date.now();
+
+        autonomousTimer = setInterval(() => {
+            if (!activeState || activeState.defeated || activeState.spec.id !== 'zuma_boss' || !gameApi) {
+                stopAutonomousLoop();
+                return;
+            }
+            if (isFiringNow) return;
+            if (gameApi.isGameActive && !gameApi.isGameActive()) return;
+
+            const elapsed = Date.now() - (activeState.lastAutoShotAt || 0);
+            if (elapsed >= intervalMs) {
+                activeState.lastAutoShotAt = Date.now();
+                const target = findSameColorThreatTile();
+                if (target) {
+                    fireZumaSabotageShot(target);
+                }
+            } else if (centerBossEl) {
+                // Elle tourne lentement en scannant les paires de même couleur !
+                activeState.angle = (activeState.angle + 22) % 360;
+                const rot = centerBossEl.querySelector('.zuma-rotator');
+                if (rot) rot.style.transform = `rotate(${activeState.angle}deg)`;
+            }
+        }, 900);
     }
 
     function pickRandomNormalCell(exclude = null) {
@@ -356,8 +420,8 @@
         } else {
             centerBossEl.innerHTML = `
                 <div class="zuma-hp-bar"><div class="zuma-hp-fill" style="width:${hpPct}%;"></div><span>${activeState.hp}/${activeState.maxHp} PV</span></div>
-                ${ZUMA_3D_CENTER_SVG}
-                <div class="zuma-shot-pill">🎯 ${activeState.countdown}</div>
+                ${ZUMA_3D_CENTER_HTML}
+                <div class="zuma-shot-pill">🎯 IA ACTIVE</div>
             `;
             const rot = centerBossEl.querySelector('.zuma-rotator');
             if (rot) rot.style.transform = `rotate(${activeState.angle || 0}deg)`;
@@ -384,7 +448,7 @@
         } else if (activeState.stunned > 0) {
             statusText = `💫 Étourdi (${activeState.stunned} tour${activeState.stunned > 1 ? 's' : ''})`;
         } else if (spec.id === 'zuma_boss') {
-            statusText = `❤️ ${activeState.hp}/${activeState.maxHp} PV • Tir boule 3D dans ${activeState.countdown}`;
+            statusText = `❤️ ${activeState.hp}/${activeState.maxHp} PV • Sabote tes paires en direct !`;
         } else if (spec.id === 'conveyor') {
             statusText = '🚇 La rangée centrale glisse à chaque coup !';
         } else if (spec.id === 'crab') {
@@ -477,8 +541,9 @@
         introTimer = setTimeout(dismiss, force ? 6500 : 4800);
     }
 
-    function fireZumaBallFromCenter(targetCell) {
-        if (!targetCell || !targetCell.tile?.el || !centerBossEl) return;
+    function fireZumaSabotageShot(targetCell) {
+        if (!targetCell || !targetCell.tile?.el || !centerBossEl || isFiringNow) return;
+        isFiringNow = true;
         const bossRect = centerBossEl.getBoundingClientRect();
         const targetRect = targetCell.tile.el.getBoundingClientRect();
 
@@ -487,34 +552,61 @@
         const endX = targetRect.left + targetRect.width / 2;
         const endY = targetRect.top + targetRect.height / 2;
 
-        // Pivote la Tortue-Totem Zuma 3D à 360° exactement vers la cible !
+        // 1. Pivote la vraie Tortue 3D exactement face à la paire de même couleur !
         const angleDeg = (Math.atan2(endY - startY, endX - startX) * 180) / Math.PI - 90;
         activeState.angle = Math.round(angleDeg);
         const rot = centerBossEl.querySelector('.zuma-rotator');
         if (rot) rot.style.transform = `rotate(${activeState.angle}deg)`;
-        centerBossEl.classList.add('is-firing');
-        setTimeout(() => centerBossEl?.classList.remove('is-firing'), 550);
+        centerBossEl.classList.add('is-aiming');
 
-        // Boule 3D lumineuse façon Zuma avec traînée de feu
-        const orb = document.createElement('div');
-        orb.className = 'creature-projectile zuma-orb-3d';
-        orb.style.left = `${startX - 15}px`;
-        orb.style.top = `${startY - 15}px`;
-        document.body.appendChild(orb);
-
-        requestAnimationFrame(() => {
-            orb.style.transform = `translate3d(${endX - startX}px, ${endY - startY}px, 0) scale(1.25) rotate(540deg)`;
-        });
+        // 2. Viseur laser sur la tuile de la paire menacée
+        const reticle = document.createElement('div');
+        reticle.className = 'zuma-target-reticle';
+        reticle.style.left = `${targetRect.left - 3}px`;
+        reticle.style.top = `${targetRect.top - 3}px`;
+        reticle.style.width = `${targetRect.width + 6}px`;
+        reticle.style.height = `${targetRect.height + 6}px`;
+        document.body.appendChild(reticle);
 
         setTimeout(() => {
-            if (orb.parentNode) orb.remove();
-            if (!gameApi) return;
-            const obsType = Math.random() < 0.65 ? 'SACHET' : 'FROZEN';
-            gameApi.placeObstacleAt(targetCell.r, targetCell.c, obsType);
-            gameApi.showFloatingText(endX, endY - 16, '🐢 BOULE ZUMA ! 💥', '#FF7A00');
-            if (window.DabaliVFX) window.DabaliVFX.burst(endX, endY, '#C026D3', 20);
-            if (window.DabaliAudioPro) window.DabaliAudioPro.playDjembe('slap', 0, 0.8);
-        }, 430);
+            if (!activeState || activeState.defeated || !centerBossEl) {
+                if (reticle.parentNode) reticle.remove();
+                isFiringNow = false;
+                return;
+            }
+            centerBossEl.classList.remove('is-aiming');
+            centerBossEl.classList.add('is-firing');
+            setTimeout(() => centerBossEl?.classList.remove('is-firing'), 420);
+
+            // 3. Boule d'énergie 3D tirée depuis la bouche de la Tortue 3D
+            const orb = document.createElement('div');
+            orb.className = 'creature-projectile zuma-orb-3d';
+            orb.style.left = `${startX - 15}px`;
+            orb.style.top = `${startY - 15}px`;
+            document.body.appendChild(orb);
+
+            requestAnimationFrame(() => {
+                orb.style.transform = `translate3d(${endX - startX}px, ${endY - startY}px, 0) scale(1.25) rotate(540deg)`;
+            });
+
+            setTimeout(() => {
+                if (orb.parentNode) orb.remove();
+                if (reticle.parentNode) reticle.remove();
+                isFiringNow = false;
+                if (!gameApi || !activeState || activeState.defeated) return;
+                if (gameApi.isGameActive && !gameApi.isGameActive()) return;
+
+                // 4. SABOTAGE : change la couleur/ingrédient de la tuile pour casser la paire du joueur !
+                const morphed = gameApi.sabotageTileColor
+                    ? gameApi.sabotageTileColor(targetCell.r, targetCell.c)
+                    : false;
+                if (morphed) {
+                    gameApi.showFloatingText(endX, endY - 16, '🐢 SABOTAGE !', '#FF7A00');
+                    if (window.DabaliVFX) window.DabaliVFX.burst(endX, endY, '#C026D3', 18);
+                    if (window.DabaliAudioPro) window.DabaliAudioPro.playDjembe('slap', 0, 0.75);
+                }
+            }, 390);
+        }, 300);
     }
 
     function executeAction() {
@@ -522,8 +614,9 @@
         const spec = activeState.spec;
 
         if (spec.id === 'zuma_boss') {
-            const target = pickRandomNormalCell();
-            if (target) fireZumaBallFromCenter(target);
+            activeState.lastAutoShotAt = Date.now();
+            const target = findSameColorThreatTile();
+            if (target) fireZumaSabotageShot(target);
             activeState.countdown = activeState.interval;
             renderCenterZumaBoss();
             renderPedestalBar();
@@ -713,6 +806,8 @@
             activeState = {
                 spec,
                 interval,
+                autoFireSec: entry.autoFireSec || spec.autoFireSec || 5.5,
+                lastAutoShotAt: Date.now(),
                 countdown: interval,
                 stunned: 0,
                 hp: maxHp,
@@ -726,6 +821,7 @@
             renderPedestalBar();
             if (spec.id === 'zuma_boss') {
                 renderCenterZumaBoss();
+                startAutonomousZumaLoop();
             } else {
                 renderBoardToken();
             }
@@ -763,8 +859,9 @@
                         const rct = centerBossEl.getBoundingClientRect();
                         if (activeState.hp <= 0) {
                             activeState.defeated = true;
+                            stopAutonomousLoop();
                             gameApi.addBonusScore(spec.rewardPoints);
-                            gameApi.showFloatingText(rct.left + rct.width / 2, rct.top, `👑 TOTEM ZUMA VAINCU ! +${spec.rewardPoints} PTS !`, '#00FF7F');
+                            gameApi.showFloatingText(rct.left + rct.width / 2, rct.top, `👑 TORTUE 3D VAINCUE ! +${spec.rewardPoints} PTS !`, '#00FF7F');
                             if (window.DabaliVFX) window.DabaliVFX.burst(rct.left + rct.width / 2, rct.top + rct.height / 2, '#FFD700', 34);
                             if (window.DabaliAudioPro) window.DabaliAudioPro.playDjembeRoll('victory');
                             renderCenterZumaBoss();
