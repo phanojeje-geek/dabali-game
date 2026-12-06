@@ -5128,10 +5128,274 @@ body.fever-active #game-board {
 /* Figer immédiatement toutes les animations du plateau, tortue 3D et poursuite en Pause */
 body.game-paused #game-board *,
 body.game-paused #rescue-hud-strip,
+body.game-paused #rescue-diorama-stage *,
 body.game-paused #creature-stage-banner {
     animation-play-state: paused !important;
 }
 
 body.game-paused #game-board {
     pointer-events: none;
+}
+
+/* ==========================================================================
+   DABALI GAME v6.4 — GRAND DIORAMA LABYRINTHE 3D MULTI-ÉTAGES + COMÈTES
+   ========================================================================== */
+.rescue-diorama-stage {
+    width: calc(100% - 16px);
+    max-width: 440px;
+    margin: 2px auto 4px;
+    padding: 5px 7px 6px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.95));
+    border: 2px solid #F59E0B;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.58), inset 0 0 12px rgba(255, 215, 0, 0.16);
+    flex-shrink: 0;
+    z-index: 95;
+    box-sizing: border-box;
+    transition: transform 0.18s ease, border-color 0.25s ease;
+}
+
+.rescue-diorama-stage.diorama-hit {
+    animation: dioramaImpactShake 0.26s ease;
+}
+
+@keyframes dioramaImpactShake {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(-3px, -2px); }
+    55% { transform: translate(3px, 2px); }
+    80% { transform: translate(-2px, 1px); }
+}
+
+.rescue-diorama-stage.rescue-danger-high {
+    border-color: #EF4444;
+    box-shadow: 0 0 24px rgba(239, 68, 68, 0.78);
+    animation: creatureWarnPulse 0.55s ease-in-out infinite alternate;
+}
+
+.rescue-diorama-stage.rescue-saved {
+    border-color: #10B981;
+    box-shadow: 0 0 22px rgba(16, 185, 129, 0.72);
+}
+
+.rescue-diorama-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+    padding: 0 2px;
+}
+
+.rescue-cave-viewport {
+    position: relative;
+    width: 100%;
+    height: clamp(134px, 21dvh, 182px);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1.8px solid rgba(255, 215, 0, 0.5);
+    background: #1B120B;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.75);
+}
+
+.rescue-cave-bg {
+    position: absolute;
+    inset: 0;
+    background: url('assets/rescue_cave_bg.jpg') center center / 100% 100% no-repeat;
+    z-index: 1;
+}
+
+.rescue-cave-water {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 28%;
+    height: 18%;
+    z-index: 2;
+    border-top-right-radius: 36px;
+    background: linear-gradient(90deg, rgba(2, 132, 199, 0.85) 0%, rgba(14, 165, 233, 0.72) 72%, rgba(186, 230, 253, 0.85) 100%);
+    border-top: 2.5px solid rgba(224, 242, 254, 0.9);
+    border-right: 2.5px solid rgba(224, 242, 254, 0.85);
+    box-shadow: 0 -4px 16px rgba(56, 189, 248, 0.65);
+    transition: width 0.75s linear, height 0.75s linear;
+    animation: caveWaterSurge 1.1s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+
+@keyframes caveWaterSurge {
+    from { filter: brightness(0.95); transform: translateY(1px); }
+    to { filter: brightness(1.15); transform: translateY(-2px); }
+}
+
+.rescue-cave-exit {
+    position: absolute;
+    right: 5px;
+    top: 10px;
+    z-index: 6;
+    background: linear-gradient(135deg, #22C55E, #15803D);
+    color: #FFFFFF;
+    font-size: 0.62rem;
+    font-weight: 900;
+    padding: 3px 8px;
+    border-radius: 8px;
+    border: 1.5px solid #DCFCE7;
+    box-shadow: 0 0 14px rgba(34, 197, 94, 0.9);
+    letter-spacing: 0.3px;
+}
+
+.rescue-cave-walls {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.labyrinth-brick-wall {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5px;
+    padding: 2px;
+    border-radius: 5px;
+    background: rgba(15, 23, 42, 0.55);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.75);
+}
+
+.labyrinth-wall-badge {
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0F172A;
+    color: #FDE047;
+    border: 1px solid #FDE047;
+    border-radius: 999px;
+    font-size: 0.55rem;
+    font-weight: 900;
+    padding: 0 5px;
+    line-height: 1.3;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.7);
+}
+
+.labyrinth-brick-row {
+    display: flex;
+    gap: 1.5px;
+}
+
+.labyrinth-brick {
+    display: block;
+    width: 14px;
+    height: 8px;
+    border-radius: 2.5px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.35);
+}
+
+.labyrinth-brick.b-red { background: linear-gradient(145deg, #F87171, #B91C1C); }
+.labyrinth-brick.b-gold { background: linear-gradient(145deg, #FBBF24, #D97706); }
+.labyrinth-brick.b-blue { background: linear-gradient(145deg, #60A5FA, #1D4ED8); }
+.labyrinth-brick.b-purple { background: linear-gradient(145deg, #C084FC, #7E22CE); }
+
+.rescue-actor {
+    position: absolute;
+    transform: translate(-50%, -95%);
+    z-index: 6;
+    transition: left 0.65s linear, top 0.65s linear;
+    pointer-events: none;
+}
+
+.rescue-actor.rescue-chef {
+    height: 31%;
+    z-index: 8;
+    transition: left 0.55s cubic-bezier(0.34, 1.45, 0.64, 1), top 0.55s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.rescue-actor.rescue-companion {
+    height: 29%;
+    z-index: 7;
+    transition: left 0.58s cubic-bezier(0.34, 1.45, 0.64, 1), top 0.58s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.rescue-actor.rescue-pursuer {
+    height: 30%;
+    z-index: 7;
+}
+
+.rescue-actor img {
+    height: 100%;
+    width: auto;
+    display: block;
+    transform: scaleX(var(--face-dir, 1));
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
+}
+
+.rescue-actor.rescue-chef img {
+    animation: labyrinthChefBounce 0.45s ease-in-out infinite alternate;
+}
+
+.rescue-actor.rescue-companion img {
+    animation: labyrinthChefBounce 0.42s ease-in-out infinite alternate-reverse;
+}
+
+.rescue-actor.rescue-pursuer img {
+    animation: labyrinthPursuerSlither 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes labyrinthChefBounce {
+    from { transform: scaleX(var(--face-dir, 1)) translateY(0px) rotate(-3deg); }
+    to { transform: scaleX(var(--face-dir, 1)) translateY(-3px) rotate(4deg); }
+}
+
+@keyframes labyrinthPursuerSlither {
+    from { transform: scaleX(var(--face-dir, 1)) translateY(-1px) scale(0.97); }
+    to { transform: scaleX(var(--face-dir, 1)) translateY(2px) scale(1.06); }
+}
+
+.labyrinth-saved-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(6, 78, 59, 0.84), rgba(16, 185, 129, 0.82));
+    color: #FEF08A;
+    font-size: 0.84rem;
+    font-weight: 900;
+    text-align: center;
+    padding: 8px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+}
+
+/* Comètes d'énergie lumineuses (tuiles cassées -> briques du labyrinthe) */
+.rescue-energy-comet {
+    position: fixed;
+    width: 16px;
+    height: 16px;
+    margin-left: -8px;
+    margin-top: -8px;
+    border-radius: 50%;
+    z-index: 9800;
+    pointer-events: none;
+    background: radial-gradient(circle, var(--comet-core, #FFF) 25%, var(--comet-glow, #EF4444) 68%, transparent 100%);
+    box-shadow:
+        0 0 12px var(--comet-glow, #EF4444),
+        0 0 24px var(--comet-trail, #FF5722),
+        0 8px 18px var(--comet-trail, #FF5722);
+}
+
+.rescue-brick-debris {
+    position: fixed;
+    width: 9px;
+    height: 6px;
+    border-radius: 2px;
+    z-index: 9850;
+    pointer-events: none;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    animation: debrisFly 0.48s ease-out forwards;
+}
+
+@keyframes debrisFly {
+    0% { transform: translate(0, 0) scale(1.1) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--tx, 20px), var(--ty, -20px)) scale(0.4) rotate(240deg); opacity: 0; }
 }

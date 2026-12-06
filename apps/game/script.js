@@ -1762,14 +1762,14 @@ const LEVELS = [
     },
     { id: 5, moves: 35, goals: { attieke: 20, poisson: 20, piment: 20, oignon: 15, huile: 15 }, obstacles: { count: 6 },
       layout: [
+        [0,0,1,1,1,1,0,0],
+        [0,1,1,1,1,1,1,0],
         [1,1,1,1,1,1,1,1],
         [1,1,1,1,1,1,1,1],
         [1,1,1,1,1,1,1,1],
-        [0,0,0,0,0,0,0,0],
         [1,1,1,1,1,1,1,1],
-        [1,1,1,1,1,1,1,1],
-        [1,1,1,1,1,1,1,1],
-        [1,1,1,1,1,1,1,1]
+        [0,1,1,1,1,1,1,0],
+        [0,0,1,1,1,1,0,0]
       ]
     },
 
@@ -1800,12 +1800,12 @@ const LEVELS = [
     { id: 8, moves: 35, goals: { piment: 30, oignon: 30, maggi: 10 }, obstacles: { count: 10 },
       layout: [
         [1,1,1,1,1,1,1,1],
+        [1,0,1,1,1,1,0,1],
         [1,1,1,1,1,1,1,1],
+        [1,1,1,0,0,1,1,1],
+        [1,1,1,0,0,1,1,1],
         [1,1,1,1,1,1,1,1],
-        [0,0,0,0,0,0,0,0],
-        [1,1,1,1,1,1,1,1],
-        [1,1,1,1,1,1,1,1],
-        [1,1,1,1,1,1,1,1],
+        [1,0,1,1,1,1,0,1],
         [1,1,1,1,1,1,1,1]
       ]
     },
@@ -3281,14 +3281,18 @@ function updateTileSize() {
         }
         
         const headerHeight = headerEl ? headerEl.offsetHeight : 60;
-        const footerHeight = footerGoalsEl ? footerGoalsEl.offsetHeight : 100;
+        const footerHeight = footerGoalsEl ? footerGoalsEl.offsetHeight : 60;
+        const boostersEl = document.querySelector('.boosters-container');
+        const boostersHeight = boostersEl ? boostersEl.offsetHeight : 58;
+        const dioramaEl = document.getElementById('rescue-diorama-stage') || document.getElementById('creature-stage-banner');
+        const dioramaHeight = dioramaEl ? (dioramaEl.offsetHeight + 8) : 0;
         
         const containerWidth = gameContainerEl.clientWidth || window.innerWidth;
-        // Use a safer height calculation
-        const containerHeight = (window.innerHeight - headerHeight - footerHeight - 40) || 400; // Increased margin
+        // Libère exactement l'espace nécessaire pour le grand Diorama Labyrinthe 3D + grille 8x8 + objectifs + boosters !
+        const containerHeight = (window.innerHeight - headerHeight - footerHeight - boostersHeight - dioramaHeight - 24) || 320;
         
-        const availableWidth = Math.max(280, containerWidth - 30); // More padding
-        const availableHeight = Math.max(280, containerHeight);
+        const availableWidth = Math.max(240, containerWidth - 24);
+        const availableHeight = Math.max(220, containerHeight);
         
         const gridGap = 4; // Fixed gap
         const totalGaps = gridGap * (GRID_SIZE - 1);
@@ -3296,7 +3300,7 @@ function updateTileSize() {
         // Calculate max square size that fits
         const base = Math.min(availableWidth, availableHeight);
         const raw = Math.floor((base - totalGaps) / GRID_SIZE);
-        const clamped = Math.max(30, Math.min(60, raw)); // Reduced max size to 60px to prevent overflow
+        const clamped = Math.max(26, Math.min(60, raw));
         
         if (!isNaN(clamped)) {
             cachedTileSize = clamped;
@@ -3391,6 +3395,7 @@ function initGame() {
         }
         
         updateTileSize();
+        window.updateTileSize = updateTileSize;
         window.addEventListener('resize', updateTileSize);
         window.addEventListener('orientationchange', updateTileSize);
     } catch (e) {

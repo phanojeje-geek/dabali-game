@@ -1,6 +1,6 @@
 {
-  "version": "6.3.2",
+  "version": "6.4.0",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "Déconnexion temps réel dans l'Admin, pseudo obligatoire avant de jouer & pause totale !"
+  "notes": "Grand Labyrinthe 3D multi-étages, comètes d'énergie vers les briques, poursuite rapide & Compagnon 3D !"
 }
