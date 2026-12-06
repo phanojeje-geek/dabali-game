@@ -127,7 +127,7 @@
 
             <div class="credits-section">
                 <h3>Crédits</h3>
-                <p class="version">Version 6.3.1 • Couloir 3D &amp; OTA Auto</p>
+                <p class="version">Version 6.3.2 • Couloir 3D &amp; OTA Auto</p>
                 <p>Ce jeu est développé par <strong>Assamoi Kevin Stéphane</strong></p>
                 <p class="role">Référent Digital</p>
                 <p class="vibe">✨ C'est du Vibe Coding avec l'IA ✨</p>
@@ -198,9 +198,10 @@
         <!-- Name Input Modal -->
         <div id="name-modal-overlay" class="modal-overlay">
             <div class="modal-content">
-                <h2 class="modal-title">Bienvenue !</h2>
-                <p class="modal-message">Entre ton prénom chef :</p>
-                <input type="text" id="player-name-input" placeholder="Ton prénom" maxlength="12" autocomplete="off">
+                <h2 class="modal-title">Bienvenue Chef ! 🍲</h2>
+                <p class="modal-message">Entre ton prénom ou pseudo pour jouer :</p>
+                <input type="text" id="player-name-input" placeholder="Ex : Kéké, Awa, Phano..." maxlength="18" minlength="2" required autocomplete="off">
+                <p id="player-name-error" style="display:none;color:#FCA5A5;font-size:0.84rem;font-weight:700;margin:-6px 0 12px;"></p>
                 <button id="start-game-btn" type="button" class="modal-btn">C'est parti !</button>
             </div>
         </div>

@@ -1,11 +1,11 @@
 {
-  "version": "6.3.1",
+  "version": "6.3.2",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "Correctif Pause totale (chrono, vague, serpent, tortue et passage en arrière-plan figés à 100%) !",
-  "releasedAt": "2026-12-06T18:58:22.546Z",
+  "notes": "Déconnexion temps réel dans l'Admin, pseudo obligatoire avant de jouer & pause totale !",
+  "releasedAt": "2026-12-06T19:03:58.793Z",
   "fileCount": 61,
-  "totalBytes": 36544754,
+  "totalBytes": 36549376,
   "manifest": [
     {
       "file_name": "assets/alloco.png",
@@ -259,7 +259,7 @@
     },
     {
       "file_name": "index.html",
-      "file_hash": "32d724559df443b6ea410f4e32edfb5f85fd4ce5a65797043a7307af3bf129e9",
+      "file_hash": "4b52bfe13de5c04ecf8faa7a80a3a1615680cd3e6cdd35aea30cf4e84f872a58",
       "download_url": "https://game.dabaligame.fun/index.html"
     },
     {
@@ -279,7 +279,7 @@
     },
     {
       "file_name": "ota-version.json",
-      "file_hash": "e1b5be84bf6cc1a9b509e526611487f71047170d2fd21e9c8b149171672e6822",
+      "file_hash": "891863d967b263fb524e5dc1f6648feeb512bf3a69a827de8ac92cfaad9edc99",
       "download_url": "https://game.dabaligame.fun/ota-version.json"
     },
     {
@@ -294,7 +294,7 @@
     },
     {
       "file_name": "script.js",
-      "file_hash": "9912ca64e1751e183db8f28d04f117741184b5437aea56fd1315819b52f1cf91",
+      "file_hash": "8351aac0dbe3fdf4dc7cec08c54046562d35e51bb176cf17117f27d40046c01b",
       "download_url": "https://game.dabaligame.fun/script.js"
     },
     {
@@ -304,7 +304,7 @@
     },
     {
       "file_name": "sw.js",
-      "file_hash": "22219979564296ab513546ea4faa59f9cf53bdf98e95e444db07b5c9d6b8f359",
+      "file_hash": "40af71f90d6c33ec3d6895effe52e3ee4235657c2b0c3363eeffec6ee2084b17",
       "download_url": "https://game.dabaligame.fun/sw.js"
     },
     {

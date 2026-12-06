@@ -1,6 +1,6 @@
 {
-  "version": "6.3.1",
+  "version": "6.3.2",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "Correctif Pause totale (chrono, vague, serpent, tortue et passage en arrière-plan figés à 100%) !"
+  "notes": "Déconnexion temps réel dans l'Admin, pseudo obligatoire avant de jouer & pause totale !"
 }

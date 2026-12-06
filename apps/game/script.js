@@ -3422,23 +3422,56 @@ function initGame() {
             if (playerNameInput) playerNameInput.value = savedName;
         }
 
-        // Name Modal Logic
+        // Name Modal Logic (Pseudo obligatoire min. 2 lettres, interdit de laisser vide ou "Joueur")
+        const nameErrEl = document.getElementById('player-name-error');
+        const submitPlayerName = () => {
+            const rawName = playerNameInput ? playerNameInput.value.replace(/\s+/g, ' ').trim() : '';
+            const lower = rawName.toLowerCase();
+            const isInvalid = rawName.length < 2 || lower === 'joueur' || lower === 'anonyme' || lower === 'player';
+            if (isInvalid) {
+                if (nameErrEl) {
+                    nameErrEl.textContent = rawName.length < 2
+                        ? 'Entre ton prénom ou pseudo (min. 2 lettres) pour jouer ! 🍲'
+                        : 'Choisis ton vrai prénom ou un pseudo perso chef ! 😉';
+                    nameErrEl.style.display = 'block';
+                }
+                if (playerNameInput) {
+                    playerNameInput.style.borderColor = '#EF4444';
+                    playerNameInput.focus();
+                }
+                soundManager.playError();
+                vibrate([80, 40, 80]);
+                return;
+            }
+            if (nameErrEl) nameErrEl.style.display = 'none';
+            if (playerNameInput) playerNameInput.style.borderColor = '';
+            playerName = rawName;
+            localStorage.setItem(STORAGE_KEYS.playerName, playerName);
+            if (typeof window.sendDabaliHeartbeat === 'function') window.sendDabaliHeartbeat('ping');
+
+            if (nameModalOverlay) {
+                nameModalOverlay.classList.remove('active');
+                setTimeout(() => {
+                    nameModalOverlay.classList.add('hidden');
+                }, 300);
+            }
+            soundManager.playWin(); // Welcome sound
+            proceedAfterSplash();
+        };
+
         if (startGameBtn) {
-            startGameBtn.addEventListener('click', () => {
-                const name = playerNameInput ? playerNameInput.value.trim() : '';
-                if (name) {
-                    playerName = name;
-                    localStorage.setItem(STORAGE_KEYS.playerName, playerName);
-                    if (typeof window.sendDabaliHeartbeat === 'function') window.sendDabaliHeartbeat();
+            startGameBtn.addEventListener('click', submitPlayerName);
+        }
+        if (playerNameInput) {
+            playerNameInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    submitPlayerName();
                 }
-                if (nameModalOverlay) {
-                    nameModalOverlay.classList.remove('active');
-                    setTimeout(() => {
-                        nameModalOverlay.classList.add('hidden');
-                    }, 300);
-                }
-                soundManager.playWin(); // Welcome sound
-                proceedAfterSplash();
+            });
+            playerNameInput.addEventListener('input', () => {
+                if (nameErrEl) nameErrEl.style.display = 'none';
+                playerNameInput.style.borderColor = '';
             });
         }
 
@@ -7394,8 +7427,17 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ==========================================================================
-   HEARTBEAT & LIVE PLAYER TRACKING (PWA + APK)
+   HEARTBEAT & LIVE PLAYER TRACKING TEMPS RÉEL (WEB + PWA + APK)
+   - N'envoie des pings qu'une fois un vrai pseudo saisi (fini les "Joueur" fantômes !)
+   - Ping toutes les 20s uniquement quand l'app est visible
+   - Signal immédiat action="leave" via sendBeacon/keepalive dès qu'on quitte ou passe en arrière-plan
    ========================================================================== */
+function hasValidPlayerPseudo() {
+    const raw = ((typeof playerName !== 'undefined' && playerName) ? playerName : (localStorage.getItem(STORAGE_KEYS.playerName) || '')).trim();
+    const lower = raw.toLowerCase();
+    return raw.length >= 2 && lower !== 'joueur' && lower !== 'anonyme' && lower !== 'player';
+}
+
 function initHeartbeat() {
     let sessionId = sessionStorage.getItem('dabali_session_id');
     if (!sessionId) {
@@ -7403,22 +7445,83 @@ function initHeartbeat() {
         sessionStorage.setItem('dabali_session_id', sessionId);
     }
 
-    const sendBeat = async () => {
+    let hasEverPinged = false;
+
+    const buildPayload = (action = 'ping') => {
+        const pName = ((typeof playerName !== 'undefined' && playerName) ? playerName : (localStorage.getItem(STORAGE_KEYS.playerName) || '')).trim();
+        const lvl = (typeof level !== 'undefined') ? level : 1;
+        return {
+            sessionId,
+            playerName: pName,
+            level: lvl,
+            platform: getAppPlatform(),
+            action
+        };
+    };
+
+    const sendBeat = async (action = 'ping') => {
         if (!navigator.onLine) return;
+        if (!hasValidPlayerPseudo()) return; // Attend la saisie d'un vrai pseudo avant d'enregistrer la session !
+        if (action === 'ping' && document.visibilityState === 'hidden') return;
+
+        const payload = buildPayload(action);
+        const url = getApiUrl('/api/heartbeat');
+
+        if (action === 'leave') {
+            if (!hasEverPinged) return;
+            const bodyStr = JSON.stringify(payload);
+            try {
+                // text/plain évite le preflight CORS OPTIONS sur sendBeacon cross-origin (APK -> api.dabaligame.fun)
+                if (navigator.sendBeacon) {
+                    const blob = new Blob([bodyStr], { type: 'text/plain;charset=UTF-8' });
+                    if (navigator.sendBeacon(url, blob)) return;
+                }
+            } catch (_) {}
+            try {
+                fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+                    body: bodyStr,
+                    keepalive: true
+                }).catch(() => {});
+            } catch (_) {}
+            return;
+        }
+
         try {
-            const pName = (typeof playerName !== 'undefined' && playerName) ? playerName : (localStorage.getItem(STORAGE_KEYS.playerName) || 'Joueur');
-            const lvl = (typeof level !== 'undefined') ? level : 1;
-            await fetch(getApiUrl('/api/heartbeat'), {
+            hasEverPinged = true;
+            await fetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ sessionId, playerName: pName, level: lvl, platform: getAppPlatform() })
+                body: JSON.stringify(payload)
             });
         } catch (_) {}
     };
 
     window.sendDabaliHeartbeat = sendBeat;
-    sendBeat();
-    setInterval(sendBeat, 60000);
+
+    // Si le joueur revient avec un pseudo déjà enregistré, on le signale tout de suite
+    if (hasValidPlayerPseudo() && document.visibilityState === 'visible') {
+        sendBeat('ping');
+    }
+
+    // Ping régulier toutes les 20s uniquement quand le jeu est au premier plan
+    setInterval(() => {
+        if (document.visibilityState === 'visible') {
+            sendBeat('ping');
+        }
+    }, 20000);
+
+    // Déconnexion immédiate dès que le joueur ferme l'onglet, quitte l'APK ou passe sur une autre appli !
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+            sendBeat('leave');
+        } else if (document.visibilityState === 'visible') {
+            sendBeat('ping');
+        }
+    });
+    window.addEventListener('pagehide', () => sendBeat('leave'));
+    window.addEventListener('beforeunload', () => sendBeat('leave'));
 }
 
 /* ==========================================================================

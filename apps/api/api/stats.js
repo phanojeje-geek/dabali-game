@@ -20,7 +20,7 @@ export default async function handler(req, res) {
     return res.status(auth.status).json({ error: auth.error });
   }
 
-  const cutoffMs = Date.now() - 3 * 60 * 1000;
+  const cutoffMs = Date.now() - 45 * 1000;
 
   const [sessionsRes, feedbacksRes, levelsRes, sponsorsRes, promosRes, votesRes] = await Promise.all([
     supabaseFetch('player_sessions?select=platform,last_seen&order=last_seen.desc&limit=500', { preferServiceRole: true }),

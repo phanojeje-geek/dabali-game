@@ -11,7 +11,7 @@ import {
 import { supabaseFetch } from './_lib/supabase.js';
 
 const sessionsHistoryFallback = new Map();
-const ONLINE_WINDOW_MS = 3 * 60 * 1000;
+const ONLINE_WINDOW_MS = 45 * 1000; // Temps réel : 45s (ping client toutes les 20s + signal leave immédiat)
 const MAX_LOCAL_HISTORY = 250;
 
 function trimLocalHistory() {
@@ -80,10 +80,18 @@ export default async function handler(req, res) {
     const body = parseJsonBody(req) || {};
     const sessionId = sanitizeText(body.sessionId || req.headers['x-session-id'] || '', 80)
       || `anon-${Math.random().toString(36).slice(2, 10)}`;
-    const playerName = sanitizeText(body.playerName || 'Joueur', 40) || 'Joueur';
+    const action = body.action === 'leave' ? 'leave' : 'ping';
+    const rawName = sanitizeText(body.playerName || '', 40);
+    const playerName = rawName || 'Joueur';
     const level = Math.min(500, Math.max(1, parseInt(body.level, 10) || 1));
     const platform = ['pwa', 'apk', 'web'].includes(body.platform) ? body.platform : 'pwa';
-    const nowIso = new Date().toISOString();
+
+    // Si le joueur quitte le jeu (action === 'leave'), on recule last_seen juste hors de la fenêtre live
+    // pour qu'il apparaisse immédiatement "Hors ligne" dans l'Admin tout en restant dans l'historique !
+    const effectiveLastSeenMs = action === 'leave'
+      ? (Date.now() - (ONLINE_WINDOW_MS + 15_000))
+      : Date.now();
+    const nowIso = new Date(effectiveLastSeenMs).toISOString();
 
     const sb = await supabaseFetch('player_sessions?on_conflict=session_id', {
       method: 'POST',
@@ -101,19 +109,19 @@ export default async function handler(req, res) {
     const existing = sessionsHistoryFallback.get(sessionId);
     sessionsHistoryFallback.set(sessionId, {
       sessionId,
-      playerName,
+      playerName: rawName || existing?.playerName || 'Joueur',
       level,
       platform,
-      firstSeen: existing ? existing.firstSeen : Date.now(),
-      lastSeen: Date.now()
+      firstSeen: existing ? existing.firstSeen : Math.min(Date.now(), effectiveLastSeenMs),
+      lastSeen: effectiveLastSeenMs
     });
     trimLocalHistory();
 
     if (sb.ok) {
-      return res.status(200).json({ success: true, persisted: 'supabase' });
+      return res.status(200).json({ success: true, action, persisted: 'supabase' });
     }
 
-    return res.status(200).json({ success: true, persisted: 'local' });
+    return res.status(200).json({ success: true, action, persisted: 'local' });
   }
 
   // GET: Liste des joueurs actifs (< 3 min) + Historique complet persistant (Admin & Éditeur)

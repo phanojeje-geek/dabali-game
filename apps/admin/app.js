@@ -176,7 +176,11 @@ function enterDashboard(role = 'admin') {
     switchTab('tab-overview');
     refreshAllData(false, true);
     if (liveRefreshInterval) clearInterval(liveRefreshInterval);
-    liveRefreshInterval = setInterval(() => refreshAllData(false, false), 30000);
+    liveRefreshInterval = setInterval(() => {
+        if (document.visibilityState === 'visible') {
+            refreshAllData(false, false);
+        }
+    }, 15000);
 }
 
 function bindUIEvents() {
@@ -504,7 +508,7 @@ function renderLiveSessions(sessions, count) {
     if (!tbody) return;
 
     if (!sessions.length) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:22px; color:#94A3B8;">Aucun joueur actif dans les 3 dernières minutes.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:22px; color:#94A3B8;">Aucun joueur en ligne en ce moment.</td></tr>`;
         return;
     }
 
