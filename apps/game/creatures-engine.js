@@ -386,10 +386,10 @@
         if (!centerBossEl || !gameApi) return;
         const m = gameApi.getTileMetrics ? gameApi.getTileMetrics() : { tileSize: 40, gap: 4 };
         const step = m.tileSize + m.gap;
-        centerBossEl.style.left = `${3 * step - 2}px`;
-        centerBossEl.style.top = `${3 * step - 2}px`;
-        centerBossEl.style.width = `${2 * m.tileSize + m.gap + 4}px`;
-        centerBossEl.style.height = `${2 * m.tileSize + m.gap + 4}px`;
+        centerBossEl.style.left = `${3 * step}px`;
+        centerBossEl.style.top = `${3 * step}px`;
+        centerBossEl.style.width = `${2 * m.tileSize + m.gap}px`;
+        centerBossEl.style.height = `${2 * m.tileSize + m.gap}px`;
     }
 
     function renderCenterZumaBoss() {

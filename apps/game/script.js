@@ -93,11 +93,16 @@ function updateFeverUI() {
     }
 }
 
+function getRealTileSize() {
+    if (typeof cachedTileSize === 'number' && cachedTileSize > 0) return cachedTileSize;
+    return parseInt(getComputedStyle(document.documentElement).getPropertyValue('--tile-size'), 10) || 40;
+}
+
 function initCreaturesForCurrentLevel() {
     const helpers = {
         getGrid: () => grid,
         getGridSize: () => GRID_SIZE,
-        getTileMetrics: () => ({ tileSize: (typeof tileSize === 'number' && tileSize > 0) ? tileSize : 40, gap: 4 }),
+        getTileMetrics: () => ({ tileSize: getRealTileSize(), gap: cachedGap || 4 }),
         isGameActive: () => !isPaused && !isProcessing && moves > 0 && !isBlockingOverlayVisible(),
         isObstacleId: (id) => isObstacleId(id),
         sabotageTileColor: (r, c) => {
@@ -1115,8 +1120,10 @@ function loadGameState() {
                 if (!tileData || tileData.type === 'hole' || isCenterBossHole || isLayoutHole) {
                     const emptyEl = document.createElement('div');
                     emptyEl.className = isCenterBossHole ? 'tile-empty boss-arena-slot' : 'tile-empty';
-                    const gap = 4;
-                    const tSize = (typeof tileSize === 'number' && tileSize > 0) ? tileSize : 40;
+                    emptyEl.dataset.r = String(r);
+                    emptyEl.dataset.c = String(c);
+                    const gap = cachedGap || 4;
+                    const tSize = getRealTileSize();
                     emptyEl.style.position = 'absolute';
                     emptyEl.style.left = `${c * (tSize + gap)}px`;
                     emptyEl.style.top = `${r * (tSize + gap)}px`;
@@ -3162,8 +3169,8 @@ function updateTileSize() {
                 gridEl.style.margin = '0 auto'; // Center horizontally
             }
             
-            // Update all tiles positions immediately
-            const tiles = document.querySelectorAll('.tile');
+            // Update all tiles & boss arena slots positions immediately
+            const tiles = document.querySelectorAll('.tile, .tile-empty');
             tiles.forEach(t => {
                 const r = parseInt(t.dataset.r);
                 const c = parseInt(t.dataset.c);
@@ -3173,9 +3180,10 @@ function updateTileSize() {
                     t.style.height = `${clamped}px`;
                     t.style.top = `${r * (clamped + gridGap)}px`;
                     t.style.left = `${c * (clamped + gridGap)}px`;
-                    t.style.opacity = '1'; // Force visible
+                    if (t.classList.contains('tile')) t.style.opacity = '1'; // Force visible
                 }
             });
+            if (window.DabaliCreatures) window.DabaliCreatures.reposition();
         }
     } catch (e) {
         console.error("Error in updateTileSize:", e);
@@ -4543,8 +4551,10 @@ function createGrid(obstacleCount = 0) {
                 if ((layout && layout[r] && layout[r][c] === 0) || isCenterBossHole) {
                     const emptyEl = document.createElement('div');
                     emptyEl.className = isCenterBossHole ? 'tile-empty boss-arena-slot' : 'tile-empty';
-                    const gap = 4;
-                    const tSize = (typeof tileSize === 'number' && tileSize > 0) ? tileSize : 40;
+                    emptyEl.dataset.r = String(r);
+                    emptyEl.dataset.c = String(c);
+                    const gap = cachedGap || 4;
+                    const tSize = getRealTileSize();
                     emptyEl.style.position = 'absolute';
                     emptyEl.style.left = `${c * (tSize + gap)}px`;
                     emptyEl.style.top = `${r * (tSize + gap)}px`;

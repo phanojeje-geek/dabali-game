@@ -1,5 +1,5 @@
 // Dabali Game v3 — Service Worker 100% Offline-First (dédié uniquement à la PWA Jeu)
-const STATIC_CACHE = 'dabali-static-v56';
+const STATIC_CACHE = 'dabali-static-v57';
 const MEDIA_CACHE = 'dabali-media-v56';
 const API_CACHE = 'dabali-api-v56';
 
