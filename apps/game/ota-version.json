@@ -1,6 +1,6 @@
 {
-  "version": "6.2.0",
+  "version": "6.3.0",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "Mises à jour silencieuses OTA activées + Correctifs Tortue 3D, combos et main d'aide !"
+  "notes": "Couloir de Sauvetage 3D intégré dans la grille, poursuite auto, coffre bonus & correctif modales !"
 }

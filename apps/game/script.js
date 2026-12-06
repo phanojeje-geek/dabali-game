@@ -240,6 +240,47 @@ function initCreaturesForCurrentLevel() {
             moves += extra;
             updateUI();
         },
+        addBonusTime: (extraSec) => {
+            timeRemaining += extraSec;
+            updateTimerUI();
+            if (timerEl && timerEl.parentElement) {
+                timerEl.parentElement.classList.remove('time-bonus-flash');
+                void timerEl.parentElement.offsetWidth;
+                timerEl.parentElement.classList.add('time-bonus-flash');
+                setTimeout(() => timerEl?.parentElement?.classList.remove('time-bonus-flash'), 1200);
+            }
+        },
+        spawnBonusSpecialTiles: (count = 2) => {
+            const normalTiles = [];
+            for (let r = 0; r < GRID_SIZE; r++) {
+                for (let c = 0; c < GRID_SIZE; c++) {
+                    const t = grid[r]?.[c];
+                    if (t && t.type && !isObstacleId(t.type.id) && !isSpecialTile(t)) {
+                        normalTiles.push(t);
+                    }
+                }
+            }
+            const specialsOrder = ['striped_h', 'wrapped', 'color_bomb', 'striped_v'];
+            for (let i = 0; i < count && normalTiles.length > 0; i++) {
+                const idx = Math.floor(Math.random() * normalTiles.length);
+                const target = normalTiles.splice(idx, 1)[0];
+                const spType = specialsOrder[i % specialsOrder.length];
+                if (spType === 'color_bomb') {
+                    target.type = { id: 'color_bomb', name: "Attiéké d'Or Magique", emoji: '🌟', special: 'color_bomb' };
+                } else {
+                    target.type = { ...target.type, special: spType };
+                }
+                renderTileContent(target.el, target.type);
+                target.el?.classList.add('pop-anim');
+                if (target.el && window.DabaliVFX) {
+                    const rct = target.el.getBoundingClientRect();
+                    window.DabaliVFX.burst(rct.left + rct.width / 2, rct.top + rct.height / 2, '#FFD700', 14);
+                }
+            }
+        },
+        triggerRescueFailure: (reason) => {
+            handleRescueCaught(reason);
+        },
         addBonusBooster: (type, count = 1) => {
             if (BOOSTER_CONFIG[type]) {
                 BOOSTER_CONFIG[type].current = Math.min(9, (BOOSTER_CONFIG[type].current || 0) + count);
@@ -1203,12 +1244,15 @@ function loadGameState() {
             for (let c = 0; c < GRID_SIZE; c++) {
                 const tileData = state.gridState[r][c];
                 const isCenterBossHole = window.DabaliCreatures && window.DabaliCreatures.isCenterBossLevel(level) && (r === 3 || r === 4) && (c === 3 || c === 4);
+                const isCorridorHole = window.DabaliRescue && window.DabaliRescue.isCorridorCell(level, r, c);
                 const lvlLayout = (LEVELS.find(l => l.id === level) || LEVELS[0]).layout;
                 const isLayoutHole = lvlLayout && lvlLayout[r] && lvlLayout[r][c] === 0;
 
-                if (!tileData || tileData.type === 'hole' || isCenterBossHole || isLayoutHole) {
+                if (!tileData || tileData.type === 'hole' || isCenterBossHole || isCorridorHole || isLayoutHole) {
                     const emptyEl = document.createElement('div');
-                    emptyEl.className = isCenterBossHole ? 'tile-empty boss-arena-slot' : 'tile-empty';
+                    emptyEl.className = isCenterBossHole
+                        ? 'tile-empty boss-arena-slot'
+                        : (isCorridorHole ? 'tile-empty rescue-corridor-slot' : 'tile-empty');
                     emptyEl.dataset.r = String(r);
                     emptyEl.dataset.c = String(c);
                     const gap = cachedGap || 4;
@@ -1715,14 +1759,14 @@ const LEVELS = [
     },
     { id: 5, moves: 35, goals: { attieke: 20, poisson: 20, piment: 20, oignon: 15, huile: 15 }, obstacles: { count: 6 },
       layout: [
-        [0,0,1,1,1,1,0,0],
-        [0,1,1,1,1,1,1,0],
         [1,1,1,1,1,1,1,1],
         [1,1,1,1,1,1,1,1],
         [1,1,1,1,1,1,1,1],
+        [0,0,0,0,0,0,0,0],
         [1,1,1,1,1,1,1,1],
-        [0,1,1,1,1,1,1,0],
-        [0,0,1,1,1,1,0,0]
+        [1,1,1,1,1,1,1,1],
+        [1,1,1,1,1,1,1,1],
+        [1,1,1,1,1,1,1,1]
       ]
     },
 
@@ -1730,10 +1774,10 @@ const LEVELS = [
       layout: [
         [1,1,1,1,1,1,1,1],
         [1,1,1,1,1,1,1,1],
-        [1,1,0,0,0,0,1,1],
         [1,1,0,1,1,0,1,1],
         [1,1,0,1,1,0,1,1],
-        [1,1,0,0,0,0,1,1],
+        [1,1,0,1,1,0,1,1],
+        [1,1,0,1,1,0,1,1],
         [1,1,1,1,1,1,1,1],
         [1,1,1,1,1,1,1,1]
       ]
@@ -1750,7 +1794,19 @@ const LEVELS = [
         [0,0,0,1,1,0,0,0]
       ]
     },
-    { id: 8, moves: 35, goals: { piment: 30, oignon: 30, maggi: 10 }, obstacles: { count: 12 },
+    { id: 8, moves: 35, goals: { piment: 30, oignon: 30, maggi: 10 }, obstacles: { count: 10 },
+      layout: [
+        [1,1,1,1,1,1,1,1],
+        [1,1,1,1,1,1,1,1],
+        [1,1,1,1,1,1,1,1],
+        [0,0,0,0,0,0,0,0],
+        [1,1,1,1,1,1,1,1],
+        [1,1,1,1,1,1,1,1],
+        [1,1,1,1,1,1,1,1],
+        [1,1,1,1,1,1,1,1]
+      ]
+    },
+    { id: 9, moves: 35, goals: { attieke: 20, poisson: 20, huile: 20, tomate: 20 }, obstacles: { count: 10 },
       layout: [
         [1,1,1,1,1,1,1,1],
         [1,0,1,1,1,1,0,1],
@@ -1760,18 +1816,6 @@ const LEVELS = [
         [1,1,1,1,1,1,1,1],
         [1,0,1,1,1,1,0,1],
         [1,1,1,1,1,1,1,1]
-      ]
-    },
-    { id: 9, moves: 35, goals: { attieke: 20, poisson: 20, huile: 20, tomate: 20 }, obstacles: { count: 10 },
-      layout: [
-        [1,1,0,1,1,0,1,1],
-        [1,1,0,1,1,0,1,1],
-        [0,0,0,0,0,0,0,0],
-        [1,1,0,1,1,0,1,1],
-        [1,1,0,1,1,0,1,1],
-        [0,0,0,0,0,0,0,0],
-        [1,1,0,1,1,0,1,1],
-        [1,1,0,1,1,0,1,1]
       ]
     },
     { id: 10, moves: 40, goals: { maggi: 25, piment: 25, oignon: 25 }, obstacles: { count: 14 },
@@ -3280,6 +3324,7 @@ function updateTileSize() {
                 }
             });
             if (window.DabaliCreatures) window.DabaliCreatures.reposition();
+            if (window.DabaliRescue) window.DabaliRescue.reposition();
         }
     } catch (e) {
         console.error("Error in updateTileSize:", e);
@@ -4131,6 +4176,9 @@ function isHoleTile(r, c) {
     if (window.DabaliCreatures && window.DabaliCreatures.isCenterBossLevel(level) && (r === 3 || r === 4) && (c === 3 || c === 4)) {
         return true;
     }
+    if (window.DabaliRescue && window.DabaliRescue.isCorridorCell(level, r, c)) {
+        return true;
+    }
     const tile = grid[r] && grid[r][c];
     if (!tile) return true;
     if (tile.type && (tile.type.id === 'hole' || tile.type.id === 'crate')) return true;
@@ -4535,17 +4583,48 @@ function handleGameOver() {
     cleanupTransientUI();
     setTimeout(() => {
         vibrate([200, 120, 200, 120, 260]);
-        document.getElementById('modal-title').innerText = "YAKO !";
+        const starsEl = document.getElementById('modal-stars');
+        if (starsEl) starsEl.style.display = 'none';
+        document.getElementById('modal-title').innerText = "YAKO ! ⏰";
         document.getElementById('modal-message').innerHTML = `<b>${escapeHtml(playerName)}</b>, le temps est écoulé !<br>Score : ${score}`;
         document.getElementById('modal-btn').innerText = "Recommencer";
         document.getElementById('victory-share-btn')?.classList.add('hidden');
         
         modalBtn.onclick = () => {
+            modalOverlay.classList.remove('active');
+            modalOverlay.classList.add('hidden');
             startLevel(level);
         };
         modalOverlay.classList.remove('hidden');
         modalOverlay.classList.add('active');
-    }, 500);
+    }, 450);
+}
+
+function handleRescueCaught(reason) {
+    isProcessing = true;
+    clearInterval(timerInterval);
+    cleanupTransientUI();
+    if (window.DabaliAudioPro) {
+        window.DabaliAudioPro.playDjembe('bass', 0, 0.95);
+        window.DabaliAudioPro.playVoice('dommage', { force: true });
+    }
+    setTimeout(() => {
+        vibrate([220, 100, 220, 100, 280]);
+        const starsEl = document.getElementById('modal-stars');
+        if (starsEl) starsEl.style.display = 'none';
+        document.getElementById('modal-title').innerText = "YAKO ! CHEF ATTRAPÉ 😱";
+        document.getElementById('modal-message').innerHTML = `<b>${escapeHtml(playerName)}</b>, ${escapeHtml(reason || 'le danger a rattrapé le Chef !')}<br>Score : ${score}`;
+        document.getElementById('modal-btn').innerText = "Recommencer";
+        document.getElementById('victory-share-btn')?.classList.add('hidden');
+
+        modalBtn.onclick = () => {
+            modalOverlay.classList.remove('active');
+            modalOverlay.classList.add('hidden');
+            startLevel(level);
+        };
+        modalOverlay.classList.remove('hidden');
+        modalOverlay.classList.add('active');
+    }, 520);
 }
 
 function hasAnyPossibleMove() {
@@ -4681,11 +4760,14 @@ function createGrid(obstacleCount = 0) {
         for (let r = 0; r < GRID_SIZE; r++) {
             let row = [];
             for (let c = 0; c < GRID_SIZE; c++) {
-                // If layout exists and is 0, OR center 2x2 reserved for Zuma 3D Boss, skip creating a tile
+                // If layout exists and is 0, OR center 2x2 reserved for Zuma 3D Boss, OR Rescue 3D Corridor row, skip creating a tile
                 const isCenterBossHole = window.DabaliCreatures && window.DabaliCreatures.isCenterBossLevel(level) && (r === 3 || r === 4) && (c === 3 || c === 4);
-                if ((layout && layout[r] && layout[r][c] === 0) || isCenterBossHole) {
+                const isCorridorHole = window.DabaliRescue && window.DabaliRescue.isCorridorCell(level, r, c);
+                if ((layout && layout[r] && layout[r][c] === 0) || isCenterBossHole || isCorridorHole) {
                     const emptyEl = document.createElement('div');
-                    emptyEl.className = isCenterBossHole ? 'tile-empty boss-arena-slot' : 'tile-empty';
+                    emptyEl.className = isCenterBossHole
+                        ? 'tile-empty boss-arena-slot'
+                        : (isCorridorHole ? 'tile-empty rescue-corridor-slot' : 'tile-empty');
                     emptyEl.dataset.r = String(r);
                     emptyEl.dataset.c = String(c);
                     const gap = cachedGap || 4;
@@ -6470,11 +6552,12 @@ async function applyGravity() {
             setTimeout(() => el.classList.remove("tile-land-bounce"), 240);
         });
 
-        // PASSE DE SÉCURITÉ ABSOLUE : Garantir zéro case vide (null) sur la grille (tout en respectant les trous & arène Boss 2x2) !
+        // PASSE DE SÉCURITÉ ABSOLUE : Garantir zéro case vide (null) sur la grille (tout en respectant les trous, arène Boss 2x2 & Couloir Sauvetage) !
         for (let r = 0; r < GRID_SIZE; r++) {
             for (let c = 0; c < GRID_SIZE; c++) {
                 const isCenterBossHole = window.DabaliCreatures && window.DabaliCreatures.isCenterBossLevel(level) && (r === 3 || r === 4) && (c === 3 || c === 4);
-                const isHole = isCenterBossHole ||
+                const isCorridorHole = window.DabaliRescue && window.DabaliRescue.isCorridorCell(level, r, c);
+                const isHole = isCenterBossHole || isCorridorHole ||
                                (currentLayout && currentLayout[r] && currentLayout[r][c] === 0) ||
                                (grid[r][c] && grid[r][c].type && grid[r][c].type.id === 'hole');
                 if (!isHole && grid[r][c] === null) {
@@ -6812,6 +6895,8 @@ function checkGameEnd() {
             
             const stars = computeStars(score, levelConfig);
             saveBestScoreAndStars(level, score, stars);
+            const starsEl = document.getElementById('modal-stars');
+            if (starsEl) starsEl.style.display = 'flex';
             updateModalStars(stars);
             
             if (stars === 3) {
@@ -6864,12 +6949,16 @@ function checkGameEnd() {
             window.DabaliAudioPro.playVoice('dommage', { force: true });
         }
         setTimeout(() => {
+            const starsEl = document.getElementById('modal-stars');
+            if (starsEl) starsEl.style.display = 'none';
             document.getElementById('modal-title').innerText = "Plus de mouvements !";
             document.getElementById('modal-message').innerText = `Dommage ${playerName}, tu n'as plus de mouvements.`;
             document.getElementById('modal-btn').innerText = "Réessayer";
             document.getElementById('victory-share-btn')?.classList.add('hidden');
             
             modalBtn.onclick = () => {
+                modalOverlay.classList.remove('active');
+                modalOverlay.classList.add('hidden');
                 startLevel(level);
             };
             modalOverlay.classList.remove('hidden');
@@ -7240,6 +7329,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initHintWatchdog();
     window.addEventListener('resize', () => {
         if (window.DabaliCreatures) window.DabaliCreatures.reposition();
+        if (window.DabaliRescue) window.DabaliRescue.reposition();
     });
 
     // Synchronisation live des notifications pop-up / musiques / niveaux sans Expo (PWA & APK)
