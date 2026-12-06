@@ -25,6 +25,16 @@ if (isWin && process.env.LOCALAPPDATA) {
   }
 }
 
+console.log('[Dabali APK] 0/2 — Génération du manifeste OTA Delta (SHA-256)...');
+const otaRes = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'build-ota-manifest.js')], {
+  cwd: ROOT,
+  env,
+  stdio: 'inherit'
+});
+if (otaRes.status !== 0) {
+  process.exit(otaRes.status || 1);
+}
+
 console.log('[Dabali APK] 1/2 — Synchronisation Capacitor (apps/game -> android)...');
 const syncRes = spawnSync(isWin ? 'npx.cmd' : 'npx', ['cap', 'sync', 'android'], {
   cwd: ROOT,

@@ -1,0 +1,316 @@
+{
+  "version": "6.2.0",
+  "minNativeVersionCode": 8,
+  "apkDownloadUrl": "https://dabaligame.fun/#installer",
+  "notes": "Mises à jour silencieuses OTA activées + Correctifs Tortue 3D, combos et main d'aide !",
+  "releasedAt": "2026-12-06T16:41:05.038Z",
+  "fileCount": 61,
+  "totalBytes": 36516851,
+  "manifest": [
+    {
+      "file_name": "assets/alloco.png",
+      "file_hash": "326d5b8b4870d81e1b51da64d5aa285d0f3066f96212f8901ecad37eeb377751",
+      "download_url": "https://game.dabaligame.fun/assets/alloco.png"
+    },
+    {
+      "file_name": "assets/audio/music/track1_dabali_game.mp3",
+      "file_hash": "af7979614c01ccae61d694a65380047639ba738d104ec774ee88b5651f6bd6bb",
+      "download_url": "https://game.dabaligame.fun/assets/audio/music/track1_dabali_game.mp3"
+    },
+    {
+      "file_name": "assets/audio/music/track2_amapiano.mp3",
+      "file_hash": "3e7d7d9ea5453fc9ea07c6bbe8506f3154c1d3583ae3f72d4df8c4e2bff2de6f",
+      "download_url": "https://game.dabaligame.fun/assets/audio/music/track2_amapiano.mp3"
+    },
+    {
+      "file_name": "assets/audio/music/track3_on_bouge.mp3",
+      "file_hash": "ff84965d72a876a9696716660b06257bf7339fa9b67083e74c8928a8585afe93",
+      "download_url": "https://game.dabaligame.fun/assets/audio/music/track3_on_bouge.mp3"
+    },
+    {
+      "file_name": "assets/audio/music/track4_fais_ton_malin.mp3",
+      "file_hash": "2d8e350fc2cc42e72cf4f0705931b99287100cb38a73e85e140ecffd3811c840",
+      "download_url": "https://game.dabaligame.fun/assets/audio/music/track4_fais_ton_malin.mp3"
+    },
+    {
+      "file_name": "assets/audio/music/track5_rap_gang.mp3",
+      "file_hash": "4e63ea68552867d50f31aeefa05b06a29079709053f9d9746f569a66f2e37bbf",
+      "download_url": "https://game.dabaligame.fun/assets/audio/music/track5_rap_gang.mp3"
+    },
+    {
+      "file_name": "assets/audio/music/track6_african_drums.mp3",
+      "file_hash": "8528424070a6c76814768388f2dbc9f5741acd48d4f2488aaf6985a59429dfe4",
+      "download_url": "https://game.dabaligame.fun/assets/audio/music/track6_african_drums.mp3"
+    },
+    {
+      "file_name": "assets/audio/music/track7_mes_abonnes.mp3",
+      "file_hash": "07bf1a48846c339bf72f9f04c0e0f5c3a692628fe641547dbe341f2fd786132b",
+      "download_url": "https://game.dabaligame.fun/assets/audio/music/track7_mes_abonnes.mp3"
+    },
+    {
+      "file_name": "assets/audio/voices/README.txt",
+      "file_hash": "9d81636569f91a1311e9c08925784e104cadf9eff848e3fee7d87820058a2cc5",
+      "download_url": "https://game.dabaligame.fun/assets/audio/voices/README.txt"
+    },
+    {
+      "file_name": "assets/audio/voices/voice_abidjan_fever.mp3",
+      "file_hash": "65ea6dc5e8b00a6179822f5a467c5545d7ee904ed25a9824468e918e7795e411",
+      "download_url": "https://game.dabaligame.fun/assets/audio/voices/voice_abidjan_fever.mp3"
+    },
+    {
+      "file_name": "assets/audio/voices/voice_bienvenue.mp3",
+      "file_hash": "2b9f077baf9a8de90f5167749426b205ba757d6a6c4a82bc54f5a16a22dd4197",
+      "download_url": "https://game.dabaligame.fun/assets/audio/voices/voice_bienvenue.mp3"
+    },
+    {
+      "file_name": "assets/audio/voices/voice_bon_dabali.mp3",
+      "file_hash": "8c37fc07731e1e1764b1f6f154782f1d5b8f03aec49e9c0255b005e05d9bb888",
+      "download_url": "https://game.dabaligame.fun/assets/audio/voices/voice_bon_dabali.mp3"
+    },
+    {
+      "file_name": "assets/audio/voices/voice_bonus_temps.mp3",
+      "file_hash": "5908690b9ebefbf5b7ff30bf2d8d2053a5de02c0056823258a3e37c1e984c589",
+      "download_url": "https://game.dabaligame.fun/assets/audio/voices/voice_bonus_temps.mp3"
+    },
+    {
+      "file_name": "assets/audio/voices/voice_bravo_chef.mp3",
+      "file_hash": "9e5be1d63e40bee63a895a649140ddcedc3e38f330d6bdabcf475073d008da36",
+      "download_url": "https://game.dabaligame.fun/assets/audio/voices/voice_bravo_chef.mp3"
+    },
+    {
+      "file_name": "assets/audio/voices/voice_code_promo.mp3",
+      "file_hash": "c7958526fba43442b31a05683257232b7e9010c79e5a8b15d636ae5992e048fc",
+      "download_url": "https://game.dabaligame.fun/assets/audio/voices/voice_code_promo.mp3"
+    },
+    {
+      "file_name": "assets/audio/voices/voice_dommage.mp3",
+      "file_hash": "c5e288cc59d3872bcb327cd568134bd5df404a379df1010a04606de06a841d05",
+      "download_url": "https://game.dabaligame.fun/assets/audio/voices/voice_dommage.mp3"
+    },
+    {
+      "file_name": "assets/audio/voices/voice_doux_de.mp3",
+      "file_hash": "477eb5d247d0dc577e24482216839833b3231a172fd637da8095c57cc0221fc9",
+      "download_url": "https://game.dabaligame.fun/assets/audio/voices/voice_doux_de.mp3"
+    },
+    {
+      "file_name": "assets/audio/voices/voice_garba_royal.mp3",
+      "file_hash": "fcfab94f10d599a62105b12235b004b83be6a2b3fffadde58a906a27c511bfea",
+      "download_url": "https://game.dabaligame.fun/assets/audio/voices/voice_garba_royal.mp3"
+    },
+    {
+      "file_name": "assets/audio/voices/voice_gate.mp3",
+      "file_hash": "dcf0b21c2aeec96e3af59738a031605c81cba18a24debac1ed4cb65b80d63c36",
+      "download_url": "https://game.dabaligame.fun/assets/audio/voices/voice_gate.mp3"
+    },
+    {
+      "file_name": "assets/audio/voices/voice_super_combo.mp3",
+      "file_hash": "d247fc54e4d32c823480d6b473c1d6359f50f6479e3ee93ed63c79f1ccca5b4d",
+      "download_url": "https://game.dabaligame.fun/assets/audio/voices/voice_super_combo.mp3"
+    },
+    {
+      "file_name": "assets/audio/voices/voice_victoire.mp3",
+      "file_hash": "50f701650a817ce37f468a1e0146219bf4bca2542108fde82a8d8e9641bef399",
+      "download_url": "https://game.dabaligame.fun/assets/audio/voices/voice_victoire.mp3"
+    },
+    {
+      "file_name": "assets/audio/voices/voice_waouh.mp3",
+      "file_hash": "ca7bbf7fe4f8ae432776f3f9a0a577dcf21d97e52b192e07811420f65f11eb5c",
+      "download_url": "https://game.dabaligame.fun/assets/audio/voices/voice_waouh.mp3"
+    },
+    {
+      "file_name": "assets/audio/voices/voice_youpi.mp3",
+      "file_hash": "35d730d8be5b4c8ad2faf12d3fa847c67a524ebd66853d938e5f349214b6e1ea",
+      "download_url": "https://game.dabaligame.fun/assets/audio/voices/voice_youpi.mp3"
+    },
+    {
+      "file_name": "assets/background_game.webp",
+      "file_hash": "8b63578f403cd2dc86f55dd81e5882ab4a0181afd8a0678a4b9b7022749cb8cb",
+      "download_url": "https://game.dabaligame.fun/assets/background_game.webp"
+    },
+    {
+      "file_name": "assets/bottle.png",
+      "file_hash": "03c4c0c434450d1e8c034ebc61e7b7a128493317720cbb93858ad20638a8d0e3",
+      "download_url": "https://game.dabaligame.fun/assets/bottle.png"
+    },
+    {
+      "file_name": "assets/icon.svg",
+      "file_hash": "5ed4599ecfa29fcdbac8cfdf0b4d9cb92abac493917a9661efe29af11548f4ee",
+      "download_url": "https://game.dabaligame.fun/assets/icon.svg"
+    },
+    {
+      "file_name": "assets/icone_dabali_192.png",
+      "file_hash": "c9ed4703c4f7eac5088fc5c31792946e8b0a92c14942aa69dc86d8c8f73af19e",
+      "download_url": "https://game.dabaligame.fun/assets/icone_dabali_192.png"
+    },
+    {
+      "file_name": "assets/icone_dabali.png",
+      "file_hash": "7fe2532524f349f18ecc3bfeba387a78d83ac55f54ee4d7f9867448f9770b2e9",
+      "download_url": "https://game.dabaligame.fun/assets/icone_dabali.png"
+    },
+    {
+      "file_name": "assets/intro_drums.mp3",
+      "file_hash": "8528424070a6c76814768388f2dbc9f5741acd48d4f2488aaf6985a59429dfe4",
+      "download_url": "https://game.dabaligame.fun/assets/intro_drums.mp3"
+    },
+    {
+      "file_name": "assets/intro.mp4",
+      "file_hash": "e92c268ecedf9e28ff4198df6a3605778a9b0354fadb51715c4af4b4ed621107",
+      "download_url": "https://game.dabaligame.fun/assets/intro.mp4"
+    },
+    {
+      "file_name": "assets/maggi.png",
+      "file_hash": "0e673ba3b6a6075ad17f4faa5f40b4bcecb8e39a54e7ec80ac190de8bb163655",
+      "download_url": "https://game.dabaligame.fun/assets/maggi.png"
+    },
+    {
+      "file_name": "assets/map_saga_panoramic.webp",
+      "file_hash": "6e7dfcc4800c76c698552f7effded8291ea0403bf1e77b028d8cd97c2a3b6ab6",
+      "download_url": "https://game.dabaligame.fun/assets/map_saga_panoramic.webp"
+    },
+    {
+      "file_name": "assets/splash_chef.png",
+      "file_hash": "3f339915748e7b1dde3fc43b9510491db26cef6723a544cc62bc0b203324dc0c",
+      "download_url": "https://game.dabaligame.fun/assets/splash_chef.png"
+    },
+    {
+      "file_name": "assets/splash_chef.webp",
+      "file_hash": "1454364e820419b89d5f26e52203734e4ea38bac285fe1a076b360c9404af25b",
+      "download_url": "https://game.dabaligame.fun/assets/splash_chef.webp"
+    },
+    {
+      "file_name": "assets/sprites/attieke.svg",
+      "file_hash": "e0a8953f38e11bf93ab7e244cfca5e19cd87858216ccbe6f5b9b2086cf4f6a03",
+      "download_url": "https://game.dabaligame.fun/assets/sprites/attieke.svg"
+    },
+    {
+      "file_name": "assets/sprites/bird_3d.png",
+      "file_hash": "cb9e8e1f6ac2d7182ab42d1d11b4f453be6c9eddfa995b705882eea4e4fe75f8",
+      "download_url": "https://game.dabaligame.fun/assets/sprites/bird_3d.png"
+    },
+    {
+      "file_name": "assets/sprites/chef_avatar_3d.png",
+      "file_hash": "9e711b1048299a52df1aa11b75749800e1399f7cd8185f3ed274319fbbf3f349",
+      "download_url": "https://game.dabaligame.fun/assets/sprites/chef_avatar_3d.png"
+    },
+    {
+      "file_name": "assets/sprites/crab_3d.png",
+      "file_hash": "588544a366e80c02dda27ee57173b9b715db2f7df4c09de8ce9af5d191d4c63c",
+      "download_url": "https://game.dabaligame.fun/assets/sprites/crab_3d.png"
+    },
+    {
+      "file_name": "assets/sprites/monkey_3d.png",
+      "file_hash": "206f99ea7db6cd710bddde900c6145046a9ed87b02d00067a90f0ba7786a7e01",
+      "download_url": "https://game.dabaligame.fun/assets/sprites/monkey_3d.png"
+    },
+    {
+      "file_name": "assets/sprites/mouse_3d.png",
+      "file_hash": "3722178fe1d37215f5068437ad359a1e377bbdd176d12921c4d5bb5783834f16",
+      "download_url": "https://game.dabaligame.fun/assets/sprites/mouse_3d.png"
+    },
+    {
+      "file_name": "assets/sprites/oignon.svg",
+      "file_hash": "fd3758ad9d5f5847877260bf42942cee179d2cec13a0b23905ac6ad9d390cf57",
+      "download_url": "https://game.dabaligame.fun/assets/sprites/oignon.svg"
+    },
+    {
+      "file_name": "assets/sprites/piment.svg",
+      "file_hash": "1985b22af8b79fc80940346161f5639c02e5184761b7acfe2cd4e2e5664001ea",
+      "download_url": "https://game.dabaligame.fun/assets/sprites/piment.svg"
+    },
+    {
+      "file_name": "assets/sprites/poisson.svg",
+      "file_hash": "ab1e65445c2a5fa5b0a052e244f4814b588e7acf7c328074c6fe712ae624104f",
+      "download_url": "https://game.dabaligame.fun/assets/sprites/poisson.svg"
+    },
+    {
+      "file_name": "assets/sprites/rabbit_3d.png",
+      "file_hash": "92d6553f036deb5f485b8465db47a9d1ddf81147048626b1df21da94e70ba9bd",
+      "download_url": "https://game.dabaligame.fun/assets/sprites/rabbit_3d.png"
+    },
+    {
+      "file_name": "assets/sprites/snake_3d.png",
+      "file_hash": "7f03bdb0e29120c5a369f1bd5abc71f13b61c91080905cf258aeae73c84a983f",
+      "download_url": "https://game.dabaligame.fun/assets/sprites/snake_3d.png"
+    },
+    {
+      "file_name": "assets/sprites/tomate.svg",
+      "file_hash": "fbc411e99eb1dd233b8a0900394caf0100183b624501d2ac472285aa969eccf1",
+      "download_url": "https://game.dabaligame.fun/assets/sprites/tomate.svg"
+    },
+    {
+      "file_name": "assets/sprites/zuma_turtle_3d.png",
+      "file_hash": "ee845a37802e2f1860963b336d953bb890346d9154a7967184699ae25ea9e529",
+      "download_url": "https://game.dabaligame.fun/assets/sprites/zuma_turtle_3d.png"
+    },
+    {
+      "file_name": "audio-pro.js",
+      "file_hash": "f8b1975c685c0c98dbc15e00b57c6d4edfa1b0aef44c163270521f37cd22a61f",
+      "download_url": "https://game.dabaligame.fun/audio-pro.js"
+    },
+    {
+      "file_name": "creatures-engine.js",
+      "file_hash": "b5945ab159b567b29dcebd77efd3b80aa002aff4ecc66c2e77650bfb1ed7f98c",
+      "download_url": "https://game.dabaligame.fun/creatures-engine.js"
+    },
+    {
+      "file_name": "data/game_config.json",
+      "file_hash": "810ec6b0180aebf274f87fb5b87857cc98ba47101ebb800ab4157dc2b1e2b840",
+      "download_url": "https://game.dabaligame.fun/data/game_config.json"
+    },
+    {
+      "file_name": "index.html",
+      "file_hash": "6758bc9e1f31483fad089f8938395460a67db4691a89f2c06d8919d6964d6465",
+      "download_url": "https://game.dabaligame.fun/index.html"
+    },
+    {
+      "file_name": "lottie-fx.js",
+      "file_hash": "44e56ac656b164ba3f2c41cf32062e931e485342616074a639da26ff42f5d539",
+      "download_url": "https://game.dabaligame.fun/lottie-fx.js"
+    },
+    {
+      "file_name": "manifest.json",
+      "file_hash": "2061cebd27e82aec35b1ac0fd2fdfa8153ce738bc92b7829e1ec9945dbad5112",
+      "download_url": "https://game.dabaligame.fun/manifest.json"
+    },
+    {
+      "file_name": "ota-updater.js",
+      "file_hash": "0ef139d663c7858acaf2dc829fb2fa59160b5604b2c48c91a670b22482812013",
+      "download_url": "https://game.dabaligame.fun/ota-updater.js"
+    },
+    {
+      "file_name": "ota-version.json",
+      "file_hash": "56ace07f4c62921f243c960c1376395b396feb1df0abdc07085e3c036fb88c13",
+      "download_url": "https://game.dabaligame.fun/ota-version.json"
+    },
+    {
+      "file_name": "rescue-stage.js",
+      "file_hash": "384be3d34fc4dd60a1c5654cf16a11b73091a6368d2142f0774db0a80fce599a",
+      "download_url": "https://game.dabaligame.fun/rescue-stage.js"
+    },
+    {
+      "file_name": "robots.txt",
+      "file_hash": "43fe06c8a24bcc38d15e8b172684f2f1790d7c505a040b717f092155fd25fd08",
+      "download_url": "https://game.dabaligame.fun/robots.txt"
+    },
+    {
+      "file_name": "script.js",
+      "file_hash": "3237edd183d51eed6002c5602a24430f67d9bd332ad5d25870f4b86f1d41f317",
+      "download_url": "https://game.dabaligame.fun/script.js"
+    },
+    {
+      "file_name": "style.css",
+      "file_hash": "87524c687a7483dfc31ecfcda5422d5e877e2e23999fc2c78dd21f1c068b69f4",
+      "download_url": "https://game.dabaligame.fun/style.css"
+    },
+    {
+      "file_name": "sw.js",
+      "file_hash": "7133e427a61b2384b75317acb7f8a640690eb1da6916074cfee43c1fa959a11c",
+      "download_url": "https://game.dabaligame.fun/sw.js"
+    },
+    {
+      "file_name": "vfx-engine.js",
+      "file_hash": "8b7bf6c58e2d2e6f87a4ee841c8f02214f9f465bd35a1aae655f00cc477c141b",
+      "download_url": "https://game.dabaligame.fun/vfx-engine.js"
+    }
+  ]
+}

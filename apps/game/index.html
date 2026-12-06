@@ -127,7 +127,7 @@
 
             <div class="credits-section">
                 <h3>Crédits</h3>
-                <p class="version">Version 6.1 • Full 3D Studio &amp; Zuma IA</p>
+                <p class="version">Version 6.2 • OTA Auto &amp; Full 3D Studio</p>
                 <p>Ce jeu est développé par <strong>Assamoi Kevin Stéphane</strong></p>
                 <p class="role">Référent Digital</p>
                 <p class="vibe">✨ C'est du Vibe Coding avec l'IA ✨</p>
@@ -549,6 +549,7 @@
         </div>
     </div>
 
+    <script src="ota-updater.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js" integrity="sha512-jEnuDt6jfecCjthQAJ+ed0MTVA++5ZKmlUcmDGBv2vUI/REn6FuIdixLNnQT+vKusE2hhTk2is3cFvv5wA+Sgg==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
     <script src="vfx-engine.js"></script>
     <script src="lottie-fx.js"></script>
@@ -557,7 +558,15 @@
     <script src="rescue-stage.js"></script>
     <script src="script.js"></script>
     <script>
-        if ('serviceWorker' in navigator) {
+        const isNativeApk = Boolean(
+            (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) ||
+            (window.location.hostname === 'localhost' && !window.location.port)
+        );
+        if ('serviceWorker' in navigator && isNativeApk) {
+            // Dans l'APK natif, les fichiers sont déjà 100% hors-ligne sur disque et mis à jour en OTA :
+            // on désinscrit tout ancien SW pour éviter qu'il ne serve un vieux cache après un OTA !
+            navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
+        } else if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js').then(reg => {
                     console.log('SW registered:', reg);
