@@ -1355,6 +1355,36 @@ function isColorBombTile(tile) {
     return tile.type.id === "color_bomb" || tile.type.special === "color_bomb";
 }
 
+function refreshSachetComboHighlights() {
+    if (!Array.isArray(grid) || grid.length === 0) return;
+    const dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+    for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+            const tile = grid[r] && grid[r][c];
+            if (!tile || !tile.el) continue;
+            let comboReady = false;
+            if (tile.type && tile.type.id === 'sachet') {
+                for (let d = 0; d < dirs.length; d++) {
+                    const nr = r + dirs[d][0];
+                    const nc = c + dirs[d][1];
+                    const nb = grid[nr] && grid[nr][nc];
+                    if (nb && nb.type && (
+                        nb.type.id === 'sachet' ||
+                        isSpecialTile(nb) ||
+                        isColorBombTile(nb) ||
+                        nb.type.id === 'joker' ||
+                        nb.type.special === 'joker'
+                    )) {
+                        comboReady = true;
+                        break;
+                    }
+                }
+            }
+            tile.el.classList.toggle('sachet-combo-ready', comboReady);
+        }
+    }
+}
+
 function triggerShake(intensity = "medium") {
     const shakeClass = intensity === "light" ? "shake-light" :
                        intensity === "heavy" ? "shake-heavy" :
@@ -3846,10 +3876,42 @@ function openLevelPreview(lvlNum, quartier, stars) {
             if (ing) {
                 const item = document.createElement('div');
                 item.className = 'preview-goal-item';
-                item.innerHTML = `<span>${ing.emoji}</span> <span>${cfg.goals[gid]}</span>`;
+                const iconHtml = ing.image
+                    ? `<img class="preview-goal-icon" src="${ing.image}" alt="${escapeHtml(ing.name)}">`
+                    : `<span>${ing.emoji}</span>`;
+                item.innerHTML = `${iconHtml}<span class="preview-goal-qty">${cfg.goals[gid]}</span>`;
                 goalsList.appendChild(item);
             }
         }
+    }
+
+    // Encart « Astuces & Combos du Niveau » pour informer le joueur AVANT de démarrer !
+    const tipsBox = document.getElementById('preview-tips-box');
+    if (tipsBox) {
+        const tips = [];
+        const hasRescue = window.DabaliRescue && window.DabaliRescue.isRescueLevel(lvlNum);
+        const hasZumaBoss = window.DabaliCreatures && window.DabaliCreatures.isCenterBossLevel(lvlNum);
+        const hasSachets = lvlNum >= 2 && cfg.obstacles && cfg.obstacles.count > 0;
+
+        if (hasRescue) {
+            const rCfg = window.DabaliRescue.getConfigForLevel(lvlNum);
+            const totalBricks = rCfg ? rCfg.wallHp.reduce((a, b) => a + b, 0) : 45;
+            tips.push(`🏃‍♂️ <strong>Mission Sauvetage :</strong> Casse les tuiles pour briser les <strong>6 obstacles (${totalBricks} briques)</strong> avant que le danger n'attrape le Chef !`);
+        } else if (hasZumaBoss) {
+            tips.push(`🐢 <strong>Boss Tortue 3D :</strong> Fais des matchs collés à la Tortue pour l'étourdir et gagner des coups bonus !`);
+        }
+
+        if (hasSachets) {
+            tips.push(`🛍️ <strong>Combo Sachet Garba :</strong> Normalement fixe, mais glisse un <strong>Sachet sur une Tuile Spéciale (⚡/💣/🌟)</strong> ou un <strong>2e Sachet</strong> pour déclencher le <strong>Cadeau du Garbaman</strong> !`);
+        }
+
+        tips.push(`✨ <strong>Combos :</strong> 4 alignés = ⚡ • L/T = 💣 • 5 alignés = 🌟 • <strong>2 Spéciaux ensemble = Méga Combo !</strong>`);
+
+        tipsBox.innerHTML = `
+            <div class="preview-tips-heading">💡 Astuces &amp; Combos du niveau</div>
+            ${tips.map(line => `<div class="preview-tip-line">${line}</div>`).join('')}
+        `;
+        tipsBox.classList.remove('hidden');
     }
     
     const playBtn = document.getElementById('preview-play-btn');
@@ -4677,30 +4739,48 @@ function handleGameOver() {
 }
 
 function handleRescueCaught(reason) {
+    // Verrouillage immédiat et infaillible : chrono, grille et touches figés à la milliseconde du contact
     isProcessing = true;
     clearInterval(timerInterval);
-    cleanupTransientUI();
-    if (window.DabaliAudioPro) {
-        window.DabaliAudioPro.playDjembe('bass', 0, 0.95);
-        window.DabaliAudioPro.playVoice('dommage', { force: true });
-    }
+    timerInterval = null;
+    clearHints();
+    try {
+        if (window.DabaliAudioPro) {
+            if (typeof window.DabaliAudioPro.playDjembe === 'function') {
+                window.DabaliAudioPro.playDjembe('bass', 0, 0.95);
+            }
+            if (typeof window.DabaliAudioPro.playVoice === 'function') {
+                window.DabaliAudioPro.playVoice('dommage', { force: true });
+            }
+        }
+    } catch (_) {}
+
     setTimeout(() => {
-        vibrate([220, 100, 220, 100, 280]);
+        try { vibrate([220, 100, 220, 100, 280]); } catch (_) {}
+        cleanupTransientUI();
+        isProcessing = true;
         const starsEl = document.getElementById('modal-stars');
         if (starsEl) starsEl.style.display = 'none';
-        document.getElementById('modal-title').innerText = "YAKO ! CHEF ATTRAPÉ 😱";
-        document.getElementById('modal-message').innerHTML = `<b>${escapeHtml(playerName)}</b>, ${escapeHtml(reason || 'le danger a rattrapé le Chef !')}<br>Score : ${score}`;
-        document.getElementById('modal-btn').innerText = "Recommencer";
+        const titleEl = document.getElementById('modal-title');
+        const msgEl = document.getElementById('modal-message');
+        const btnEl = document.getElementById('modal-btn');
+        if (titleEl) titleEl.innerText = "YAKO ! CHEF ATTRAPÉ 😱";
+        if (msgEl) msgEl.innerHTML = `<b>${escapeHtml(playerName)}</b>, ${escapeHtml(reason || 'le danger a rattrapé le Chef !')}<br>Score : ${score}`;
+        if (btnEl) btnEl.innerText = "Recommencer";
         document.getElementById('victory-share-btn')?.classList.add('hidden');
 
-        modalBtn.onclick = () => {
-            modalOverlay.classList.remove('active');
-            modalOverlay.classList.add('hidden');
-            startLevel(level);
-        };
-        modalOverlay.classList.remove('hidden');
-        modalOverlay.classList.add('active');
-    }, 520);
+        if (modalBtn) {
+            modalBtn.onclick = () => {
+                modalOverlay.classList.remove('active');
+                modalOverlay.classList.add('hidden');
+                startLevel(level);
+            };
+        }
+        if (modalOverlay) {
+            modalOverlay.classList.remove('hidden');
+            modalOverlay.classList.add('active');
+        }
+    }, 460);
 }
 
 function hasAnyPossibleMove() {
@@ -4922,6 +5002,7 @@ function createGrid(obstacleCount = 0) {
                 }
             }
         }
+        refreshSachetComboHighlights();
     } catch (e) {
         console.error("FATAL ERROR in createGrid:", e);
         throw e;
@@ -6680,6 +6761,7 @@ async function resolveMatchesLoop() {
         }
         isProcessing = false;
         comboCount = 0;
+        refreshSachetComboHighlights();
 
         // Décrémenter Mode Chaleur ×2 après un tour complet
         if (feverTurnsRemaining > 0 && !feverTriggeredThisMove) {

@@ -788,7 +788,9 @@
         const rect = anchor ? anchor.getBoundingClientRect() : { left: window.innerWidth / 2, top: 180, width: 0, height: 0 };
         gameApi.showFloatingText(rect.left + rect.width / 2, rect.top, msg, '#00FF7F');
         if (window.DabaliVFX) window.DabaliVFX.burst(rect.left + rect.width / 2, rect.top + 20, '#FFD700', 22);
-        if (window.DabaliAudioPro) window.DabaliAudioPro.playBalafon(4);
+        if (window.DabaliAudioPro && typeof window.DabaliAudioPro.playBalafonNote === 'function') {
+            window.DabaliAudioPro.playBalafonNote(440, 0, 0.85);
+        }
 
         renderBoardToken();
         renderPedestalBar();

@@ -1,6 +1,6 @@
 {
-  "version": "6.5.0",
+  "version": "6.6.0",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "Moteur 3D vivant 60 FPS (Chef & Apprentie sans téléportation), difficulté calibrée sur les tuiles cassées (45-72 briques) & 8 poursuivants 3D (Rocher, Crocodile, Guêpe, Lave, Tornade) !"
+  "notes": "Arrêt Hardcore garanti au contact du Chef, 6 obstacles échelonnés sans chevauchement, poursuite 3D réaliste, aperçu niveau responsive & guide Combos Spéciaux !"
 }

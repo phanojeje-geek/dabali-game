@@ -1,48 +1,59 @@
 // ============================================================================
-// DABALI GAME v6.5 — MOTEUR 3D VIVANT 60 FPS « SAUVEZ LE CHEF ! »
-// - Boucle requestAnimationFrame 60 FPS 100% fluide (ZÉRO téléportation !)
-// - Chef 3D (+ Apprentie 3D Niv. 17+) qui court pas à pas, monte les escaliers
-//   en S, projette son ombre au sol, soulève de la poussière, pousse les murs
-//   et panique (💦 / 😱 VITE !) avec vignette rouge quand le danger approche.
-// - Difficulté calibrée sur le nombre RÉEL de tuiles cassées (45 à 72 briques)
-// - 8 niveaux de sauvetage variés : Python 3D, Rocher Géant 3D qui roule,
-//   Crocodile 3D, Crabe Géant 3D, Guêpe Géante 3D, Lave + Serpent de Feu,
-//   Tornade Électrique 3D et Tsunami + Python Royal !
-// - Mode Hardcore strict : dès que le poursuivant touche le Chef -> Défaite !
-// - Pause 100% étanche : fige immédiatement l'horloge delta-time du moteur.
+// DABALI GAME v6.6 — MOTEUR 3D VIVANT 60 FPS « SAUVEZ LE CHEF ! »
+// - 6 obstacles variés en quinconce sur 3 étages (briques, bois, pierre, porte)
+//   sans aucun chevauchement ni badge coupé !
+// - Avancée organique 60 FPS réaliste : ondulation/élans du serpent & croco,
+//   roulis + secousses du rocher, vol en 8 de la guêpe, crête d'eau/lave animée,
+//   Chef collé devant chaque obstacle puis sprint & escaliers en S !
+// - Hitbox calibrée sur l'avant du poursuivant + morsure/choc au premier plan
+// - Mode Hardcore INFAILLIBLE : arrêt immédiat garanti au moindre contact !
+// - Pause 100% étanche : fige l'horloge delta-time à la milliseconde près.
 // ============================================================================
 (function () {
     'use strict';
 
-    // Trajectoire calibrée au pixel près sur assets/rescue_cave_bg.jpg (3 étages en S)
+    // Trajectoire calibrée sur assets/rescue_cave_bg.jpg (3 étages en S)
     const LABYRINTH_PATH = [
-        { p: 0,   x: 16, y: 89, dir: 1 },  // Cascade bas-gauche (départ poursuivant)
-        { p: 18,  x: 38, y: 89, dir: 1 },  // Dalle Étage 1
+        { p: 0,   x: 13, y: 89, dir: 1 },  // Cascade bas-gauche (départ poursuivant)
+        { p: 18,  x: 38, y: 89, dir: 1 },  // Dalle Étage 1 gauche
         { p: 36,  x: 76, y: 89, dir: 1 },  // Bas de l'escalier droit
-        { p: 45,  x: 84, y: 60, dir: -1 }, // Sommet escalier droit -> Étage 2
-        { p: 66,  x: 24, y: 60, dir: -1 }, // Extrémité gauche Étage 2 -> bas escalier gauche
-        { p: 75,  x: 17, y: 31, dir: 1 },  // Sommet escalier gauche -> Étage 3
-        { p: 92,  x: 80, y: 31, dir: 1 },  // Devant la porte SORTIE en haut à droite
-        { p: 100, x: 91, y: 24, dir: 1 }   // Sortie dans la lumière !
+        { p: 45,  x: 84, y: 61, dir: -1 }, // Sommet escalier droit -> Étage 2
+        { p: 66,  x: 24, y: 61, dir: -1 }, // Extrémité gauche Étage 2 -> bas escalier gauche
+        { p: 75,  x: 17, y: 33, dir: 1 },  // Sommet escalier gauche -> Étage 3
+        { p: 92,  x: 80, y: 33, dir: 1 },  // Devant la porte SORTIE en haut à droite
+        { p: 100, x: 91, y: 26, dir: 1 }   // Sortie dans la lumière !
     ];
 
-    // 3 murs de briques colorées répartis sur les 3 étages
+    // 6 obstacles distincts échelonnés en quinconce sur les 3 étages (0 chevauchement !)
     const WALL_SLOTS = [
-        { id: 0, floor: 1, x: 67, y: 89, startChefP: 22, stopChefP: 31 },
-        { id: 1, floor: 2, x: 46, y: 60, startChefP: 49, stopChefP: 56 },
-        { id: 2, floor: 3, x: 50, y: 31, startChefP: 77, stopChefP: 84 }
+        { id: 0, floor: 1, kind: 'bricks', x: 50, y: 89, startChefP: 21, stopChefP: 23.5 },
+        { id: 1, floor: 1, kind: 'wood',   x: 71, y: 89, startChefP: 30, stopChefP: 33 },
+        { id: 2, floor: 2, kind: 'stone',  x: 61, y: 61, startChefP: 49, stopChefP: 52 },
+        { id: 3, floor: 2, kind: 'bricks', x: 34, y: 61, startChefP: 58, stopChefP: 61 },
+        { id: 4, floor: 3, kind: 'wood',   x: 42, y: 33, startChefP: 79, stopChefP: 82 },
+        { id: 5, floor: 3, kind: 'gate',   x: 69, y: 33, startChefP: 86, stopChefP: 89.5 }
     ];
 
-    // 8 niveaux de sauvetage calibrés sur le nombre réel de tuiles cassées (45 -> 72)
+    // Décalage visuel entre le centre du sprite et sa tête/bord avant (pour éviter le recouvrement)
+    const PURSUER_VISUAL_LAG = {
+        snake: 4.8,
+        crocodile: 3.6,
+        crab: 2.2,
+        boulder: 2.4,
+        wasp: 2.6,
+        tornado: 2.0
+    };
+
+    // 8 niveaux de sauvetage calibrés (45 -> 72 tuiles réparties sur 6 obstacles)
     const RESCUE_LEVELS = {
         5: {
             mode: 'flood_snake',
             pursuerType: 'snake',
             hazard: 'water',
             title: 'SAUVEZ LE CHEF : CRUE & PYTHON 3D !',
-            caughtMessage: 'La crue et le Python 3D ont rattrapé le Chef dans la caverne ! Enchaîne vite les combos pour briser les 45 briques !',
-            wallHp: [12, 15, 18], // 45 briques
-            speedPerSec: 1.05,
+            caughtMessage: 'La crue et le Python 3D ont rattrapé le Chef dans la caverne ! Enchaîne vite les combos pour briser les 6 obstacles !',
+            wallHp: [6, 7, 8, 8, 8, 8], // 45 briques
+            speedPerSec: 0.88,
             hasCompanion: false,
             rewardPts: 500,
             bonusTime: 20,
@@ -54,9 +65,9 @@
             pursuerType: 'boulder',
             hazard: 'none',
             title: 'SAUVEZ LE CHEF : ROCHER GÉANT 3D !',
-            caughtMessage: 'Le Rocher Géant 3D a écrasé le Chef dans la galerie ! Casse les tuiles plus vite pour libérer les escaliers !',
-            wallHp: [14, 16, 18], // 48 briques
-            speedPerSec: 1.12,
+            caughtMessage: 'Le Rocher Géant 3D a écrasé le Chef dans la galerie ! Casse les tuiles plus vite pour libérer les 6 passages !',
+            wallHp: [7, 8, 8, 8, 8, 9], // 48 briques
+            speedPerSec: 0.94,
             hasCompanion: false,
             rewardPts: 550,
             bonusTime: 20,
@@ -68,9 +79,9 @@
             pursuerType: 'crocodile',
             hazard: 'water',
             title: 'SAUVEZ LE CHEF : CROCODILE 3D !',
-            caughtMessage: 'Le Crocodile 3D de la lagune a rattrapé le Chef ! Enchaîne les combos pour le repousser !',
-            wallHp: [15, 18, 19], // 52 briques
-            speedPerSec: 1.18,
+            caughtMessage: 'Le Crocodile 3D de la lagune a attrapé le Chef ! Enchaîne les combos pour le repousser !',
+            wallHp: [7, 8, 9, 9, 9, 10], // 52 briques
+            speedPerSec: 1.00,
             hasCompanion: false,
             rewardPts: 600,
             bonusTime: 22,
@@ -83,8 +94,8 @@
             hazard: 'water',
             title: 'SAUVEZ LE DUO : MARÉE & CRABE 3D !',
             caughtMessage: 'La marée et le Crabe Géant 3D ont rattrapé le Chef et son apprentie !',
-            wallHp: [16, 20, 20], // 56 briques
-            speedPerSec: 1.22,
+            wallHp: [8, 9, 9, 10, 10, 10], // 56 briques
+            speedPerSec: 1.05,
             hasCompanion: true,
             rewardPts: 650,
             bonusTime: 22,
@@ -97,8 +108,8 @@
             hazard: 'none',
             title: 'SAUVEZ LE DUO : GUÊPE GÉANTE 3D !',
             caughtMessage: 'La Guêpe Géante 3D a rattrapé le duo dans le labyrinthe !',
-            wallHp: [18, 20, 22], // 60 briques
-            speedPerSec: 1.28,
+            wallHp: [9, 10, 10, 10, 10, 11], // 60 briques
+            speedPerSec: 1.10,
             hasCompanion: true,
             rewardPts: 700,
             bonusTime: 22,
@@ -111,8 +122,8 @@
             hazard: 'lava',
             title: 'SAUVEZ LE DUO : LAVE & SERPENT DE FEU !',
             caughtMessage: 'La coulée de lave et le Serpent de Feu ont englouti le Chef et son apprentie !',
-            wallHp: [19, 22, 23], // 64 briques
-            speedPerSec: 1.32,
+            wallHp: [9, 10, 11, 11, 11, 12], // 64 briques
+            speedPerSec: 1.15,
             hasCompanion: true,
             rewardPts: 750,
             bonusTime: 24,
@@ -125,8 +136,8 @@
             hazard: 'none',
             title: 'SAUVEZ LE DUO : TORNADE ÉLECTRIQUE !',
             caughtMessage: 'La Tornade Électrique 3D a aspiré le duo avant la sortie !',
-            wallHp: [20, 22, 24], // 66 briques
-            speedPerSec: 1.36,
+            wallHp: [10, 11, 11, 11, 11, 12], // 66 briques
+            speedPerSec: 1.20,
             hasCompanion: true,
             rewardPts: 800,
             bonusTime: 24,
@@ -139,8 +150,8 @@
             hazard: 'water',
             title: 'SAUVEZ LE DUO : TSUNAMI & PYTHON ROYAL !',
             caughtMessage: 'Le Tsunami et le Python Royal ont rattrapé le duo juste avant la sortie !',
-            wallHp: [22, 24, 26], // 72 briques
-            speedPerSec: 1.44,
+            wallHp: [11, 12, 12, 12, 12, 13], // 72 briques
+            speedPerSec: 1.28,
             hasCompanion: true,
             rewardPts: 900,
             bonusTime: 25,
@@ -159,10 +170,10 @@
         wasp: 'assets/sprites/wasp_3d.png'
     };
 
-    const CATCH_GAP_P = 3.2;
-    const DANGER_WARN_GAP_P = 15;
-    const DANGER_PANIC_GAP_P = 9;
-    const CHEF_RUN_SPEED = 27; // unités de parcours / sec (course fluide + escaliers !)
+    const CATCH_GAP_P = 3.0;
+    const DANGER_WARN_GAP_P = 14;
+    const DANGER_PANIC_GAP_P = 8;
+    const CHEF_RUN_SPEED = 29;
 
     let stageEl = null;
     let dom = null;
@@ -235,8 +246,13 @@
         return state.walls.reduce((sum, hp) => sum + Math.max(0, hp), 0);
     }
 
+    function getRemainingObstaclesCount() {
+        if (!state) return 0;
+        return state.walls.filter(hp => hp > 0).length;
+    }
+
     function computeTargetChefP() {
-        if (!state) return 22;
+        if (!state) return 21;
         if (state.saved || state.escaping) return 99;
         const activeIdx = getActiveWallIndex();
         if (activeIdx === -1) return 99;
@@ -249,20 +265,54 @@
     function buildWallStackHtml(wallIdx, hp, maxHp) {
         if (hp <= 0) return '';
         const slot = WALL_SLOTS[wallIdx];
-        const colors = ['b-red', 'b-gold', 'b-blue', 'b-purple'];
         const ratio = hp / Math.max(1, maxHp);
-        const rows = Math.max(1, Math.min(4, Math.ceil(ratio * 4)));
-        let bricks = '';
-        for (let r = 0; r < rows; r++) {
-            const c1 = colors[(wallIdx + r) % colors.length];
-            const c2 = colors[(wallIdx + r + 2) % colors.length];
-            bricks += `<div class="labyrinth-brick-row"><span class="labyrinth-brick ${c1}"></span><span class="labyrinth-brick ${c2}"></span></div>`;
-        }
+        const rows = Math.max(1, Math.min(3, Math.ceil(ratio * 3)));
         const crackedClass = ratio <= 0.45 ? ' is-cracked' : '';
+        const activeClass = wallIdx === getActiveWallIndex() ? ' is-active-wall' : '';
+
+        let inner = '';
+        if (slot.kind === 'wood') {
+            for (let r = 0; r < rows; r++) {
+                inner += '<div class="labyrinth-wood-plank"><span></span><span></span></div>';
+            }
+        } else if (slot.kind === 'stone') {
+            for (let r = 0; r < rows; r++) {
+                inner += '<div class="labyrinth-brick-row"><span class="labyrinth-stone-block"></span><span class="labyrinth-stone-block"></span></div>';
+            }
+        } else if (slot.kind === 'gate') {
+            inner = `
+                <div class="labyrinth-gate-bars">
+                    <span></span><span></span><span></span>
+                    <em class="labyrinth-gate-lock">🔒</em>
+                </div>
+            `;
+        } else {
+            const colors = ['b-red', 'b-gold', 'b-blue', 'b-purple'];
+            for (let r = 0; r < rows; r++) {
+                const c1 = colors[(wallIdx + r) % colors.length];
+                const c2 = colors[(wallIdx + r + 2) % colors.length];
+                inner += `<div class="labyrinth-brick-row"><span class="labyrinth-brick ${c1}"></span><span class="labyrinth-brick ${c2}"></span></div>`;
+            }
+        }
+
         return `
-            <div class="labyrinth-brick-wall${crackedClass}" data-wall-idx="${wallIdx}" style="left:${slot.x}%; top:${slot.y}%;">
+            <div class="labyrinth-brick-wall wall-kind-${slot.kind}${crackedClass}${activeClass}" data-wall-idx="${wallIdx}" style="left:${slot.x}%; top:${slot.y}%;">
                 <div class="labyrinth-wall-badge">${hp}</div>
-                ${bricks}
+                ${inner}
+            </div>
+        `;
+    }
+
+    function buildHazardHtml(hazard) {
+        if (hazard !== 'water' && hazard !== 'lava') return '';
+        const isLava = hazard === 'lava';
+        const crestColor = isLava ? '#FEF08A' : '#E0F2FE';
+        const bodyClass = isLava ? 'rescue-cave-lava' : 'rescue-cave-water';
+        return `
+            <div class="${bodyClass}" id="rescue-cave-hazard">
+                <svg class="hazard-wave-crest" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,7 Q15,1 30,7 T60,7 T90,7 T120,7 L120,14 L0,14 Z" fill="${crestColor}" fill-opacity="0.88"></path>
+                </svg>
             </div>
         `;
     }
@@ -297,20 +347,14 @@
             stageEl.id = 'rescue-diorama-stage';
             stageEl.className = `rescue-diorama-stage rescue-mode-${state.cfg.mode} pursuer-type-${state.cfg.pursuerType}`;
 
-            const hazardHtml = state.cfg.hazard === 'water'
-                ? '<div class="rescue-cave-water" id="rescue-cave-hazard"></div>'
-                : (state.cfg.hazard === 'lava'
-                    ? '<div class="rescue-cave-lava" id="rescue-cave-hazard"></div>'
-                    : '');
-
             stageEl.innerHTML = `
                 <div class="rescue-diorama-header">
                     <span class="rescue-title-pill" id="rescue-hdr-title">${state.cfg.title}</span>
-                    <span class="rescue-counter" id="rescue-hdr-count">🧱 ${getTotalBricksLeft()} briques</span>
+                    <span class="rescue-counter" id="rescue-hdr-count">🧱 ${getRemainingObstaclesCount()}/6 • ${getTotalBricksLeft()}</span>
                 </div>
                 <div class="rescue-cave-viewport" id="rescue-cave-viewport">
                     <div class="rescue-cave-bg"></div>
-                    ${hazardHtml}
+                    ${buildHazardHtml(state.cfg.hazard)}
                     <div class="rescue-cave-walls" id="rescue-cave-walls"></div>
                     <div class="rescue-dust-layer" id="rescue-dust-layer"></div>
                     <div class="rescue-cave-exit">SORTIE ➔</div>
@@ -352,10 +396,11 @@
     function renderWallsAndCounter() {
         if (!state || !dom) return;
         const bricksLeft = getTotalBricksLeft();
+        const obsLeft = getRemainingObstaclesCount();
         if (dom.hdrCount) {
             dom.hdrCount.textContent = (state.saved || state.escaping)
                 ? 'SORTIE 🏆'
-                : `🧱 ${bricksLeft} brique${bricksLeft > 1 ? 's' : ''}`;
+                : `🧱 ${obsLeft}/6 • ${bricksLeft}`;
         }
         if (dom.walls) {
             let html = '';
@@ -381,20 +426,27 @@
     function syncVisualFrame(dtSec) {
         if (!state || !dom || !stageEl) return;
 
+        const t = state.elapsedSec;
         const chefPt = samplePath(state.visualChefP);
-        const pursuerPt = samplePath(state.pursuerP);
+        // Position visuelle du poursuivant reculée de son déport avant pour que sa TÊTE morde exactement le Chef !
+        const lag = PURSUER_VISUAL_LAG[state.cfg.pursuerType] || 2.5;
+        const visualPursuerP = state.caught
+            ? Math.max(0, state.visualChefP - lag * 0.55)
+            : Math.max(0, state.pursuerP - lag * 0.65);
+        const pursuerPt = samplePath(visualPursuerP);
+
         const gapP = state.visualChefP - state.pursuerP;
         const activeWallIdx = getActiveWallIndex();
-        const isRunning = !state.caught && Math.abs(state.targetChefP - state.visualChefP) > 0.35;
+        const isRunning = !state.caught && Math.abs(state.targetChefP - state.visualChefP) > 0.3;
         const isPushing = !state.saved && !state.escaping && !state.caught && !isRunning && activeWallIdx >= 0;
         const isWarn = !state.saved && !state.escaping && !state.caught && gapP <= DANGER_WARN_GAP_P;
         const isPanic = !state.saved && !state.escaping && !state.caught && gapP <= DANGER_PANIC_GAP_P;
 
         stageEl.classList.toggle('rescue-saved', state.saved);
+        stageEl.classList.toggle('rescue-caught', state.caught);
         stageEl.classList.toggle('rescue-danger-high', isWarn);
         stageEl.classList.toggle('rescue-danger-critical', isPanic);
 
-        // Titre dynamique selon l'urgence
         if (dom.hdrTitle) {
             let desiredTitle = state.cfg.title;
             if (state.saved) {
@@ -413,23 +465,27 @@
             }
         }
 
-        // Vignette rouge pulsante selon la proximité réelle du poursuivant
         if (dom.vignette) {
-            const intensity = isWarn
-                ? Math.max(0.2, Math.min(1, (DANGER_WARN_GAP_P - gapP) / (DANGER_WARN_GAP_P - CATCH_GAP_P)))
-                : 0;
+            const intensity = state.caught
+                ? 0.95
+                : (isWarn ? Math.max(0.22, Math.min(0.92, (DANGER_WARN_GAP_P - gapP) / (DANGER_WARN_GAP_P - CATCH_GAP_P))) : 0);
             dom.vignette.style.opacity = intensity.toFixed(2);
         }
 
-        // Position 60 FPS du Chef 3D + états vivants (course / escalier / poussée / panique)
+        // Mouvement organique 60 FPS du Chef 3D (foulées réelles, escalier, poussée, recul impact)
         if (dom.chef) {
+            const strideY = isRunning ? -Math.abs(Math.sin(t * 16)) * 4.5 : (isPushing ? Math.sin(t * 11) * 1.1 : 0);
+            const pushX = isPushing ? Math.sin(t * 11) * 1.8 * chefPt.dir : 0;
             dom.chef.style.left = `${chefPt.x.toFixed(2)}%`;
             dom.chef.style.top = `${chefPt.y.toFixed(2)}%`;
             dom.chef.style.setProperty('--face-dir', String(chefPt.dir));
+            dom.chef.style.setProperty('--dyn-x', `${pushX.toFixed(1)}px`);
+            dom.chef.style.setProperty('--dyn-y', `${strideY.toFixed(1)}px`);
             dom.chef.classList.toggle('is-running', isRunning);
             dom.chef.classList.toggle('is-climbing', isRunning && chefPt.isStairs);
             dom.chef.classList.toggle('is-pushing', isPushing);
             dom.chef.classList.toggle('is-panicking', isWarn);
+            dom.chef.classList.toggle('is-caught', state.caught);
 
             if (dom.emotion) {
                 const emo = state.saved || state.escaping
@@ -442,50 +498,76 @@
             }
         }
 
-        // Poussière sous les pas du Chef quand il court !
         if (isRunning && dtSec > 0) {
             state.chefDustAccum += dtSec;
-            if (state.chefDustAccum >= 0.12) {
+            if (state.chefDustAccum >= 0.11) {
                 state.chefDustAccum = 0;
                 spawnDustPuff(chefPt.x - chefPt.dir * 2.5, chefPt.y, 'chef');
             }
         }
 
-        // Compagnon 3D (Niv. 17+) qui suit fidèlement juste devant le Chef
         if (dom.companion) {
-            const compP = Math.min(100, state.visualChefP + 4.8);
+            const compP = Math.min(100, state.visualChefP + 4.4);
             const compPt = samplePath(compP);
+            const compStrideY = isRunning ? -Math.abs(Math.sin(t * 16 + 1.2)) * 4.2 : 0;
             dom.companion.style.left = `${compPt.x.toFixed(2)}%`;
             dom.companion.style.top = `${compPt.y.toFixed(2)}%`;
             dom.companion.style.setProperty('--face-dir', String(compPt.dir));
+            dom.companion.style.setProperty('--dyn-y', `${compStrideY.toFixed(1)}px`);
             dom.companion.classList.toggle('is-running', isRunning);
             dom.companion.classList.toggle('is-climbing', isRunning && compPt.isStairs);
             dom.companion.classList.toggle('is-panicking', isWarn);
         }
 
-        // Poursuivant 3D 60 FPS (Serpent, Rocher qui roule à 360°, Crocodile, Crabe, Guêpe, Tornade)
+        // Mouvement organique 60 FPS du poursuivant (ondulation, élans, roulis, vol en 8)
         if (dom.pursuer) {
-            dom.pursuer.style.left = `${pursuerPt.x.toFixed(2)}%`;
-            dom.pursuer.style.top = `${pursuerPt.y.toFixed(2)}%`;
-            dom.pursuer.style.setProperty('--face-dir', String(pursuerPt.dir));
-            dom.pursuer.classList.toggle('is-climbing', pursuerPt.isStairs);
+            let dynX = 0;
+            let dynY = 0;
+            let dynRot = 0;
 
-            if (state.cfg.pursuerType === 'boulder') {
+            if (state.cfg.pursuerType === 'snake') {
+                dynY = Math.sin(t * 8.5) * 2.6;
+                dynX = Math.cos(t * 4.25) * 2.2 * pursuerPt.dir;
+                dynRot = Math.sin(t * 8.5) * 4.2;
+            } else if (state.cfg.pursuerType === 'crocodile') {
+                dynY = -Math.abs(Math.sin(t * 7.2)) * 3.0;
+                dynX = Math.sin(t * 7.2) * 1.8 * pursuerPt.dir;
+                dynRot = Math.cos(t * 7.2) * 3.8;
+            } else if (state.cfg.pursuerType === 'boulder') {
+                dynY = -Math.abs(Math.sin(t * 14)) * 2.8;
                 dom.pursuer.style.setProperty('--roll-deg', `${state.boulderAngle.toFixed(1)}deg`);
                 if (dtSec > 0 && !state.saved && !state.escaping && !state.caught) {
                     state.pursuerDustAccum += dtSec;
-                    if (state.pursuerDustAccum >= 0.16) {
+                    if (state.pursuerDustAccum >= 0.14) {
                         state.pursuerDustAccum = 0;
-                        spawnDustPuff(pursuerPt.x - pursuerPt.dir * 3, pursuerPt.y, 'boulder');
+                        spawnDustPuff(pursuerPt.x - pursuerPt.dir * 3.2, pursuerPt.y, 'boulder');
                     }
                 }
+            } else if (state.cfg.pursuerType === 'wasp') {
+                dynY = Math.sin(t * 11) * 5.2;
+                dynX = Math.cos(t * 5.5) * 3.4;
+                dynRot = Math.sin(t * 11) * 6.5;
+            } else if (state.cfg.pursuerType === 'crab') {
+                dynY = -Math.abs(Math.sin(t * 10)) * 2.6;
+                dynRot = Math.sin(t * 10) * 6.0;
             }
+
+            dom.pursuer.style.left = `${pursuerPt.x.toFixed(2)}%`;
+            dom.pursuer.style.top = `${pursuerPt.y.toFixed(2)}%`;
+            dom.pursuer.style.setProperty('--face-dir', String(pursuerPt.dir));
+            dom.pursuer.style.setProperty('--dyn-x', `${dynX.toFixed(1)}px`);
+            dom.pursuer.style.setProperty('--dyn-y', `${dynY.toFixed(1)}px`);
+            dom.pursuer.style.setProperty('--dyn-rot', `${dynRot.toFixed(1)}deg`);
+            dom.pursuer.classList.toggle('is-climbing', pursuerPt.isStairs);
+            dom.pursuer.classList.toggle('is-striking', state.caught);
+            dom.pursuer.classList.toggle('is-lunging', !state.caught && gapP <= DANGER_PANIC_GAP_P);
         }
 
-        // Vague d'eau ou coulée de lave qui monte visuellement avec pursuerP
+        // Vague d'eau ou coulée de lave ondulée qui monte fidèlement avec le poursuivant
         if (dom.hazard) {
-            const wPct = Math.min(98, 22 + state.pursuerP * 1.12);
-            const hPct = Math.min(76, 15 + Math.max(0, state.pursuerP - 8) * 0.74);
+            const waveSwell = Math.sin(t * 3.8) * 1.4;
+            const wPct = Math.min(99, Math.max(18, 18 + state.pursuerP * 1.15 + waveSwell));
+            const hPct = Math.min(78, Math.max(14, 15 + Math.max(0, state.pursuerP - 10) * 0.72 + waveSwell * 0.6));
             dom.hazard.style.width = `${wPct.toFixed(2)}%`;
             dom.hazard.style.height = `${hPct.toFixed(2)}%`;
         }
@@ -494,8 +576,9 @@
     function stepSimulation(dtSec) {
         if (!state || state.saved || state.caught || !api) return;
         const clampedDt = Math.max(0, Math.min(0.05, dtSec));
+        state.elapsedSec += clampedDt;
 
-        // 1. Avance fluide du Chef 3D le long de LABYRINTH_PATH (escaliers inclus, ZÉRO téléportation !)
+        // 1. Avance fluide du Chef 3D (escaliers en S inclus, ZÉRO téléportation !)
         const diffChef = state.targetChefP - state.visualChefP;
         if (Math.abs(diffChef) > 0.05) {
             const runSpeed = state.escaping ? CHEF_RUN_SPEED * 1.45 : CHEF_RUN_SPEED;
@@ -505,7 +588,6 @@
             state.visualChefP = state.targetChefP;
         }
 
-        // Si le dernier mur vient de tomber et que le Chef atteint la porte lumineuse -> Victoire Sauvetage !
         if (state.escaping) {
             syncVisualFrame(clampedDt);
             if (state.visualChefP >= 98.2) {
@@ -514,27 +596,44 @@
             return;
         }
 
-        // 2. Avance continue 60 FPS du poursuivant + rotation 360° du rocher
+        // 2. Avance organique 60 FPS du poursuivant (avec petit élan prédateur à l'approche)
         const pursuerPt = samplePath(state.pursuerP);
-        state.pursuerP = Math.min(96, state.pursuerP + state.cfg.speedPerSec * clampedDt);
+        const gapBefore = state.visualChefP - state.pursuerP;
+        const surgeFactor = (state.cfg.pursuerType === 'snake' || state.cfg.pursuerType === 'crocodile') && gapBefore < 16
+            ? 1 + 0.22 * Math.sin(state.elapsedSec * 5.2)
+            : 1;
+        state.pursuerP = Math.min(96, state.pursuerP + state.cfg.speedPerSec * surgeFactor * clampedDt);
+
         if (state.cfg.pursuerType === 'boulder') {
-            state.boulderAngle = (state.boulderAngle + clampedDt * 280 * pursuerPt.dir) % 360;
+            state.boulderAngle = (state.boulderAngle + clampedDt * 290 * pursuerPt.dir) % 360;
         }
 
-        // Synchroniser la rétro-compatibilité chefP pour tests/inspecteurs
         state.chefP = state.visualChefP;
         syncVisualFrame(clampedDt);
 
-        // 3. MODE HARDCORE STRICT : contact poursuivant <-> Chef = Défaite immédiate !
+        // 3. MODE HARDCORE INFAILLIBLE : dès que le poursuivant touche le Chef -> Arrêt immédiat !
         if (state.pursuerP >= state.visualChefP - CATCH_GAP_P) {
             state.caught = true;
             stopAnimationLoop();
             syncVisualFrame(0);
 
-            const rect = stageEl ? stageEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 160, width: 0, height: 0 };
-            api.showFloatingText(rect.left + rect.width / 2, rect.top + 60, '😱 CHEF ATTRAPÉ !', '#EF4444');
-            if (window.DabaliVFX) window.DabaliVFX.burst(rect.left + rect.width / 2, rect.top + 80, '#EF4444', 28);
-            if (api.triggerRescueFailure) {
+            try {
+                if (stageEl) {
+                    stageEl.classList.remove('diorama-hit');
+                    void stageEl.offsetWidth;
+                    stageEl.classList.add('diorama-hit');
+                }
+                const rect = stageEl ? stageEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 160, width: 0, height: 0 };
+                if (api.showFloatingText) {
+                    api.showFloatingText(rect.left + rect.width / 2, rect.top + 60, '😱 CHEF ATTRAPÉ !', '#EF4444');
+                }
+                if (window.DabaliVFX && typeof window.DabaliVFX.burst === 'function') {
+                    window.DabaliVFX.burst(rect.left + rect.width / 2, rect.top + 80, '#EF4444', 28);
+                }
+            } catch (_) {}
+
+            // Appel INCONDITIONNEL pour stopper chrono, grille et afficher la modale Défaite !
+            if (typeof api.triggerRescueFailure === 'function') {
                 api.triggerRescueFailure(state.cfg.caughtMessage);
             }
         }
@@ -559,7 +658,7 @@
             }
             if (!lastFrameTs) lastFrameTs = ts;
 
-            // PAUSE 100% ÉTANCHE : on fige le delta-time tant que le jeu est en pause / caché / modal
+            // PAUSE 100% ÉTANCHE
             if (api.isGameActive && !api.isGameActive()) {
                 lastFrameTs = ts;
                 scheduleNext(tick);
@@ -597,23 +696,26 @@
         }
 
         const cfg = state.cfg;
-        api.addBonusScore(cfg.rewardPts || 500);
-        if (cfg.bonusMoves && api.addBonusMoves) api.addBonusMoves(cfg.bonusMoves);
-        if (cfg.bonusTime && api.addBonusTime) api.addBonusTime(cfg.bonusTime);
-        if (cfg.bonusSpecials && api.spawnBonusSpecialTiles) api.spawnBonusSpecialTiles(cfg.bonusSpecials);
+        try {
+            api.addBonusScore(cfg.rewardPts || 500);
+            if (cfg.bonusMoves && api.addBonusMoves) api.addBonusMoves(cfg.bonusMoves);
+            if (cfg.bonusTime && api.addBonusTime) api.addBonusTime(cfg.bonusTime);
+            if (cfg.bonusSpecials && api.spawnBonusSpecialTiles) api.spawnBonusSpecialTiles(cfg.bonusSpecials);
 
-        const rect = stageEl ? stageEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 150, width: 0, height: 0 };
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        api.showFloatingText(cx, cy, `👑 CHEF SAUVÉ ! +${cfg.bonusTime}s • +${cfg.bonusMoves} COUPS • +${cfg.bonusSpecials} ⚡`, '#00FF7F');
-        if (window.DabaliVFX) {
-            window.DabaliVFX.burst(cx, cy, '#FFD700', 38);
-            window.DabaliVFX.victoryConfetti();
-        }
-        if (window.DabaliAudioPro) window.DabaliAudioPro.playDjembeRoll('victory');
+            const rect = stageEl ? stageEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 150, width: 0, height: 0 };
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            api.showFloatingText(cx, cy, `👑 CHEF SAUVÉ ! +${cfg.bonusTime}s • +${cfg.bonusMoves} COUPS • +${cfg.bonusSpecials} ⚡`, '#00FF7F');
+            if (window.DabaliVFX) {
+                if (typeof window.DabaliVFX.burst === 'function') window.DabaliVFX.burst(cx, cy, '#FFD700', 38);
+                if (typeof window.DabaliVFX.victoryConfetti === 'function') window.DabaliVFX.victoryConfetti();
+            }
+            if (window.DabaliAudioPro && typeof window.DabaliAudioPro.playDjembeRoll === 'function') {
+                window.DabaliAudioPro.playDjembeRoll('victory');
+            }
+        } catch (_) {}
     }
 
-    // COMÈTES D'ÉNERGIE LUMINEUSES (des tuiles cassées en bas -> vers les briques en haut !)
     function launchEnergyComets(destroyedCells, targetWallIdx, cometCount = 3, onImpact) {
         const viewport = dom?.viewport || stageEl?.querySelector('#rescue-cave-viewport');
         const wallEl = stageEl?.querySelector(`.labyrinth-brick-wall[data-wall-idx="${targetWallIdx}"]`);
@@ -665,7 +767,7 @@
                     { transform: `translate3d(${midX - startX}px, ${midY - startY}px, 0) scale(1.35)`, opacity: 1, offset: 0.5 },
                     { transform: `translate3d(${endX - startX}px, ${endY - startY}px, 0) scale(0.95)`, opacity: 1 }
                 ], {
-                    duration: 380,
+                    duration: 360,
                     delay,
                     easing: 'cubic-bezier(0.22, 0.8, 0.36, 1)'
                 });
@@ -674,7 +776,7 @@
                     if (i === 0) spawnBrickDebris(endX, endY);
                 };
             } else {
-                setTimeout(() => comet.remove(), 380 + delay);
+                setTimeout(() => comet.remove(), 360 + delay);
             }
         }
 
@@ -686,7 +788,7 @@
                 setTimeout(() => stageEl?.classList.remove('diorama-hit'), 260);
             }
             if (onImpact) onImpact();
-        }, 370);
+        }, 350);
     }
 
     function spawnBrickDebris(cx, cy) {
@@ -704,7 +806,11 @@
             document.body.appendChild(p);
             setTimeout(() => p.remove(), 500);
         }
-        if (window.DabaliVFX) window.DabaliVFX.burst(cx, cy, '#FFD700', 14);
+        try {
+            if (window.DabaliVFX && typeof window.DabaliVFX.burst === 'function') {
+                window.DabaliVFX.burst(cx, cy, '#FFD700', 14);
+            }
+        } catch (_) {}
     }
 
     function computeBrickDamage(destroyedCells, comboCount, usedSuperCombo) {
@@ -735,10 +841,11 @@
                 level: lvl,
                 cfg,
                 walls: [...cfg.wallHp],
-                visualChefP: 22,
-                targetChefP: 22,
-                chefP: 22,
+                visualChefP: 21,
+                targetChefP: 21,
+                chefP: 21,
                 pursuerP: 1,
+                elapsedSec: 0,
                 boulderAngle: 0,
                 chefDustAccum: 0,
                 pursuerDustAccum: 0,
@@ -762,7 +869,6 @@
             const activeIdx = getActiveWallIndex();
             if (activeIdx === -1) return;
 
-            // Dégâts calibrés sur le nombre RÉEL de tuiles cassées + multiplicateur Combo !
             const damage = computeBrickDamage(destroyedCells, comboCount, usedSuperCombo);
             const cometCount = usedSuperCombo
                 ? 6
@@ -779,16 +885,15 @@
                     }
                 }
 
-                // Les combos repoussent brièvement le poursuivant pour offrir un sursis tactique !
+                // Les combos repoussent brièvement le poursuivant !
                 if (usedSuperCombo || comboCount >= 2) {
-                    const pushBack = usedSuperCombo ? 8 : 4.5;
+                    const pushBack = usedSuperCombo ? 7.5 : 4.2;
                     state.pursuerP = Math.max(1, state.pursuerP - pushBack);
                 }
 
                 renderWallsAndCounter();
 
                 if (getTotalBricksLeft() <= 0) {
-                    // Voie libre ! Le Chef sprinte à 60 FPS jusqu'à la porte lumineuse avant la victoire !
                     state.escaping = true;
                     state.targetChefP = 99;
                     syncVisualFrame(0);
@@ -802,11 +907,12 @@
             launchEnergyComets(destroyedCells, activeIdx, cometCount, applyBrickDamage);
         },
 
-        // Helpers internes exposés pour vérification automatisée
         _getStateForTest() {
             return state ? {
                 level: state.level,
                 walls: [...state.walls],
+                obstacleCount: state.walls.length,
+                remainingObstacles: getRemainingObstaclesCount(),
                 bricksLeft: getTotalBricksLeft(),
                 visualChefP: state.visualChefP,
                 targetChefP: state.targetChefP,
@@ -822,9 +928,7 @@
             stepSimulation(dtSec);
         },
 
-        reposition() {
-            // Responsive 100% pourcentages dans #rescue-cave-viewport
-        },
+        reposition() {},
 
         cleanup
     };

@@ -2153,19 +2153,93 @@ input:checked + .slider:before { transform: translateX(26px); }
 }
 .preview-goals-list {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: 12px;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 .preview-goal-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    background: #FFFFFF;
+    color: #1E293B;
+    border: 1.5px solid #FDE68A;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-weight: 900;
+    box-shadow: 0 2px 6px rgba(139, 69, 19, 0.12);
+    font-size: 0.9rem;
+    flex: 0 0 auto;
+    min-width: 62px;
+    box-sizing: border-box;
+}
+.preview-goal-item .preview-goal-icon {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    display: block;
+}
+.preview-goal-item .preview-goal-qty {
+    color: #7C2D12;
+    font-weight: 900;
+    line-height: 1;
+}
+.preview-tips-box {
+    background: linear-gradient(135deg, #FEF3C7 0%, #FFFBEB 100%);
+    border: 1.5px solid #F59E0B;
+    border-radius: 14px;
+    padding: 9px 11px;
+    margin-bottom: 14px;
+    text-align: left;
+    color: #1E293B;
+    box-sizing: border-box;
+}
+.preview-tips-box.hidden {
+    display: none;
+}
+.preview-tips-heading {
+    font-size: 0.74rem;
+    font-weight: 900;
+    color: #9A3412;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 5px;
     display: flex;
     align-items: center;
-    gap: 6px;
-    background: #FFF;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-weight: bold;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
-    font-size: 0.9rem;
+    gap: 5px;
+}
+.preview-tip-line {
+    font-size: 0.76rem;
+    line-height: 1.32;
+    color: #1F2937;
+    margin: 3px 0;
+    font-weight: 600;
+}
+.preview-tip-line strong {
+    color: #9A3412;
+}
+/* Signal visuel sur la grille : Sachet Garba prêt à combiner avec une tuile spéciale ou un 2e Sachet */
+.tile.sachet-combo-ready {
+    box-shadow: 0 0 0 2.5px #FACC15, 0 0 14px rgba(250, 204, 21, 0.95), inset 0 0 8px rgba(255, 255, 255, 0.5) !important;
+    animation: sachetComboPulse 0.95s ease-in-out infinite alternate !important;
+}
+.tile.sachet-combo-ready::after {
+    content: '✨';
+    position: absolute;
+    top: -4px;
+    right: -3px;
+    font-size: 0.68rem;
+    line-height: 1;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+}
+@keyframes sachetComboPulse {
+    from { transform: scale(0.97); }
+    to { transform: scale(1.05); }
 }
 .preview-info-row {
     display: flex;
@@ -5227,32 +5301,46 @@ body.game-paused #game-board {
     position: absolute;
     left: 0;
     bottom: 0;
-    width: 24%;
+    width: 22%;
     height: 16%;
     z-index: 2;
-    border-top-right-radius: 36px;
-    background: linear-gradient(90deg, rgba(2, 132, 199, 0.86) 0%, rgba(14, 165, 233, 0.72) 72%, rgba(186, 230, 253, 0.88) 100%);
-    border-top: 2.5px solid rgba(224, 242, 254, 0.92);
-    border-right: 2.5px solid rgba(224, 242, 254, 0.85);
-    box-shadow: 0 -4px 16px rgba(56, 189, 248, 0.65);
+    border-top-right-radius: 28px;
+    background: linear-gradient(90deg, rgba(2, 132, 199, 0.9) 0%, rgba(14, 165, 233, 0.78) 72%, rgba(125, 211, 252, 0.86) 100%);
+    box-shadow: 0 -4px 16px rgba(56, 189, 248, 0.68), inset 0 6px 10px rgba(224, 242, 254, 0.35);
     animation: caveWaterSurge 1.05s ease-in-out infinite alternate;
     pointer-events: none;
+    overflow: visible;
 }
 
 .rescue-cave-lava {
     position: absolute;
     left: 0;
     bottom: 0;
-    width: 24%;
+    width: 22%;
     height: 16%;
     z-index: 2;
-    border-top-right-radius: 34px;
-    background: linear-gradient(90deg, rgba(153, 27, 27, 0.92) 0%, rgba(234, 88, 12, 0.86) 68%, rgba(254, 240, 138, 0.92) 100%);
-    border-top: 2.5px solid #FEF08A;
-    border-right: 2.5px solid #FDBA74;
-    box-shadow: 0 -6px 20px rgba(249, 115, 22, 0.85);
+    border-top-right-radius: 26px;
+    background: linear-gradient(90deg, rgba(153, 27, 27, 0.94) 0%, rgba(234, 88, 12, 0.88) 68%, rgba(251, 146, 60, 0.92) 100%);
+    box-shadow: 0 -6px 20px rgba(249, 115, 22, 0.85), inset 0 6px 10px rgba(254, 240, 138, 0.45);
     animation: caveLavaGlow 0.85s ease-in-out infinite alternate;
     pointer-events: none;
+    overflow: visible;
+}
+
+.hazard-wave-crest {
+    position: absolute;
+    left: 0;
+    top: -9px;
+    width: 100%;
+    height: 11px;
+    display: block;
+    pointer-events: none;
+    animation: waveCrestRoll 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes waveCrestRoll {
+    from { transform: translateX(-2px) scaleY(0.88); }
+    to { transform: translateX(3px) scaleY(1.18); }
 }
 
 @keyframes caveWaterSurge {
@@ -5342,29 +5430,35 @@ body.game-paused #game-board {
     gap: 1.5px;
     padding: 2px;
     border-radius: 5px;
-    background: rgba(15, 23, 42, 0.6);
+    background: rgba(15, 23, 42, 0.65);
     box-shadow: 0 3px 8px rgba(0, 0, 0, 0.78);
+    transition: transform 0.16s ease;
+}
+
+.labyrinth-brick-wall.is-active-wall {
+    box-shadow: 0 0 11px rgba(250, 204, 21, 0.75), 0 3px 8px rgba(0, 0, 0, 0.82);
 }
 
 .labyrinth-brick-wall.is-cracked {
-    box-shadow: 0 0 10px rgba(250, 204, 21, 0.65), 0 3px 8px rgba(0, 0, 0, 0.78);
+    box-shadow: 0 0 12px rgba(249, 115, 22, 0.85), 0 3px 8px rgba(0, 0, 0, 0.78);
 }
 
 .labyrinth-wall-badge {
     position: absolute;
-    top: -12px;
+    top: -11px;
     left: 50%;
     transform: translateX(-50%);
     background: #0F172A;
     color: #FDE047;
     border: 1.2px solid #FDE047;
     border-radius: 999px;
-    font-size: 0.56rem;
+    font-size: 0.52rem;
     font-weight: 900;
-    padding: 0 5px;
-    line-height: 1.35;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.75);
+    padding: 0 4.5px;
+    line-height: 1.3;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
     white-space: nowrap;
+    z-index: 3;
 }
 
 .labyrinth-brick-row {
@@ -5374,11 +5468,11 @@ body.game-paused #game-board {
 
 .labyrinth-brick {
     display: block;
-    width: 14px;
-    height: 8px;
-    border-radius: 2.5px;
+    width: 11px;
+    height: 6px;
+    border-radius: 2px;
     border: 1px solid rgba(255, 255, 255, 0.45);
-    box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.35);
+    box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.35);
 }
 
 .labyrinth-brick.b-red { background: linear-gradient(145deg, #F87171, #B91C1C); }
@@ -5386,28 +5480,113 @@ body.game-paused #game-board {
 .labyrinth-brick.b-blue { background: linear-gradient(145deg, #60A5FA, #1D4ED8); }
 .labyrinth-brick.b-purple { background: linear-gradient(145deg, #C084FC, #7E22CE); }
 
+/* Variantes visuelles d'obstacles : Barricade Bois, Pierre taillée, Grille Verrouillée */
+.labyrinth-wood-plank {
+    width: 24px;
+    height: 6px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #B45309 0%, #78350F 100%);
+    border: 1px solid #FDE68A;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 3px;
+    box-sizing: border-box;
+}
+
+.labyrinth-wood-plank span {
+    width: 2.5px;
+    height: 2.5px;
+    border-radius: 50%;
+    background: #E2E8F0;
+}
+
+.labyrinth-stone-block {
+    display: block;
+    width: 11px;
+    height: 6.5px;
+    border-radius: 2px;
+    background: linear-gradient(145deg, #94A3B8, #475569);
+    border: 1px solid rgba(226, 232, 240, 0.55);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.3);
+}
+
+.labyrinth-gate-bars {
+    position: relative;
+    width: 24px;
+    height: 21px;
+    border-radius: 4px;
+    border: 1.5px solid #F59E0B;
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.92));
+    display: flex;
+    align-items: stretch;
+    justify-content: space-evenly;
+}
+
+.labyrinth-gate-bars span {
+    width: 2.5px;
+    background: linear-gradient(180deg, #FDE047, #B45309);
+}
+
+.labyrinth-gate-lock {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-style: normal;
+    font-size: 0.65rem;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.9));
+}
+
 /* Acteurs 3D pilotés à 60 FPS par requestAnimationFrame (AUCUNE transition CSS lente !) */
 .rescue-actor {
     position: absolute;
-    transform: translate(-50%, -95%);
+    transform: translate(calc(-50% + var(--dyn-x, 0px)), calc(-95% + var(--dyn-y, 0px)));
     z-index: 6;
     pointer-events: none;
-    will-change: left, top;
+    will-change: left, top, transform;
 }
 
 .rescue-actor.rescue-chef {
-    height: 31%;
+    height: 30%;
     z-index: 8;
 }
 
+.rescue-actor.rescue-chef.is-caught {
+    filter: saturate(1.25) brightness(1.08);
+    animation: chefCaughtRecoil 0.36s ease-out forwards;
+}
+
+@keyframes chefCaughtRecoil {
+    0% { transform: translate(-50%, -95%) rotate(0deg) scale(1); }
+    45% { transform: translate(-44%, -106%) rotate(16deg) scale(1.08); }
+    100% { transform: translate(-42%, -92%) rotate(22deg) scale(0.95); }
+}
+
 .rescue-actor.rescue-companion {
-    height: 29%;
+    height: 28%;
     z-index: 7;
 }
 
 .rescue-actor.rescue-pursuer {
-    height: 30%;
-    z-index: 7;
+    height: 29%;
+    z-index: 9;
+}
+
+.rescue-actor.rescue-pursuer.is-lunging {
+    filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.72));
+}
+
+.rescue-actor.rescue-pursuer.is-striking {
+    z-index: 12;
+    animation: pursuerStrikeBite 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes pursuerStrikeBite {
+    0% { transform: translate(-50%, -95%) scale(1); }
+    55% { transform: translate(-44%, -100%) scale(1.2); }
+    100% { transform: translate(-46%, -95%) scale(1.12); }
 }
 
 .rescue-actor.pursuer-boulder {

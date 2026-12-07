@@ -107,6 +107,32 @@
     return 1.0;
   }
 
+  function burst(x, y, color = '#ffd700', count = 18) {
+    ensureCanvas();
+    const safeCount = Math.max(4, Math.min(48, Math.round((count || 18) * getIntensityScale())));
+    const cx = Number.isFinite(x) ? x : width / 2;
+    const cy = Number.isFinite(y) ? y : height / 2;
+    const secondary = '#ffffff';
+    for (let i = 0; i < safeCount; i++) {
+      const angle = (Math.PI * 2 * i) / safeCount + (Math.random() - 0.5) * 0.45;
+      const speed = Math.random() * 6.2 + 2.0;
+      particles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.4,
+        size: Math.random() * 4.6 + 2.2,
+        color: i % 4 === 0 ? secondary : color,
+        alpha: 1,
+        decay: 0.024 + Math.random() * 0.02,
+        star: i % 3 === 0,
+        rot: Math.random() * Math.PI
+      });
+    }
+    rings.push({ x: cx, y: cy, r: 8, maxR: 54, color, alpha: 0.9, lineWidth: 4.5 });
+    wakeLoop();
+  }
+
   function burstTile(tileEl, ingredientId = 'default', intensity = 1) {
     const scale = intensity * getIntensityScale();
     const { x, y } = getElementCenter(tileEl);
@@ -374,6 +400,7 @@
   }
 
   window.DabaliVFX = {
+    burst,
     burstTile,
     burstBubbles,
     shockwave,

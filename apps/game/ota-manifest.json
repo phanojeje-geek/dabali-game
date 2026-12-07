@@ -1,11 +1,11 @@
 {
-  "version": "6.5.0",
+  "version": "6.6.0",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "Moteur 3D vivant 60 FPS (Chef & Apprentie sans téléportation), difficulté calibrée sur les tuiles cassées (45-72 briques) & 8 poursuivants 3D (Rocher, Crocodile, Guêpe, Lave, Tornade) !",
-  "releasedAt": "2026-12-06T23:31:53.556Z",
+  "notes": "Arrêt Hardcore garanti au contact du Chef, 6 obstacles échelonnés sans chevauchement, poursuite 3D réaliste, aperçu niveau responsive & guide Combos Spéciaux !",
+  "releasedAt": "2026-12-07T00:04:31.934Z",
   "fileCount": 66,
-  "totalBytes": 37091150,
+  "totalBytes": 37106116,
   "manifest": [
     {
       "file_name": "assets/alloco.png",
@@ -274,7 +274,7 @@
     },
     {
       "file_name": "creatures-engine.js",
-      "file_hash": "85befae9c63b64b127dbdad06b6444b1014a770388fd59663a0eb9964a175948",
+      "file_hash": "e617f01874b2b0530169f0d837eb0765ca35f73d300bbd4a116c649898882048",
       "download_url": "https://game.dabaligame.fun/creatures-engine.js"
     },
     {
@@ -284,7 +284,7 @@
     },
     {
       "file_name": "index.html",
-      "file_hash": "9d93c29a4190a842cf1108d5c60bbcbd18983b2bd2548b329930ed69e3e2e0e3",
+      "file_hash": "0a75b07ad383595428a2c3827269458259c613b276d16438e117810e3652eea6",
       "download_url": "https://game.dabaligame.fun/index.html"
     },
     {
@@ -304,12 +304,12 @@
     },
     {
       "file_name": "ota-version.json",
-      "file_hash": "8141ff6df5f1820413b0af88b05215d0293c87be622cbb6771fe772b15ab687b",
+      "file_hash": "98a3419a4e222558727b31f49c8b23854e64a2ef2ff63c2277d4863a756ea272",
       "download_url": "https://game.dabaligame.fun/ota-version.json"
     },
     {
       "file_name": "rescue-stage.js",
-      "file_hash": "cae75dcecaa466612640079d5ff2650b041c0162e5e02abf48ec2c939d49c98d",
+      "file_hash": "41953b066a92b1a553026b7dd2d44118822cfc914730bed3209873fc865cc516",
       "download_url": "https://game.dabaligame.fun/rescue-stage.js"
     },
     {
@@ -319,22 +319,22 @@
     },
     {
       "file_name": "script.js",
-      "file_hash": "fda23c0ad61a4bbf9d3332a93f5d946e7129da428eba1d2e80f5ca757f610d22",
+      "file_hash": "c268dd1e788a7049b3835572f1678b9ddae388e91942d6bfcb246795d4db3fdf",
       "download_url": "https://game.dabaligame.fun/script.js"
     },
     {
       "file_name": "style.css",
-      "file_hash": "889e7bccb19f08e174abcc00776d1c3047c4c77366b6a989779d9e9c7713f6a3",
+      "file_hash": "bf1a69eb95c765d671034ac75441c958129b96ba79b3094041c50d3e2adc21ac",
       "download_url": "https://game.dabaligame.fun/style.css"
     },
     {
       "file_name": "sw.js",
-      "file_hash": "b0e2034552e9e959c0a1fabf6595c88082a37f74a555f1aeecb5d6cd28bfa787",
+      "file_hash": "e764cc7be3856921cbd62536b7832cfa793a4c01e90ae2f49f4db1f54976e650",
       "download_url": "https://game.dabaligame.fun/sw.js"
     },
     {
       "file_name": "vfx-engine.js",
-      "file_hash": "8b7bf6c58e2d2e6f87a4ee841c8f02214f9f465bd35a1aae655f00cc477c141b",
+      "file_hash": "a82ea97f7aecb5dcf794ef4a6d42d23760fcea03022b0a61873d31e6400f278d",
       "download_url": "https://game.dabaligame.fun/vfx-engine.js"
     }
   ]
