@@ -10,7 +10,8 @@
     youpi: 'voice_youpi.mp3',
     gate: 'voice_gate.mp3',
     garba_royal: 'voice_garba_royal.mp3',
-    abidjan_fever: 'voice_abidjan_fever.mp3',
+    fever_male: '1.mp3',
+    fever_female: '2.mp3',
     // Actions & événements
     bon_dabali: 'voice_bon_dabali.mp3',
     super_combo: 'voice_super_combo.mp3',
@@ -254,18 +255,167 @@
   }
 
   // =========================================================================
-  // 3. LECTEUR VOICE PACK ELEVENLABS (PLUG & PLAY)
+  // 3. DÉTECTION INTELLIGENTE DU GENRE (1.mp3 Masculin / 2.mp3 Féminin)
+  // =========================================================================
+  const FEMALE_NAMES = new Set([
+    // Prénoms ivoiriens & ouest-africains féminins
+    'awa', 'aminata', 'amina', 'fatou', 'fatoumata', 'fatim', 'fatima', 'aya', 'akissi', 'adjoua',
+    'amenan', 'affoue', 'amoin', 'ahou', 'ablan', 'abiba', 'habiba', 'mariam', 'mariama', 'maimouna',
+    'kadiatou', 'kady', 'kadidja', 'khadija', 'salimata', 'salima', 'korotoumou', 'bintou', 'binta',
+    'rokia', 'rokiatou', 'djeneba', 'djenabou', 'oumou', 'fanta', 'assetou', 'sita', 'nafi', 'nafissatou',
+    'aissata', 'aissatou', 'aicha', 'ramatou', 'ramata', 'mariatou', 'safiatou', 'safi', 'hadja', 'hawa',
+    'nana', 'nadia', 'nadiatou', 'mamy', 'mamie', 'maman', 'tata', 'tante', 'mademoiselle', 'madame',
+    'adjara', 'adjaratou', 'karidja', 'karidjatou', 'alima', 'alimata', 'masseni', 'djamilatou', 'djamila',
+    'sanata', 'minata', 'saran', 'kany', 'kanny', 'bamba', 'ndeye', 'astou', 'coumba', 'khady', 'adja',
+    // Prénoms francophones & internationaux féminins
+    'marie', 'esther', 'grace', 'sarah', 'sara', 'ruth', 'raissa', 'nadege', 'prisca', 'priscille',
+    'cynthia', 'christelle', 'christine', 'natacha', 'melissa', 'ornella', 'jocelyne', 'edwige',
+    'tatiana', 'vanessa', 'jessica', 'sandrine', 'mireille', 'paule', 'pauline', 'laure', 'laurence',
+    'laura', 'ines', 'chloe', 'lea', 'emma', 'carine', 'karine', 'fabiola', 'linda', 'pamela',
+    'stephanie', 'elodie', 'aurore', 'clarisse', 'lydie', 'edith', 'solange', 'odette', 'sylvie',
+    'celine', 'aline', 'audrey', 'deborah', 'rebecca', 'naomi', 'naomie', 'eunice', 'elisabeth',
+    'elizabeth', 'benedicte', 'esperance', 'reine', 'princesse', 'princess', 'queen', 'lady', 'miss',
+    'fille', 'chouchou', 'bebe', 'angele', 'angelique', 'angela', 'anna', 'anne', 'annie', 'anita',
+    'brigitte', 'bernadette', 'beatrice', 'blanche', 'camille', 'carole', 'caroline', 'catherine',
+    'cecile', 'chantal', 'charlotte', 'claire', 'claudine', 'colette', 'corinne', 'danielle', 'delphine',
+    'denise', 'diane', 'dorothee', 'eliane', 'elise', 'emilie', 'estelle', 'evelyne', 'fabienne',
+    'fanny', 'florence', 'francine', 'francoise', 'gabrielle', 'genevieve', 'ghislaine', 'gisele',
+    'helene', 'henriette', 'hortense', 'irene', 'isabelle', 'jacqueline', 'jeanne', 'jennifer',
+    'joelle', 'josephine', 'josiane', 'judith', 'julie', 'julienne', 'juliette', 'justine', 'laetitia',
+    'leila', 'liliane', 'lise', 'louise', 'lucie', 'luce', 'madeleine', 'magali', 'manon', 'margaux',
+    'marguerite', 'marina', 'marine', 'marion', 'marlene', 'marthe', 'martine', 'mathilde', 'maud',
+    'melanie', 'michele', 'michelle', 'monique', 'muriel', 'myriam', 'nadine', 'nathalie', 'nicole',
+    'nina', 'noelle', 'noemie', 'oceane', 'olivia', 'ophelie', 'patricia', 'peggy', 'perrine',
+    'rachel', 'rachelle', 'regine', 'renee', 'romane', 'rose', 'rosalie', 'roseline', 'roxane',
+    'sabine', 'sabrina', 'salome', 'sandra', 'severine', 'simone', 'sofia', 'sonia', 'sophie',
+    'stella', 'suzanne', 'tania', 'therese', 'valerie', 'veronique', 'victoire', 'victoria',
+    'virginie', 'viviane', 'yasmina', 'yasmine', 'yolande', 'yvette', 'yvonne', 'zoe', 'diane',
+    'ariane', 'arielle', 'armelle', 'astrid', 'axelle', 'barbara', 'berenice', 'betty', 'bianca',
+    'candice', 'capucine', 'cassandra', 'celia', 'charlene', 'chiara', 'cindie', 'cindy', 'clemence',
+    'coline', 'constance', 'coralie', 'daphne', 'diana', 'doriane', 'elena', 'eleonore', 'elisa',
+    'elisa', 'elsa', 'emmanuelle', 'eva', 'eve', 'flore', 'gaelle', 'gloria', 'gwenaelle', 'hannah',
+    'heloise', 'ines', 'iris', 'jade', 'janine', 'jeannette', 'jeannine', 'johanna', 'joyce',
+    'karen', 'kelly', 'kim', 'lara', 'larissa', 'lauriane', 'lena', 'leonie', 'leslie', 'lina',
+    'lisa', 'lola', 'lou', 'louna', 'lucile', 'lydia', 'maeva', 'magalie', 'maelys', 'manuela',
+    'marcela', 'margot', 'marianne', 'marjolaine', 'maryline', 'maryse', 'maureen', 'maylis',
+    'megan', 'megane', 'melina', 'meline', 'melodie', 'morgane', 'mylene', 'naima', 'nancy',
+    'nawel', 'nelly', 'nora', 'norah', 'odille', 'odile', 'orlane', 'paola', 'pascale', 'penelope',
+    'priscilla', 'raphaelle', 'romaine', 'roselyne', 'samira', 'sana', 'sharon', 'sheila', 'shirley',
+    'sidonie', 'solene', 'soraya', 'stacy', 'stella', 'tessa', 'tiffany', 'valentine', 'wendy', 'zahra'
+  ]);
+
+  const MALE_NAMES = new Set([
+    // Prénoms ivoiriens & ouest-africains masculins
+    'kevin', 'keke', 'stephane', 'phano', 'koffi', 'kouassi', 'yao', 'kouadio', 'konan', 'kouame',
+    'nguessan', 'brou', 'aka', 'akpa', 'gnagne', 'gbagbo', 'soro', 'ouattara', 'bakayoko', 'kone',
+    'coulibaly', 'diallo', 'traore', 'toure', 'bamba', 'cisse', 'fofana', 'keita', 'kamara', 'camara',
+    'ibrahim', 'ibrahima', 'moussa', 'mamadou', 'seydou', 'issa', 'aboubacar', 'abou', 'bakary',
+    'dramane', 'adama', 'souleymane', 'abdoulaye', 'abdoul', 'lacina', 'lassina', 'ousmane', 'ismael',
+    'mohamed', 'mohammed', 'tidiane', 'amadou', 'cheick', 'cheikh', 'karim', 'yacouba', 'daouda',
+    'sekou', 'harouna', 'salif', 'salifou', 'alassane', 'lassana', 'madou', 'siaka', 'boubacar',
+    'bouba', 'modibo', 'mahamadou', 'moustapha', 'mustapha', 'hamadou', 'hamidou', 'idrissa', 'idris',
+    'zakaria', 'soumaila', 'noumory', 'tiemoko', 'kader', 'abdel', 'ali', 'aliou', 'pape', 'papa',
+    // Prénoms francophones & internationaux masculins
+    'jean', 'serge', 'franck', 'frank', 'patrick', 'eric', 'arnaud', 'fabrice', 'rodrigue',
+    'wilfried', 'landry', 'cedric', 'thierry', 'didier', 'olivier', 'yves', 'marc', 'luc', 'paul',
+    'pierre', 'david', 'samuel', 'daniel', 'emmanuel', 'junior', 'ange', 'boris', 'brice',
+    'christian', 'cyrille', 'cyril', 'hermann', 'hugues', 'joel', 'jonathan', 'julien', 'laurent',
+    'loic', 'mathieu', 'matthieu', 'maxime', 'michael', 'mickael', 'michel', 'nicolas', 'pascal',
+    'quentin', 'raphael', 'romain', 'sebastien', 'sylvain', 'thomas', 'ulrich', 'valentin', 'vincent',
+    'xavier', 'yannick', 'yann', 'alain', 'alex', 'alexandre', 'alexis', 'andre', 'anthony', 'antoine',
+    'armand', 'arthur', 'augustin', 'aurelien', 'axel', 'baptiste', 'bastien', 'benjamin', 'benoit',
+    'bernard', 'bertrand', 'bruno', 'charles', 'christophe', 'claude', 'clement', 'damien', 'denis',
+    'dimitri', 'dylan', 'edouard', 'elias', 'elijah', 'enzo', 'etienne', 'ezra', 'fabien', 'felix',
+    'florent', 'florian', 'francois', 'frederic', 'gabriel', 'gael', 'gauthier', 'geoffrey', 'georges',
+    'gerald', 'gerard', 'ghislain', 'gilbert', 'gilles', 'gregoire', 'gregory', 'guillaume', 'guy',
+    'henri', 'herve', 'hugo', 'ivan', 'jacques', 'jeremie', 'jeremy', 'jerome', 'johan', 'jordan',
+    'jose', 'joseph', 'joshua', 'jules', 'justin', 'karl', 'ken', 'kenneth', 'leo', 'leon', 'leonard',
+    'lionel', 'louis', 'luca', 'lucas', 'ludovic', 'manuel', 'marcel', 'martial', 'martin', 'mateo',
+    'matteo', 'maurice', 'max', 'mehdi', 'mika', 'nathan', 'noa', 'noah', 'noel', 'omar', 'oscar',
+    'patrice', 'philippe', 'raymond', 'regis', 'remi', 'remy', 'renaud', 'rene', 'richard', 'robert',
+    'robin', 'roger', 'roland', 'sacha', 'samir', 'simon', 'stephan', 'steve', 'steven', 'theo',
+    'theophile', 'thibault', 'timothee', 'tony', 'tristan', 'victor', 'william', 'willy', 'yanis',
+    'yohann', 'youssef', 'boss', 'chef', 'king', 'garcon', 'tonton', 'roi', 'prince', 'baba', 'kaka'
+  ]);
+
+  function normalizeNameToken(raw) {
+    if (!raw || typeof raw !== 'string') return '';
+    const cleaned = raw
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z\s'-]/g, ' ')
+      .trim();
+    if (!cleaned) return '';
+    return cleaned.split(/[\s'-]+/)[0] || '';
+  }
+
+  const NEUTRAL_PREFIXES = new Set(['chef', 'boss', 'dj', 'mc', 'dr', 'el', 'le', 'la', 'the', 'super', 'pro']);
+
+  function detectPlayerGender(rawName) {
+    const fullTokens = String(rawName || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z\s'-]/g, ' ')
+      .trim()
+      .split(/[\s'-]+/)
+      .filter(Boolean);
+
+    if (fullTokens.length === 0) return 'male';
+
+    // Priorité 1 : chercher un prénom féminin ou masculin non-titre (gère "Chef Fatoumata", "Marie-Laure", "Boss Aminata")
+    for (let i = 0; i < fullTokens.length; i++) {
+      const tok = fullTokens[i];
+      if (NEUTRAL_PREFIXES.has(tok) && fullTokens.length > 1) continue;
+      if (FEMALE_NAMES.has(tok)) return 'female';
+      if (MALE_NAMES.has(tok)) return 'male';
+    }
+
+    // Priorité 2 : heuristique sur le premier token significatif (terminaisons féminines ivoiriennes & francophones)
+    const primary = fullTokens.find(t => !NEUTRAL_PREFIXES.has(t)) || fullTokens[0];
+    if (
+      primary.length >= 4 &&
+      /(atou|etou|aissa|ette|elle|ienne|ine|euse|anne|line|tine|oise|ice|ia|ya|na|la|ra|sa|ta|wa|da)$/.test(primary)
+    ) {
+      return 'female';
+    }
+    return 'male';
+  }
+
+  function getCurrentPlayerName() {
+    try {
+      if (typeof playerName === 'string' && playerName.trim()) return playerName.trim();
+      if (typeof localStorage !== 'undefined') {
+        const stored = localStorage.getItem('dabali_player_name');
+        if (stored && stored.trim()) return stored.trim();
+      }
+    } catch (_) {}
+    return '';
+  }
+
+  function resolveVoiceKey(key, customName) {
+    if (key === 'abidjan_fever') {
+      const nameToCheck = typeof customName === 'string' ? customName : getCurrentPlayerName();
+      return detectPlayerGender(nameToCheck) === 'female' ? 'fever_female' : 'fever_male';
+    }
+    return key;
+  }
+
+  // =========================================================================
+  // 4. LECTEUR VOICE PACK ELEVENLABS (PLUG & PLAY)
   // =========================================================================
   function playVoice(key, { force = false } = {}) {
     if (window.DABALI_RUNTIME_FX && window.DABALI_RUNTIME_FX.voicesEnabled === false) return;
     const vol = getVol();
-    if (vol <= 0 || !VOICE_MAP[key]) return;
+    const resolvedKey = resolveVoiceKey(key);
+    if (vol <= 0 || !VOICE_MAP[resolvedKey]) return;
 
     // Anti-chevauchement : évite 2 voix superposées en moins de 950 ms
     const nowMs = Date.now();
     if (!force && nowMs - lastVoiceAt < 950) return;
 
-    const cached = voiceCache.get(key);
+    const cached = voiceCache.get(resolvedKey);
     if (cached === false) return; // Fichier MP3 pas encore ajouté par le créateur
 
     lastVoiceAt = nowMs;
@@ -288,17 +438,17 @@
       return;
     }
 
-    const src = `${VOICE_BASE}${VOICE_MAP[key]}`;
+    const src = `${VOICE_BASE}${VOICE_MAP[resolvedKey]}`;
     const audio = new Audio();
     audio.preload = 'auto';
     audio.oncanplaythrough = () => {
-      if (!voiceCache.has(key)) {
-        voiceCache.set(key, audio);
+      if (!voiceCache.has(resolvedKey)) {
+        voiceCache.set(resolvedKey, audio);
         triggerAudio(audio);
       }
     };
     audio.onerror = () => {
-      voiceCache.set(key, false);
+      voiceCache.set(resolvedKey, false);
     };
     audio.src = src;
   }
@@ -322,6 +472,8 @@
 
   window.DabaliAudioPro = {
     VOICE_MAP,
+    detectPlayerGender,
+    resolveVoiceKey,
     playDjembe,
     playDjembeRoll,
     playBalafonNote,

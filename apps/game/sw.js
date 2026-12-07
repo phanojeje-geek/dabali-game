@@ -1,7 +1,7 @@
 // Dabali Game v3 — Service Worker 100% Offline-First (dédié uniquement à la PWA Jeu)
-const STATIC_CACHE = 'dabali-static-v66';
-const MEDIA_CACHE = 'dabali-media-v66';
-const API_CACHE = 'dabali-api-v66';
+const STATIC_CACHE = 'dabali-static-v67';
+const MEDIA_CACHE = 'dabali-media-v67';
+const API_CACHE = 'dabali-api-v67';
 
 const CORE_ASSETS = [
   '/',
@@ -48,7 +48,8 @@ const CORE_ASSETS = [
   '/assets/audio/voices/voice_doux_de.mp3',
   '/assets/audio/voices/voice_gate.mp3',
   '/assets/audio/voices/voice_garba_royal.mp3',
-  '/assets/audio/voices/voice_abidjan_fever.mp3',
+  '/assets/audio/voices/1.mp3',
+  '/assets/audio/voices/2.mp3',
   '/assets/audio/voices/voice_bon_dabali.mp3',
   '/assets/audio/voices/voice_super_combo.mp3',
   '/assets/audio/voices/voice_victoire.mp3',

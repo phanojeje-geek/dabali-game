@@ -24,14 +24,17 @@
         { p: 100, x: 91, y: 26, dir: 1 }   // Sortie dans la lumière !
     ];
 
-    // 6 obstacles distincts échelonnés en quinconce sur les 3 étages (0 chevauchement !)
+    // 9 obstacles distincts échelonnés en quinconce sur les 3 couloirs (3 par étage, 0 chevauchement !)
     const WALL_SLOTS = [
-        { id: 0, floor: 1, kind: 'bricks', x: 50, y: 89, startChefP: 21, stopChefP: 23.5 },
-        { id: 1, floor: 1, kind: 'wood',   x: 71, y: 89, startChefP: 30, stopChefP: 33 },
-        { id: 2, floor: 2, kind: 'stone',  x: 61, y: 61, startChefP: 49, stopChefP: 52 },
-        { id: 3, floor: 2, kind: 'bricks', x: 34, y: 61, startChefP: 58, stopChefP: 61 },
-        { id: 4, floor: 3, kind: 'wood',   x: 42, y: 33, startChefP: 79, stopChefP: 82 },
-        { id: 5, floor: 3, kind: 'gate',   x: 69, y: 33, startChefP: 86, stopChefP: 89.5 }
+        { id: 0, floor: 1, kind: 'bricks', x: 43, y: 89, startChefP: 18,   stopChefP: 20 },
+        { id: 1, floor: 1, kind: 'wood',   x: 58, y: 89, startChefP: 24.5, stopChefP: 26.5 },
+        { id: 2, floor: 1, kind: 'stone',  x: 73, y: 89, startChefP: 31,   stopChefP: 33 },
+        { id: 3, floor: 2, kind: 'stone',  x: 70, y: 61, startChefP: 47.5, stopChefP: 49.5 },
+        { id: 4, floor: 2, kind: 'bricks', x: 51, y: 61, startChefP: 54,   stopChefP: 56 },
+        { id: 5, floor: 2, kind: 'wood',   x: 32, y: 61, startChefP: 60.5, stopChefP: 62.5 },
+        { id: 6, floor: 3, kind: 'bricks', x: 32, y: 33, startChefP: 77,   stopChefP: 79 },
+        { id: 7, floor: 3, kind: 'stone',  x: 52, y: 33, startChefP: 82.5, stopChefP: 84.5 },
+        { id: 8, floor: 3, kind: 'gate',   x: 71, y: 33, startChefP: 87.5, stopChefP: 90 }
     ];
 
     // Décalage visuel entre le centre du sprite et sa tête/bord avant (pour éviter le recouvrement)
@@ -44,18 +47,18 @@
         tornado: 2.0
     };
 
-    // 8 niveaux de sauvetage calibrés (45 -> 72 tuiles réparties sur 6 obstacles)
+    // 8 niveaux de sauvetage ENDURANCE calibrés (90 -> 145 briques réparties sur 9 obstacles / 3 couloirs !)
     const RESCUE_LEVELS = {
         5: {
             mode: 'flood_snake',
             pursuerType: 'snake',
             hazard: 'water',
             title: 'SAUVEZ LE CHEF : CRUE & PYTHON 3D !',
-            caughtMessage: 'La crue et le Python 3D ont rattrapé le Chef dans la caverne ! Enchaîne vite les combos pour briser les 6 obstacles !',
-            wallHp: [6, 7, 8, 8, 8, 8], // 45 briques
-            speedPerSec: 0.88,
+            caughtMessage: 'La crue et le Python 3D ont rattrapé le Chef dans le labyrinthe ! Enchaîne les combos pour briser les 9 obstacles !',
+            wallHp: [8, 9, 10, 10, 10, 10, 11, 11, 11], // 90 briques
+            speedPerSec: 0.72,
             hasCompanion: false,
-            rewardPts: 500,
+            rewardPts: 600,
             bonusTime: 20,
             bonusMoves: 3,
             bonusSpecials: 2
@@ -65,11 +68,11 @@
             pursuerType: 'boulder',
             hazard: 'none',
             title: 'SAUVEZ LE CHEF : ROCHER GÉANT 3D !',
-            caughtMessage: 'Le Rocher Géant 3D a écrasé le Chef dans la galerie ! Casse les tuiles plus vite pour libérer les 6 passages !',
-            wallHp: [7, 8, 8, 8, 8, 9], // 48 briques
-            speedPerSec: 0.94,
+            caughtMessage: 'Le Rocher Géant 3D a écrasé le Chef dans la galerie ! Casse les tuiles plus vite pour libérer les 9 passages !',
+            wallHp: [9, 10, 10, 11, 11, 11, 12, 12, 12], // 98 briques
+            speedPerSec: 0.77,
             hasCompanion: false,
-            rewardPts: 550,
+            rewardPts: 650,
             bonusTime: 20,
             bonusMoves: 3,
             bonusSpecials: 2
@@ -80,10 +83,10 @@
             hazard: 'water',
             title: 'SAUVEZ LE CHEF : CROCODILE 3D !',
             caughtMessage: 'Le Crocodile 3D de la lagune a attrapé le Chef ! Enchaîne les combos pour le repousser !',
-            wallHp: [7, 8, 9, 9, 9, 10], // 52 briques
-            speedPerSec: 1.00,
+            wallHp: [10, 11, 11, 12, 12, 12, 12, 13, 13], // 106 briques
+            speedPerSec: 0.82,
             hasCompanion: false,
-            rewardPts: 600,
+            rewardPts: 700,
             bonusTime: 22,
             bonusMoves: 3,
             bonusSpecials: 2
@@ -94,10 +97,10 @@
             hazard: 'water',
             title: 'SAUVEZ LE DUO : MARÉE & CRABE 3D !',
             caughtMessage: 'La marée et le Crabe Géant 3D ont rattrapé le Chef et son apprentie !',
-            wallHp: [8, 9, 9, 10, 10, 10], // 56 briques
-            speedPerSec: 1.05,
+            wallHp: [11, 12, 12, 12, 13, 13, 13, 14, 14], // 114 briques
+            speedPerSec: 0.86,
             hasCompanion: true,
-            rewardPts: 650,
+            rewardPts: 750,
             bonusTime: 22,
             bonusMoves: 3,
             bonusSpecials: 2
@@ -108,10 +111,10 @@
             hazard: 'none',
             title: 'SAUVEZ LE DUO : GUÊPE GÉANTE 3D !',
             caughtMessage: 'La Guêpe Géante 3D a rattrapé le duo dans le labyrinthe !',
-            wallHp: [9, 10, 10, 10, 10, 11], // 60 briques
-            speedPerSec: 1.10,
+            wallHp: [12, 13, 13, 13, 14, 14, 14, 14, 15], // 122 briques
+            speedPerSec: 0.90,
             hasCompanion: true,
-            rewardPts: 700,
+            rewardPts: 800,
             bonusTime: 22,
             bonusMoves: 3,
             bonusSpecials: 3
@@ -122,10 +125,10 @@
             hazard: 'lava',
             title: 'SAUVEZ LE DUO : LAVE & SERPENT DE FEU !',
             caughtMessage: 'La coulée de lave et le Serpent de Feu ont englouti le Chef et son apprentie !',
-            wallHp: [9, 10, 11, 11, 11, 12], // 64 briques
-            speedPerSec: 1.15,
+            wallHp: [13, 14, 14, 14, 14, 15, 15, 15, 16], // 130 briques
+            speedPerSec: 0.94,
             hasCompanion: true,
-            rewardPts: 750,
+            rewardPts: 850,
             bonusTime: 24,
             bonusMoves: 3,
             bonusSpecials: 3
@@ -136,10 +139,10 @@
             hazard: 'none',
             title: 'SAUVEZ LE DUO : TORNADE ÉLECTRIQUE !',
             caughtMessage: 'La Tornade Électrique 3D a aspiré le duo avant la sortie !',
-            wallHp: [10, 11, 11, 11, 11, 12], // 66 briques
-            speedPerSec: 1.20,
+            wallHp: [14, 14, 15, 15, 15, 15, 16, 16, 16], // 136 briques
+            speedPerSec: 0.98,
             hasCompanion: true,
-            rewardPts: 800,
+            rewardPts: 900,
             bonusTime: 24,
             bonusMoves: 3,
             bonusSpecials: 3
@@ -150,10 +153,10 @@
             hazard: 'water',
             title: 'SAUVEZ LE DUO : TSUNAMI & PYTHON ROYAL !',
             caughtMessage: 'Le Tsunami et le Python Royal ont rattrapé le duo juste avant la sortie !',
-            wallHp: [11, 12, 12, 12, 12, 13], // 72 briques
-            speedPerSec: 1.28,
+            wallHp: [15, 15, 16, 16, 16, 16, 17, 17, 17], // 145 briques
+            speedPerSec: 1.04,
             hasCompanion: true,
-            rewardPts: 900,
+            rewardPts: 1000,
             bonusTime: 25,
             bonusMoves: 4,
             bonusSpecials: 3
@@ -252,7 +255,7 @@
     }
 
     function computeTargetChefP() {
-        if (!state) return 21;
+        if (!state) return 18;
         if (state.saved || state.escaping) return 99;
         const activeIdx = getActiveWallIndex();
         if (activeIdx === -1) return 99;
@@ -266,7 +269,7 @@
         if (hp <= 0) return '';
         const slot = WALL_SLOTS[wallIdx];
         const ratio = hp / Math.max(1, maxHp);
-        const rows = Math.max(1, Math.min(3, Math.ceil(ratio * 3)));
+        const rows = Math.max(1, Math.min(4, Math.ceil(ratio * 4)));
         const crackedClass = ratio <= 0.45 ? ' is-cracked' : '';
         const activeClass = wallIdx === getActiveWallIndex() ? ' is-active-wall' : '';
 
@@ -350,7 +353,7 @@
             stageEl.innerHTML = `
                 <div class="rescue-diorama-header">
                     <span class="rescue-title-pill" id="rescue-hdr-title">${state.cfg.title}</span>
-                    <span class="rescue-counter" id="rescue-hdr-count">🧱 ${getRemainingObstaclesCount()}/6 • ${getTotalBricksLeft()}</span>
+                    <span class="rescue-counter" id="rescue-hdr-count">🧱 ${getRemainingObstaclesCount()}/${state.walls.length} • ${getTotalBricksLeft()}</span>
                 </div>
                 <div class="rescue-cave-viewport" id="rescue-cave-viewport">
                     <div class="rescue-cave-bg"></div>
@@ -400,7 +403,7 @@
         if (dom.hdrCount) {
             dom.hdrCount.textContent = (state.saved || state.escaping)
                 ? 'SORTIE 🏆'
-                : `🧱 ${obsLeft}/6 • ${bricksLeft}`;
+                : `🧱 ${obsLeft}/${state.walls.length} • ${bricksLeft}`;
         }
         if (dom.walls) {
             let html = '';
@@ -818,8 +821,8 @@
             ? destroyedCells.length
             : 3;
         const base = Math.max(3, rawTiles);
-        if (usedSuperCombo) return Math.round(base * 1.7);
-        if (comboCount >= 2 || rawTiles >= 5) return Math.round(base * 1.35);
+        if (usedSuperCombo) return Math.round(base * 1.45);
+        if (comboCount >= 2 || rawTiles >= 5) return Math.round(base * 1.2);
         return base;
     }
 
@@ -841,10 +844,10 @@
                 level: lvl,
                 cfg,
                 walls: [...cfg.wallHp],
-                visualChefP: 21,
-                targetChefP: 21,
-                chefP: 21,
-                pursuerP: 1,
+                visualChefP: 18,
+                targetChefP: 18,
+                chefP: 18,
+                pursuerP: 0.5,
                 elapsedSec: 0,
                 boulderAngle: 0,
                 chefDustAccum: 0,
@@ -887,8 +890,8 @@
 
                 // Les combos repoussent brièvement le poursuivant !
                 if (usedSuperCombo || comboCount >= 2) {
-                    const pushBack = usedSuperCombo ? 7.5 : 4.2;
-                    state.pursuerP = Math.max(1, state.pursuerP - pushBack);
+                    const pushBack = usedSuperCombo ? 5.5 : 3.0;
+                    state.pursuerP = Math.max(0.5, state.pursuerP - pushBack);
                 }
 
                 renderWallsAndCounter();

@@ -1867,13 +1867,13 @@ const LEVELS = [
     { id: 11, moves: 30, goals: { attieke: 50 }, obstacles: { count: 15 } },
     { id: 12, moves: 35, goals: { poisson: 30, huile: 30 }, obstacles: { count: 16 } },
     { id: 13, moves: 40, goals: { tomate: 20, oignon: 20, piment: 20, maggi: 20 }, obstacles: { count: 18 } },
-    { id: 14, moves: 25, goals: { attieke: 15, poisson: 15 }, obstacles: { count: 20 } },
+    { id: 14, moves: 25, goals: { attieke: 15, poisson: 15 }, obstacles: { count: 14 } },
     { id: 15, moves: 45, goals: { huile: 40, maggi: 40 }, obstacles: { count: 15 } },
 
     { id: 16, moves: 35, goals: { attieke: 30, poisson: 30, piment: 30 }, obstacles: { count: 20 } },
-    { id: 17, moves: 40, goals: { tomate: 50 }, obstacles: { count: 22 } },
+    { id: 17, moves: 40, goals: { tomate: 50 }, obstacles: { count: 16 } },
     { id: 18, moves: 30, goals: { maggi: 10, huile: 10, piment: 10, oignon: 10, tomate: 10, attieke: 10, poisson: 10 }, obstacles: { count: 10 } },
-    { id: 19, moves: 50, goals: { attieke: 40, poisson: 40, huile: 40 }, obstacles: { count: 24 } },
+    { id: 19, moves: 50, goals: { attieke: 40, poisson: 40, huile: 40 }, obstacles: { count: 16 } },
     { id: 20, moves: 60, goals: { attieke: 100, poisson: 100 }, obstacles: { count: 5 } },
 
     { id: 21, moves: 30, goals: { attieke: 25, poisson: 25, maggi: 15 }, obstacles: { count: 10 } },
@@ -1885,7 +1885,7 @@ const LEVELS = [
     { id: 27, moves: 35, goals: { attieke: 35, poisson: 35, huile: 25 }, obstacles: { count: 18 } },
     { id: 28, moves: 37, goals: { maggi: 30, piment: 30, oignon: 20 }, obstacles: { count: 20 } },
     { id: 29, moves: 40, goals: { attieke: 45, poisson: 45 }, obstacles: { count: 20 } },
-    { id: 30, moves: 42, goals: { huile: 35, maggi: 35, tomate: 30 }, obstacles: { count: 22 } },
+    { id: 30, moves: 42, goals: { huile: 35, maggi: 35, tomate: 30 }, obstacles: { count: 14 } },
 
     { id: 31, moves: 34, goals: { attieke: 40, poisson: 30, piment: 30 }, obstacles: { count: 22 } },
     { id: 32, moves: 36, goals: { tomate: 35, oignon: 35 }, obstacles: { count: 22 } },
@@ -3310,19 +3310,21 @@ function updateTileSize() {
             return;
         }
         
-        const headerHeight = headerEl ? headerEl.offsetHeight : 60;
-        const footerHeight = footerGoalsEl ? footerGoalsEl.offsetHeight : 60;
-        const boostersEl = document.querySelector('.boosters-container');
-        const boostersHeight = boostersEl ? boostersEl.offsetHeight : 58;
+        const headerHeight = headerEl ? (headerEl.offsetHeight + 8) : 68;
+        const footerEl = document.getElementById('footer');
+        const footerTotalHeight = footerEl && footerEl.offsetHeight > 40
+            ? footerEl.offsetHeight
+            : ((footerGoalsEl ? footerGoalsEl.offsetHeight : 54) + 64);
         const dioramaEl = document.getElementById('rescue-diorama-stage') || document.getElementById('creature-stage-banner');
         const dioramaHeight = dioramaEl ? (dioramaEl.offsetHeight + 8) : 0;
         
         const containerWidth = gameContainerEl.clientWidth || window.innerWidth;
-        // Libère exactement l'espace nécessaire pour le grand Diorama Labyrinthe 3D + grille 8x8 + objectifs + boosters !
-        const containerHeight = (window.innerHeight - headerHeight - footerHeight - boostersHeight - dioramaHeight - 24) || 320;
+        const viewportHeight = gameContainerEl.clientHeight || window.innerHeight;
+        // Mesure réelle du footer complet (objectifs + boosters + safe-area) pour que les boosters ne soient JAMAIS coupés !
+        const containerHeight = (viewportHeight - headerHeight - footerTotalHeight - dioramaHeight - 30) || 260;
         
-        const availableWidth = Math.max(240, containerWidth - 24);
-        const availableHeight = Math.max(220, containerHeight);
+        const availableWidth = Math.max(220, containerWidth - 24);
+        const availableHeight = Math.max(204, containerHeight);
         
         const gridGap = 4; // Fixed gap
         const totalGaps = gridGap * (GRID_SIZE - 1);
@@ -3330,7 +3332,7 @@ function updateTileSize() {
         // Calculate max square size that fits
         const base = Math.min(availableWidth, availableHeight);
         const raw = Math.floor((base - totalGaps) / GRID_SIZE);
-        const clamped = Math.max(26, Math.min(60, raw));
+        const clamped = Math.max(22, Math.min(60, raw));
         
         if (!isNaN(clamped)) {
             cachedTileSize = clamped;
@@ -3895,8 +3897,9 @@ function openLevelPreview(lvlNum, quartier, stars) {
 
         if (hasRescue) {
             const rCfg = window.DabaliRescue.getConfigForLevel(lvlNum);
-            const totalBricks = rCfg ? rCfg.wallHp.reduce((a, b) => a + b, 0) : 45;
-            tips.push(`🏃‍♂️ <strong>Mission Sauvetage :</strong> Casse les tuiles pour briser les <strong>6 obstacles (${totalBricks} briques)</strong> avant que le danger n'attrape le Chef !`);
+            const obsCount = rCfg ? rCfg.wallHp.length : 9;
+            const totalBricks = rCfg ? rCfg.wallHp.reduce((a, b) => a + b, 0) : 90;
+            tips.push(`🏃‍♂️ <strong>Mission Sauvetage :</strong> Casse les tuiles pour briser les <strong>${obsCount} obstacles (${totalBricks} briques)</strong> avant que le danger n'attrape le Chef !`);
         } else if (hasZumaBoss) {
             tips.push(`🐢 <strong>Boss Tortue 3D :</strong> Fais des matchs collés à la Tortue pour l'étourdir et gagner des coups bonus !`);
         }
@@ -4988,13 +4991,22 @@ function createGrid(obstacleCount = 0) {
             });
         } else {
             let placed = 0;
+            let rockCount = 0;
             let safety = 0;
             while (placed < obstacleCount && safety < 1000) {
                 safety++;
                 const r = Math.floor(Math.random() * GRID_SIZE);
                 const c = Math.floor(Math.random() * GRID_SIZE);
                 if (grid[r] && grid[r][c] && !isObstacleId(grid[r][c].type.id)) {
-                    const obstacleType = getRandomObstacleForLevel(level);
+                    let obstacleType = getRandomObstacleForLevel(level);
+                    // Plafonner les Roches indestructibles à 3 max par plateau pour éviter les blocages !
+                    if (obstacleType.id === 'rock') {
+                        if (rockCount >= 3) {
+                            obstacleType = placed % 2 === 0 ? OBSTACLES.CRATE : OBSTACLES.SACHET;
+                        } else {
+                            rockCount++;
+                        }
+                    }
                     grid[r][c].type = obstacleType;
                     renderTileContent(grid[r][c].el, grid[r][c].type);
                     grid[r][c].el.classList.add('obstacle');
@@ -5012,11 +5024,8 @@ function createGrid(obstacleCount = 0) {
 function renderGoals() {
     footerGoalsEl.innerHTML = '';
     const goalCount = Object.keys(currentGoals).length;
-    if (goalCount >= 4) {
-        footerGoalsEl.classList.add('compact-goals');
-    } else {
-        footerGoalsEl.classList.remove('compact-goals');
-    }
+    footerGoalsEl.classList.toggle('compact-goals', goalCount >= 4);
+    footerGoalsEl.classList.toggle('ultra-compact-goals', goalCount >= 6);
 
     for (let id in currentGoals) {
         const target = currentGoals[id];

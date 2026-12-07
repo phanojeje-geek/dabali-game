@@ -1,11 +1,11 @@
 {
-  "version": "6.6.0",
+  "version": "6.7.0",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "Arrêt Hardcore garanti au contact du Chef, 6 obstacles échelonnés sans chevauchement, poursuite 3D réaliste, aperçu niveau responsive & guide Combos Spéciaux !",
-  "releasedAt": "2026-12-07T00:04:31.934Z",
-  "fileCount": 66,
-  "totalBytes": 37106116,
+  "notes": "Boosters du bas 100% visibles sur tous les écrans, voix genrées 1.mp3/2.mp3 selon le prénom, 9 obstacles (90-145 briques) pour des sauvetages épiques & équilibrage des 30 niveaux !",
+  "releasedAt": "2026-12-07T00:44:45.215Z",
+  "fileCount": 67,
+  "totalBytes": 37226376,
   "manifest": [
     {
       "file_name": "assets/alloco.png",
@@ -48,14 +48,19 @@
       "download_url": "https://game.dabaligame.fun/assets/audio/music/track7_mes_abonnes.mp3"
     },
     {
+      "file_name": "assets/audio/voices/1.mp3",
+      "file_hash": "4036c628f115cd72ae9bc93f2d312b84ddfc62c71604f4f6e67c7ea238376fa6",
+      "download_url": "https://game.dabaligame.fun/assets/audio/voices/1.mp3"
+    },
+    {
+      "file_name": "assets/audio/voices/2.mp3",
+      "file_hash": "63ab7c0b00874259f68621839928c0b84ff9b8fa3e47d26dbec763c8720c48ca",
+      "download_url": "https://game.dabaligame.fun/assets/audio/voices/2.mp3"
+    },
+    {
       "file_name": "assets/audio/voices/README.txt",
       "file_hash": "9d81636569f91a1311e9c08925784e104cadf9eff848e3fee7d87820058a2cc5",
       "download_url": "https://game.dabaligame.fun/assets/audio/voices/README.txt"
-    },
-    {
-      "file_name": "assets/audio/voices/voice_abidjan_fever.mp3",
-      "file_hash": "65ea6dc5e8b00a6179822f5a467c5545d7ee904ed25a9824468e918e7795e411",
-      "download_url": "https://game.dabaligame.fun/assets/audio/voices/voice_abidjan_fever.mp3"
     },
     {
       "file_name": "assets/audio/voices/voice_bienvenue.mp3",
@@ -269,7 +274,7 @@
     },
     {
       "file_name": "audio-pro.js",
-      "file_hash": "f8b1975c685c0c98dbc15e00b57c6d4edfa1b0aef44c163270521f37cd22a61f",
+      "file_hash": "831de3c346658618cbdebf29df299debce1aaaff8a028c314aa1d8e61b02af6e",
       "download_url": "https://game.dabaligame.fun/audio-pro.js"
     },
     {
@@ -284,7 +289,7 @@
     },
     {
       "file_name": "index.html",
-      "file_hash": "0a75b07ad383595428a2c3827269458259c613b276d16438e117810e3652eea6",
+      "file_hash": "c1379daea27be1d809dd308843fbe1b10faeddbf7f8fa6a632eec0fd5b2220d7",
       "download_url": "https://game.dabaligame.fun/index.html"
     },
     {
@@ -304,12 +309,12 @@
     },
     {
       "file_name": "ota-version.json",
-      "file_hash": "98a3419a4e222558727b31f49c8b23854e64a2ef2ff63c2277d4863a756ea272",
+      "file_hash": "76ca089961696bbf7d4474b1fb7b45eccbe6460982c30efd632cc3744a9aad4b",
       "download_url": "https://game.dabaligame.fun/ota-version.json"
     },
     {
       "file_name": "rescue-stage.js",
-      "file_hash": "41953b066a92b1a553026b7dd2d44118822cfc914730bed3209873fc865cc516",
+      "file_hash": "0ff4966297dcfc2368804066a8b73da4425200cc7ca7f00a79c85f5ca9f3e3b9",
       "download_url": "https://game.dabaligame.fun/rescue-stage.js"
     },
     {
@@ -319,17 +324,17 @@
     },
     {
       "file_name": "script.js",
-      "file_hash": "c268dd1e788a7049b3835572f1678b9ddae388e91942d6bfcb246795d4db3fdf",
+      "file_hash": "81337cb6f3a8fa4ce5afd39717222ab7b9dab78e23c75521baf4b0c0f429b21f",
       "download_url": "https://game.dabaligame.fun/script.js"
     },
     {
       "file_name": "style.css",
-      "file_hash": "bf1a69eb95c765d671034ac75441c958129b96ba79b3094041c50d3e2adc21ac",
+      "file_hash": "52389e44c7f22e726c6cdb3c4e28de84389e518b28aa043ec36ee18d81aa4ad2",
       "download_url": "https://game.dabaligame.fun/style.css"
     },
     {
       "file_name": "sw.js",
-      "file_hash": "e764cc7be3856921cbd62536b7832cfa793a4c01e90ae2f49f4db1f54976e650",
+      "file_hash": "e8aaca4714bbd13dcee025f0c1a64a88f9fc4f3be69a2507ac5dd8d76ef5b18a",
       "download_url": "https://game.dabaligame.fun/sw.js"
     },
     {
