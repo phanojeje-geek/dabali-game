@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 130">
+  <defs>
+    <linearGradient id="wallRoyal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9A3412"/>
+      <stop offset="30%" stop-color="#D97736"/>
+      <stop offset="70%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#7C2D12"/>
+    </linearGradient>
+    <linearGradient id="thatchRoyal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="42%" stop-color="#EAB308"/>
+      <stop offset="78%" stop-color="#B45309"/>
+      <stop offset="100%" stop-color="#78350F"/>
+    </linearGradient>
+    <radialGradient id="doorFire" cx="50%" cy="75%" r="60%">
+      <stop offset="0%" stop-color="#FEF9C3"/>
+      <stop offset="55%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#7C2D12"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Ombre portée au sol -->
+  <ellipse cx="70" cy="116" rx="52" ry="11" fill="#291002" opacity="0.55"/>
+
+  <!-- Tourelles latérales en terre cuite -->
+  <rect x="16" y="68" width="22" height="42" rx="6" fill="url(#wallRoyal)" stroke="#451A03" stroke-width="2"/>
+  <rect x="102" y="68" width="22" height="42" rx="6" fill="url(#wallRoyal)" stroke="#451A03" stroke-width="2"/>
+  <polygon points="27,44 10,72 44,72" fill="url(#thatchRoyal)" stroke="#78350F" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="113,44 96,72 130,72" fill="url(#thatchRoyal)" stroke="#78350F" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- Corps principal de la Grande Case Royale -->
+  <path d="M32 62 L108 62 L112 110 Q70 120 28 110 Z" fill="url(#wallRoyal)" stroke="#451A03" stroke-width="2.4"/>
+
+  <!-- Frise Kita dorée & verte sur la façade -->
+  <rect x="33" y="70" width="74" height="8" fill="#15803D"/>
+  <path d="M35 74 L42 70 L49 74 L56 70 L63 74 L70 70 L77 74 L84 70 L91 74 L98 70 L105 74" fill="none" stroke="#FDE047" stroke-width="2.2"/>
+
+  <!-- Porte royale lumineuse -->
+  <path d="M56 112 L56 87 Q70 74 84 87 L84 112 Z" fill="url(#doorFire)" stroke="#451A03" stroke-width="2.5"/>
+  <circle cx="70" cy="95" r="4.5" fill="#FFFBEB" opacity="0.9"/>
+
+  <!-- Grand toit conique en chaume doré 3D -->
+  <path d="M70 10 L18 66 Q70 78 122 66 Z" fill="url(#thatchRoyal)" stroke="#78350F" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Rainures 3D du chaume -->
+  <g stroke="#92400E" stroke-width="1.6" opacity="0.65">
+    <line x1="70" y1="14" x2="36" y2="66"/>
+    <line x1="70" y1="14" x2="54" y2="70"/>
+    <line x1="70" y1="14" x2="70" y2="72"/>
+    <line x1="70" y1="14" x2="86" y2="70"/>
+    <line x1="70" y1="14" x2="104" y2="66"/>
+  </g>
+  <!-- Couronne dorée au sommet de la Case Royale -->
+  <circle cx="70" cy="11" r="6.5" fill="#FDE047" stroke="#92400E" stroke-width="2"/>
+  <circle cx="68" cy="9" r="2" fill="#FFFFFF"/>
+</svg>

@@ -124,10 +124,10 @@
             hazard: 'water',
             title: '❤️ SECOUREZ MAMA ADJOUA : PONT SUSPENDU !',
             caughtMessage: "Mama Adjoua n'avait plus de force sur le pont ! Casse vite les rochers pour ouvrir la grille !",
-            wallHp: [14, 16, 18], // 48 rochers à dégager
-            drainPerSec: 1.55, // ~64s d'endurance de base + recharge sur combos !
+            wallHp: [28, 30, 32], // 90 rochers physiques !
+            drainPerSec: 2.05,
             hasCompanion: false,
-            rewardPts: 600,
+            rewardPts: 650,
             bonusTime: 20,
             bonusMoves: 3,
             bonusSpecials: 2
@@ -160,10 +160,10 @@
             hazard: 'lava',
             title: '🌋 FAITES TOMBER LES ROCHERS : SAUVEZ YAO !',
             caughtMessage: 'La lave du maquis a atteint le rebord de Petit Yao ! Évacue vite les rochers !',
-            wallHp: [16, 18, 20], // 54 rochers
-            risePerSec: 1.5,
+            wallHp: [30, 32, 34], // 96 rochers physiques !
+            risePerSec: 2.0,
             hasCompanion: false,
-            rewardPts: 650,
+            rewardPts: 700,
             bonusTime: 20,
             bonusMoves: 3,
             bonusSpecials: 2
@@ -178,10 +178,10 @@
             hazard: 'none',
             title: '🕷️ DÉGAGEZ LE PASSAGE : TUNNEL ARAIGNÉE !',
             caughtMessage: "L'Araignée Géante est descendue du tunnel jusqu'à Mama Adjoua !",
-            wallHp: [18, 20, 22], // 60 blocs
-            crawlPerSec: 1.48,
+            wallHp: [32, 34, 34], // 100 blocs
+            crawlPerSec: 1.98,
             hasCompanion: false,
-            rewardPts: 680,
+            rewardPts: 720,
             bonusTime: 20,
             bonusMoves: 3,
             bonusSpecials: 2
@@ -438,6 +438,7 @@
 
     let stageEl = null;
     let dom = null;
+    let physicsScene = null;
     let rafId = null;
     let lastFrameTs = 0;
     let state = null;
@@ -463,6 +464,7 @@
 
     function cleanup() {
         stopAnimationLoop();
+        if (physicsScene) { physicsScene.destroy(); physicsScene = null; }
         if (stageEl && stageEl.parentNode) stageEl.remove();
         document.querySelectorAll('.rescue-energy-comet, .rescue-brick-debris').forEach(el => el.remove());
         stageEl = null;
@@ -590,12 +592,8 @@
         if (cfg.scenario === 'rockfall_lava') {
             return `
                 <div class="rescue-cave-bg" style="background-image:url('${bgUrl}');"></div>
-                <div class="trap-lava-column" id="trap-danger-bar">
-                    <svg class="hazard-wave-crest" viewBox="0 0 120 14" preserveAspectRatio="none"><path d="M0,7 Q15,1 30,7 T60,7 T90,7 T120,7 L120,14 L0,14 Z" fill="#FEF08A"></path></svg>
-                </div>
                 <div class="trap-ledge"></div>
-                <div class="trap-rock-chamber" id="trap-rock-chamber">
-                    <div class="trap-rock-fill" id="trap-rock-fill"></div>
+                <div class="trap-rock-chamber trap-rock-physics-frame" id="trap-rock-chamber">
                     <span class="trap-rock-badge" id="trap-rock-badge">🪨 ${getTotalBricksLeft()}</span>
                 </div>
                 <div class="rescue-cave-exit">SORTIE ➔</div>
@@ -610,15 +608,12 @@
         if (cfg.scenario === 'hanging_heart') {
             return `
                 <div class="rescue-cave-bg" style="background-image:url('${bgUrl}');"></div>
-                <div class="trap-abyss-water"></div>
-                <div class="trap-beam-bridge" id="trap-beam-bridge">
-                    <div class="trap-beam-rocks" id="trap-rock-fill"></div>
-                </div>
-                <div class="trap-heart-meter" id="trap-heart-meter">
-                    <div class="trap-heart-ring" id="trap-heart-ring" style="--heart-pct:100%;">
+                <!-- Jauge Cœur ❤️ calée proprement dans le coin haut-gauche sans JAMAIS masquer Mama Adjoua ! -->
+                <div class="trap-heart-corner" id="trap-heart-meter">
+                    <div class="trap-heart-ring-mini" id="trap-heart-ring" style="--heart-pct:100%;">
                         <span class="trap-heart-icon">❤️</span>
-                        <span class="trap-heart-val" id="trap-heart-val">100%</span>
                     </div>
+                    <span class="trap-heart-val-pill" id="trap-heart-val">100%</span>
                 </div>
                 <div class="trap-locked-gate" id="trap-locked-gate">
                     <span>🔒</span>
@@ -633,7 +628,7 @@
             `;
         }
 
-        // 'overhead_tunnel' (Captures 2 & 3 : tunnel courbé en haut + prédateur 3D qui descend !)
+        // 'overhead_tunnel' (Captures 2 & 3 : tunnel courbé en haut + prédateur 3D + pierres physiques Canvas)
         return `
             <div class="rescue-cave-bg" style="background-image:url('${bgUrl}');"></div>
             <div class="trap-overhead-conduit">
@@ -641,8 +636,7 @@
                     <img src="${predSrc}" alt="Prédateur 3D" draggable="false">
                 </div>
             </div>
-            <div class="trap-rock-wall-side" id="trap-rock-chamber">
-                <div class="trap-rock-fill" id="trap-rock-fill"></div>
+            <div class="trap-rock-wall-side trap-rock-physics-frame" id="trap-rock-chamber">
                 <span class="trap-rock-badge" id="trap-rock-badge">🪨 ${getTotalBricksLeft()}</span>
             </div>
             <div class="rescue-cave-exit">SORTIE ➔</div>
@@ -729,6 +723,11 @@
                 trapHeartVal: stageEl.querySelector('#trap-heart-val'),
                 trapGate: stageEl.querySelector('#trap-locked-gate')
             };
+
+            // Brancher le vrai Moteur Physique Canvas 2D 60 FPS sur les scènes pièges !
+            if (cfg.scenario !== 'labyrinth' && dom.viewport && window.DabaliPhysicsDiorama && typeof window.DabaliPhysicsDiorama.createTrapScene === 'function') {
+                physicsScene = window.DabaliPhysicsDiorama.createTrapScene(dom.viewport, cfg.scenario);
+            }
         }
     }
 
@@ -755,10 +754,13 @@
             }
             dom.walls.innerHTML = html;
         } else {
-            const pct = Math.max(0, Math.round((bricksLeft / Math.max(1, totalMax)) * 100));
-            if (dom.trapRockFill) dom.trapRockFill.style.height = `${pct}%`;
+            const ratio01 = bricksLeft / Math.max(1, totalMax);
             if (dom.trapRockBadge) dom.trapRockBadge.textContent = state.cfg.scenario === 'hanging_heart' ? String(bricksLeft) : `🪨 ${bricksLeft}`;
             if (dom.trapGate && bricksLeft <= 0) dom.trapGate.classList.add('is-unlocked');
+            if (physicsScene) {
+                physicsScene.syncRemainingRatio(ratio01);
+                physicsScene.triggerImpactBurst(state.cfg.scenario === 'hanging_heart' ? 0.34 : 0.6, 0.45, '#FDE047');
+            }
         }
     }
 
@@ -997,10 +999,17 @@
         const clampedDt = Math.max(0, Math.min(0.05, dtSec));
         state.elapsedSec += clampedDt;
 
-        // Scénarios pièges (Chute Rochers/Lave, Pont Cœur ❤️, Tunnel Prédateur)
+        // Scénarios pièges (Chute Rochers/Lave, Pont Cœur ❤️, Tunnel Prédateur) + Physique Canvas 2D 60 FPS !
         if (state.cfg.scenario !== 'labyrinth') {
-            const rate = state.cfg.drainPerSec || state.cfg.risePerSec || state.cfg.crawlPerSec || 1.5;
+            const rate = state.cfg.drainPerSec || state.cfg.risePerSec || state.cfg.crawlPerSec || 1.9;
             state.trapDangerPct = Math.min(100, state.trapDangerPct + rate * clampedDt);
+            if (physicsScene) {
+                const totalMax = state.cfg.wallHp.reduce((a, b) => a + b, 0);
+                physicsScene.update(clampedDt, {
+                    dangerPct: state.trapDangerPct,
+                    rocksRatio: getTotalBricksLeft() / Math.max(1, totalMax)
+                });
+            }
             syncTrapFrame();
             if (state.trapDangerPct >= 100) {
                 triggerHardcoreCaught();

@@ -1,11 +1,11 @@
 {
-  "version": "7.0.0",
+  "version": "8.0.0",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "Majeure v7.0 : Fluidité mobile 60 FPS, Quiz Unité 1-2-3 & Canari d'Or 3D, Batailles de Bastions 3D par colonnes, 3 nouveaux pièges & 28 niveaux scénarisés 3D !",
-  "releasedAt": "2026-12-08T01:42:12.131Z",
-  "fileCount": 76,
-  "totalBytes": 35176373,
+  "notes": "v8.0 : Grosses tuiles 8x8 (+30%), Village en terre battue avec Cases 3D & Sorciers patrouilleurs qui avalent les bombes et lancent des sorts, Moteur Physique Canvas 2D 60 FPS & Cœur en coin !",
+  "releasedAt": "2026-12-08T08:43:43.557Z",
+  "fileCount": 81,
+  "totalBytes": 35218639,
   "manifest": [
     {
       "file_name": "assets/alloco.png",
@@ -133,6 +133,11 @@
       "download_url": "https://game.dabaligame.fun/assets/background_game.webp"
     },
     {
+      "file_name": "assets/battle_village_bg.svg",
+      "file_hash": "d10686c0bce6839871963c4c7d4ed6dfa04b8fabbc5fb51d5200211fd8f561f1",
+      "download_url": "https://game.dabaligame.fun/assets/battle_village_bg.svg"
+    },
+    {
       "file_name": "assets/bottle.png",
       "file_hash": "03c4c0c434450d1e8c034ebc61e7b7a128493317720cbb93858ad20638a8d0e3",
       "download_url": "https://game.dabaligame.fun/assets/bottle.png"
@@ -213,6 +218,16 @@
       "download_url": "https://game.dabaligame.fun/assets/sprites/canari_3d.png"
     },
     {
+      "file_name": "assets/sprites/case_hut_3d.svg",
+      "file_hash": "9bf5231443178610ceef84949598976e4317ef4cd8c1a3c8a25016084598fe46",
+      "download_url": "https://game.dabaligame.fun/assets/sprites/case_hut_3d.svg"
+    },
+    {
+      "file_name": "assets/sprites/case_royale_3d.svg",
+      "file_hash": "6ca2fa95514ffd30b7a1f6cba2aead09ee2a1ee46ba9f371451ab176488760df",
+      "download_url": "https://game.dabaligame.fun/assets/sprites/case_royale_3d.svg"
+    },
+    {
       "file_name": "assets/sprites/chef_avatar_3d.png",
       "file_hash": "9e711b1048299a52df1aa11b75749800e1399f7cd8185f3ed274319fbbf3f349",
       "download_url": "https://game.dabaligame.fun/assets/sprites/chef_avatar_3d.png"
@@ -283,6 +298,11 @@
       "download_url": "https://game.dabaligame.fun/assets/sprites/snake_3d.png"
     },
     {
+      "file_name": "assets/sprites/sorcerer_3d.svg",
+      "file_hash": "68b67e04c05895f93d321c3da90eb9641d742d7cc60f74dd1bdc494952afc2d1",
+      "download_url": "https://game.dabaligame.fun/assets/sprites/sorcerer_3d.svg"
+    },
+    {
       "file_name": "assets/sprites/spider_3d.png",
       "file_hash": "d7b678517a5b4f343b4c91802a79bd2afc19ec72e628c6bcea7b1c53c276dfe0",
       "download_url": "https://game.dabaligame.fun/assets/sprites/spider_3d.png"
@@ -314,7 +334,7 @@
     },
     {
       "file_name": "battle-stage.js",
-      "file_hash": "049c3b9c1da45afe033e16d7eedeb3e5d2198c01bcb8ce06e5143d5c08025f9a",
+      "file_hash": "2e8e9ed56a7042c97a32baa1b497c69945a891e656808b37ee6698f03eaebefe",
       "download_url": "https://game.dabaligame.fun/battle-stage.js"
     },
     {
@@ -334,7 +354,7 @@
     },
     {
       "file_name": "index.html",
-      "file_hash": "85f2cabd75aad78e0a064e0ea0bc080757d01b910272492e24820e3e227f484d",
+      "file_hash": "9257ef909c31293b977d0c582b78450969bdae11d1b425b3b2d99af0be003fbf",
       "download_url": "https://game.dabaligame.fun/index.html"
     },
     {
@@ -354,12 +374,17 @@
     },
     {
       "file_name": "ota-version.json",
-      "file_hash": "60e4f95de7b4ab053a00295d32c61b82346af8a4e43e9c93204338a9f425ab43",
+      "file_hash": "6aaa93981e512b5f09a85715d76d90fc980ec6c86ef68d5a73ffa45e92c1df0a",
       "download_url": "https://game.dabaligame.fun/ota-version.json"
     },
     {
+      "file_name": "physics-diorama.js",
+      "file_hash": "f98629dd7dd59347c369c7f3a8da380b186828a2c1a3323a0271d213999d2658",
+      "download_url": "https://game.dabaligame.fun/physics-diorama.js"
+    },
+    {
       "file_name": "rescue-stage.js",
-      "file_hash": "9fefb3b601198740713cfa973c0cf4669c8a98571f22e29a51174fc9374ce2e4",
+      "file_hash": "81d0311956fec2d0bb628f02e9c49d7a1386eab89cdebdc8aa2a4ee03de19c2c",
       "download_url": "https://game.dabaligame.fun/rescue-stage.js"
     },
     {
@@ -369,17 +394,17 @@
     },
     {
       "file_name": "script.js",
-      "file_hash": "1b3ce5ddadfdd87484c847418d58154f8f4ac6653c16b043c8ba47b1c879e7b8",
+      "file_hash": "743f46b9912bdabed58ba6ee8cc7353fd571f5e575825d6bec7b1abfe911c35c",
       "download_url": "https://game.dabaligame.fun/script.js"
     },
     {
       "file_name": "style.css",
-      "file_hash": "5948b49f84c1d224dec1bf6d3c8648bb2de96edd4b5dddcfbbddb3f093a2faaf",
+      "file_hash": "adaf51e795f2e8ee50c0bc580d8d3a60801b1bb57b6c250e478c5d3f3cb953e0",
       "download_url": "https://game.dabaligame.fun/style.css"
     },
     {
       "file_name": "sw.js",
-      "file_hash": "03d05846426a595662c78c414428e61af8e7f32b3029b6cc8a932990e5fc5090",
+      "file_hash": "e429b941d06b0b2ba1d303a02859ab508a6cc9216358ce8484ba5195b7841858",
       "download_url": "https://game.dabaligame.fun/sw.js"
     },
     {

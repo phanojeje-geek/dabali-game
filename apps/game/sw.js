@@ -1,7 +1,7 @@
 // Dabali Game v3 — Service Worker 100% Offline-First (dédié uniquement à la PWA Jeu)
-const STATIC_CACHE = 'dabali-static-v70';
-const MEDIA_CACHE = 'dabali-media-v70';
-const API_CACHE = 'dabali-api-v70';
+const STATIC_CACHE = 'dabali-static-v80';
+const MEDIA_CACHE = 'dabali-media-v80';
+const API_CACHE = 'dabali-api-v80';
 
 const CORE_ASSETS = [
   '/',
@@ -13,6 +13,7 @@ const CORE_ASSETS = [
   '/vfx-engine.js',
   '/lottie-fx.js',
   '/audio-pro.js',
+  '/physics-diorama.js',
   '/creatures-engine.js',
   '/rescue-stage.js',
   '/battle-stage.js',
@@ -20,6 +21,10 @@ const CORE_ASSETS = [
   '/assets/rescue_cave_bg.jpg',
   '/assets/rescue_banco_bg.jpg',
   '/assets/rescue_maquis_bg.jpg',
+  '/assets/battle_village_bg.svg',
+  '/assets/sprites/case_royale_3d.svg',
+  '/assets/sprites/case_hut_3d.svg',
+  '/assets/sprites/sorcerer_3d.svg',
   '/assets/sprites/zuma_turtle_3d.png',
   '/assets/sprites/bird_3d.png',
   '/assets/sprites/mouse_3d.png',

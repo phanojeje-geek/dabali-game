@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 120">
+  <defs>
+    <linearGradient id="sorcRobe" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9333EA"/>
+      <stop offset="55%" stop-color="#581C87"/>
+      <stop offset="100%" stop-color="#2E1065"/>
+    </linearGradient>
+    <linearGradient id="sorcMask" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="50%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#78350F"/>
+    </linearGradient>
+    <radialGradient id="orbGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="35%" stop-color="#E879F9"/>
+      <stop offset="75%" stop-color="#9333EA"/>
+      <stop offset="100%" stop-color="#581C87" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Ombre au sol -->
+  <ellipse cx="52" cy="111" rx="28" ry="7" fill="#1E0B36" opacity="0.55"/>
+
+  <!-- Cape mystique violet & or -->
+  <path d="M24 54 Q52 44 80 54 L88 106 Q52 114 16 106 Z" fill="url(#sorcRobe)" stroke="#1E0B36" stroke-width="2.4"/>
+  <!-- Bande dorée Kita centrale -->
+  <path d="M44 54 L60 54 L63 108 L41 108 Z" fill="#F59E0B" opacity="0.9"/>
+  <path d="M45 64 L59 64 M44 74 L60 74 M43 84 L61 84 M42 94 L62 94" stroke="#581C87" stroke-width="2.4"/>
+
+  <!-- Collier de perles magiques -->
+  <g fill="#FEF08A" stroke="#78350F" stroke-width="1">
+    <circle cx="38" cy="56" r="3.5"/>
+    <circle cx="46" cy="59" r="3.8"/>
+    <circle cx="55" cy="59" r="3.8"/>
+    <circle cx="64" cy="56" r="3.5"/>
+  </g>
+
+  <!-- Masque cérémoniel 3D lumineux -->
+  <path d="M35 28 Q52 16 69 28 L66 53 Q52 60 38 53 Z" fill="url(#sorcMask)" stroke="#451A03" stroke-width="2.4"/>
+  <!-- Plumes / coiffe mystique -->
+  <path d="M38 24 Q30 6 44 18 Q52 2 60 18 Q74 6 66 24 Z" fill="#C026D3" stroke="#3B0764" stroke-width="2"/>
+  <path d="M45 20 Q52 6 59 20 Z" fill="#FDE047"/>
+
+  <!-- Yeux magiques brillants -->
+  <ellipse cx="44" cy="39" rx="5.5" ry="3.5" fill="#1E0B36"/>
+  <ellipse cx="60" cy="39" rx="5.5" ry="3.5" fill="#1E0B36"/>
+  <circle cx="44" cy="39" r="2.3" fill="#38BDF8"/>
+  <circle cx="60" cy="39" r="2.3" fill="#38BDF8"/>
+  <!-- Sourire espiègle -->
+  <path d="M45 48 Q52 52 59 48" fill="none" stroke="#451A03" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Bâton magique levé avec orbe absorbeur de bombes -->
+  <line x1="86" y1="106" x2="90" y2="28" stroke="#78350F" stroke-width="5" stroke-linecap="round"/>
+  <line x1="86" y1="106" x2="90" y2="28" stroke="#D97706" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="90" cy="24" r="17" fill="url(#orbGlow)"/>
+  <circle cx="90" cy="24" r="8" fill="#E879F9" stroke="#FFFFFF" stroke-width="1.8"/>
+  <circle cx="87.5" cy="21.5" r="2.5" fill="#FFFFFF"/>
+</svg>

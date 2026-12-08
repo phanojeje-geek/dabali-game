@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="earthGlow" cx="50%" cy="48%" r="65%">
+      <stop offset="0%" stop-color="#D97736"/>
+      <stop offset="48%" stop-color="#B45322"/>
+      <stop offset="85%" stop-color="#7C2D12"/>
+      <stop offset="100%" stop-color="#451A03"/>
+    </radialGradient>
+    <radialGradient id="dirtPath" cx="50%" cy="52%" r="52%">
+      <stop offset="0%" stop-color="#E6A15C" stop-opacity="0.72"/>
+      <stop offset="70%" stop-color="#C26D32" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#9A3412" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="torchGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#F97316" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#EA580C" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Sol terre battue latérite chaleureuse -->
+  <rect width="640" height="240" fill="url(#earthGlow)"/>
+
+  <!-- Place centrale en terre battue claire -->
+  <ellipse cx="320" cy="132" rx="265" ry="92" fill="url(#dirtPath)"/>
+  <ellipse cx="320" cy="138" rx="195" ry="56" fill="none" stroke="#FDBA74" stroke-opacity="0.22" stroke-width="5" stroke-dasharray="18 10"/>
+
+  <!-- Sentiers de village partant vers les Cases -->
+  <path d="M320 240 Q320 170 320 70" stroke="#F5B971" stroke-opacity="0.28" stroke-width="34" fill="none" stroke-linecap="round"/>
+  <path d="M90 235 Q170 165 320 120" stroke="#F5B971" stroke-opacity="0.2" stroke-width="22" fill="none" stroke-linecap="round"/>
+  <path d="M550 235 Q470 165 320 120" stroke="#F5B971" stroke-opacity="0.2" stroke-width="22" fill="none" stroke-linecap="round"/>
+
+  <!-- Petits cailloux & texture organique du sol du village -->
+  <g fill="#5C2009" opacity="0.35">
+    <ellipse cx="120" cy="185" rx="9" ry="4"/>
+    <ellipse cx="145" cy="195" rx="5" ry="2.5"/>
+    <ellipse cx="510" cy="182" rx="10" ry="4.5"/>
+    <ellipse cx="486" cy="196" rx="5" ry="2.5"/>
+    <ellipse cx="235" cy="212" rx="8" ry="3.5"/>
+    <ellipse cx="405" cy="210" rx="7" ry="3"/>
+    <ellipse cx="265" cy="68" rx="6" ry="3"/>
+    <ellipse cx="385" cy="64" rx="7" ry="3"/>
+  </g>
+  <g fill="#FDE68A" opacity="0.18">
+    <circle cx="195" cy="150" r="3"/>
+    <circle cx="445" cy="146" r="3.5"/>
+    <circle cx="315" cy="180" r="2.5"/>
+    <circle cx="280" cy="110" r="2.5"/>
+    <circle cx="360" cy="115" r="2"/>
+  </g>
+
+  <!-- Touffes de végétation & feuilles de palmier aux coins -->
+  <g opacity="0.92">
+    <path d="M0 0 Q55 18 96 58 Q46 42 0 46 Z" fill="#15803D"/>
+    <path d="M0 0 Q72 6 112 28 Q56 26 0 22 Z" fill="#22C55E"/>
+    <path d="M0 18 Q36 52 54 96 Q24 68 0 74 Z" fill="#166534"/>
+    <path d="M640 0 Q585 18 544 58 Q594 42 640 46 Z" fill="#15803D"/>
+    <path d="M640 0 Q568 6 528 28 Q584 26 640 22 Z" fill="#22C55E"/>
+    <path d="M640 18 Q604 52 586 96 Q616 68 640 74 Z" fill="#166534"/>
+  </g>
+
+  <!-- Braseros / Torches chaleureuses aux coins -->
+  <circle cx="44" cy="48" r="42" fill="url(#torchGlow)"/>
+  <circle cx="596" cy="48" r="42" fill="url(#torchGlow)"/>
+  <g>
+    <ellipse cx="44" cy="54" rx="10" ry="6" fill="#451A03" stroke="#92400E" stroke-width="1.5"/>
+    <path d="M38 52 Q44 33 50 52 Q44 46 38 52 Z" fill="#F97316"/>
+    <path d="M41 51 Q44 39 47 51 Z" fill="#FEF08A"/>
+    <ellipse cx="596" cy="54" rx="10" ry="6" fill="#451A03" stroke="#92400E" stroke-width="1.5"/>
+    <path d="M590 52 Q596 33 602 52 Q596 46 590 52 Z" fill="#F97316"/>
+    <path d="M593 51 Q596 39 599 51 Z" fill="#FEF08A"/>
+  </g>
+</svg>

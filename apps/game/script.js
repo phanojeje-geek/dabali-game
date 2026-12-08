@@ -281,6 +281,33 @@ function initCreaturesForCurrentLevel() {
         triggerRescueFailure: (reason) => {
             handleRescueCaught(reason);
         },
+        curseRandomNormalTile: () => {
+            const candidates = [];
+            for (let r = 0; r < GRID_SIZE; r++) {
+                for (let c = 0; c < GRID_SIZE; c++) {
+                    const t = grid[r]?.[c];
+                    if (t && t.type && !isObstacleId(t.type.id) && !isSpecialTile(t) && t.type.id !== 'hole') {
+                        candidates.push(t);
+                    }
+                }
+            }
+            if (candidates.length === 0) return null;
+            const pool = getActiveIngredientsForLevel(level);
+            const target = candidates[Math.floor(Math.random() * candidates.length)];
+            const alternatives = pool.filter(ing => ing.id !== target.type.id);
+            if (alternatives.length === 0) return null;
+            const nextIng = alternatives[Math.floor(Math.random() * alternatives.length)];
+            target.type = { ...nextIng };
+            renderTileContent(target.el, target.type);
+            if (target.el) {
+                target.el.classList.remove('sorcerer-cursed-tile');
+                void target.el.offsetWidth;
+                target.el.classList.add('sorcerer-cursed-tile');
+                setTimeout(() => target.el?.classList.remove('sorcerer-cursed-tile'), 700);
+            }
+            schedulePostMutationMatchCheck();
+            return { r: target.r, c: target.c };
+        },
         addBonusBooster: (type, count = 1) => {
             if (BOOSTER_CONFIG[type]) {
                 BOOSTER_CONFIG[type].current = Math.min(9, (BOOSTER_CONFIG[type].current || 0) + count);
@@ -3314,31 +3341,31 @@ function updateTileSize() {
             return;
         }
         
-        const headerHeight = headerEl ? (headerEl.offsetHeight + 8) : 68;
+        const headerHeight = headerEl ? (headerEl.offsetHeight + 4) : 56;
         const footerEl = document.getElementById('footer');
         const footerTotalHeight = footerEl && footerEl.offsetHeight > 40
             ? footerEl.offsetHeight
-            : ((footerGoalsEl ? footerGoalsEl.offsetHeight : 54) + 64);
+            : ((footerGoalsEl ? footerGoalsEl.offsetHeight : 48) + 54);
         const dioramaEl = document.getElementById('rescue-diorama-stage')
             || document.getElementById('battle-arena-stage')
             || document.getElementById('creature-stage-banner');
-        const dioramaHeight = dioramaEl ? (dioramaEl.offsetHeight + 8) : 0;
+        const dioramaHeight = dioramaEl ? (dioramaEl.offsetHeight + 4) : 0;
         
         const containerWidth = gameContainerEl.clientWidth || window.innerWidth;
         const viewportHeight = gameContainerEl.clientHeight || window.innerHeight;
-        // Mesure réelle du footer complet (objectifs + boosters + safe-area) pour que les boosters ne soient JAMAIS coupés !
-        const containerHeight = (viewportHeight - headerHeight - footerTotalHeight - dioramaHeight - 30) || 260;
+        // Optimisé v8.0 : maximise la largeur et la hauteur utiles pour des tuiles ~30% plus grandes sans couper les boosters !
+        const containerHeight = (viewportHeight - headerHeight - footerTotalHeight - dioramaHeight - 16) || 280;
         
-        const availableWidth = Math.max(220, containerWidth - 24);
-        const availableHeight = Math.max(204, containerHeight);
+        const availableWidth = Math.max(240, containerWidth - 14);
+        const availableHeight = Math.max(220, containerHeight);
         
-        const gridGap = 4; // Fixed gap
+        const gridGap = containerWidth <= 440 ? 3 : 4;
         const totalGaps = gridGap * (GRID_SIZE - 1);
         
         // Calculate max square size that fits
         const base = Math.min(availableWidth, availableHeight);
         const raw = Math.floor((base - totalGaps) / GRID_SIZE);
-        const clamped = Math.max(22, Math.min(60, raw));
+        const clamped = Math.max(24, Math.min(62, raw));
         
         if (!isNaN(clamped)) {
             cachedTileSize = clamped;
@@ -3931,7 +3958,7 @@ function openLevelPreview(lvlNum, quartier, stars) {
             }
         } else if (hasBattle) {
             const bCfg = window.DabaliBattle.getConfigForLevel(lvlNum);
-            tips.push(`⚔️ <strong>Bataille de Bastion 3D :</strong> Aligne les tuiles dans chaque colonne pour bombarder les <strong>${bCfg?.turrets?.length || 4} Tourelles</strong> puis le <strong>Grand Bastion (${bCfg?.bastionHp || 90} PV)</strong> !`);
+            tips.push(`🔥 <strong>Village &amp; Sorciers 3D :</strong> Vise les colonnes libres pour détruire les <strong>${bCfg?.turrets?.length || 4} Cases</strong> puis la <strong>Grande Case Royale (${bCfg?.bastionHp || 115} PV)</strong> ! Attention : les <strong>${bCfg?.sorcererCount || 2} Sorciers 🧙‍♂️</strong> avalent les tirs simples et transforment une tuile — fais un <strong>Combo ×2</strong> pour les étourdir !`);
         } else if (hasZumaBoss) {
             tips.push(`🐢 <strong>Boss Tortue 3D :</strong> Fais des matchs collés à la Tortue pour l'étourdir et gagner des coups bonus !`);
         }

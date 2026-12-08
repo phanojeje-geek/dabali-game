@@ -1,6 +1,6 @@
 {
-  "version": "7.0.0",
+  "version": "8.0.0",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "Majeure v7.0 : Fluidité mobile 60 FPS, Quiz Unité 1-2-3 & Canari d'Or 3D, Batailles de Bastions 3D par colonnes, 3 nouveaux pièges & 28 niveaux scénarisés 3D !"
+  "notes": "v8.0 : Grosses tuiles 8x8 (+30%), Village en terre battue avec Cases 3D & Sorciers patrouilleurs qui avalent les bombes et lancent des sorts, Moteur Physique Canvas 2D 60 FPS & Cœur en coin !"
 }

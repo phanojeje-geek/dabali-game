@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="hutWall" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9A3412"/>
+      <stop offset="35%" stop-color="#E07A38"/>
+      <stop offset="75%" stop-color="#C2511B"/>
+      <stop offset="100%" stop-color="#7C2D12"/>
+    </linearGradient>
+    <linearGradient id="hutRoof" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="48%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#78350F"/>
+    </linearGradient>
+    <radialGradient id="hutDoor" cx="50%" cy="75%" r="60%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="65%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#451A03"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="50" cy="89" rx="35" ry="8" fill="#291002" opacity="0.52"/>
+  <!-- Murs cylindriques en banco -->
+  <path d="M23 49 L77 49 L79 84 Q50 92 21 84 Z" fill="url(#hutWall)" stroke="#451A03" stroke-width="2.2"/>
+  <!-- Bande tribale -->
+  <rect x="24" y="56" width="52" height="6" fill="#F59E0B"/>
+  <path d="M25 59 L32 56 L39 59 L46 56 L53 59 L60 56 L67 59 L74 56" fill="none" stroke="#14532D" stroke-width="2"/>
+  <!-- Porte -->
+  <path d="M40 85 L40 67 Q50 58 60 67 L60 85 Z" fill="url(#hutDoor)" stroke="#451A03" stroke-width="2"/>
+  <!-- Toit conique en paille dorée -->
+  <path d="M50 10 L11 52 Q50 62 89 52 Z" fill="url(#hutRoof)" stroke="#78350F" stroke-width="2.4" stroke-linejoin="round"/>
+  <g stroke="#92400E" stroke-width="1.4" opacity="0.65">
+    <line x1="50" y1="14" x2="26" y2="53"/>
+    <line x1="50" y1="14" x2="40" y2="56"/>
+    <line x1="50" y1="14" x2="50" y2="57"/>
+    <line x1="50" y1="14" x2="60" y2="56"/>
+    <line x1="50" y1="14" x2="74" y2="53"/>
+  </g>
+  <circle cx="50" cy="11" r="4.5" fill="#FDE047" stroke="#92400E" stroke-width="1.8"/>
+</svg>
