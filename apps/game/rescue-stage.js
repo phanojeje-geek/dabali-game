@@ -214,8 +214,8 @@
             hazard: 'water',
             title: '❤️ SECOUREZ PETIT YAO : GOUFFRE DE LA LAGUNE !',
             caughtMessage: "Petit Yao a lâché prise ! Casse plus vite les blocs pour ouvrir la grille !",
-            wallHp: [18, 20, 22], // 60 rochers
-            drainPerSec: 1.62,
+            wallHp: [34, 36, 36], // 106 rochers physiques !
+            drainPerSec: 2.08,
             hasCompanion: false,
             rewardPts: 700,
             bonusTime: 22,
@@ -232,8 +232,8 @@
             hazard: 'lava',
             title: '🌋 MAQUIS EN FEU : LIBÉREZ CHEF KOFFI !',
             caughtMessage: 'Les flammes du maquis ont submergé le rebord du Chef !',
-            wallHp: [20, 22, 24], // 66 rochers
-            risePerSec: 1.65,
+            wallHp: [36, 36, 38], // 110 rochers physiques !
+            risePerSec: 2.10,
             hasCompanion: false,
             rewardPts: 720,
             bonusTime: 22,
@@ -270,8 +270,8 @@
             hazard: 'none',
             title: '🕷️ TUNNEL DU BANCO : SAUVEZ MAMA & YAO !',
             caughtMessage: "L'Araignée Géante a atteint Mama Adjoua et Petit Yao dans le tunnel !",
-            wallHp: [22, 24, 24], // 70 blocs
-            crawlPerSec: 1.62,
+            wallHp: [36, 38, 38], // 112 blocs
+            crawlPerSec: 2.12,
             hasCompanion: true,
             rewardPts: 780,
             bonusTime: 22,
@@ -288,8 +288,8 @@
             hazard: 'lava',
             title: '🌋 CHUTE DE ROCHERS : SAUVEZ MOUSSA !',
             caughtMessage: 'La lave a englouti le passage de Livreur Moussa !',
-            wallHp: [22, 25, 25], // 72 rochers
-            risePerSec: 1.72,
+            wallHp: [38, 38, 40], // 116 rochers physiques !
+            risePerSec: 2.15,
             hasCompanion: false,
             rewardPts: 780,
             bonusTime: 22,
@@ -307,8 +307,8 @@
             hazard: 'none',
             title: '🐍 TUNNEL DU PYTHON GÉANT : DÉGAGEZ !',
             caughtMessage: 'Le Python Géant 3D a débouché du conduit sur le Chef et Aya !',
-            wallHp: [24, 26, 26], // 76 blocs
-            crawlPerSec: 1.68,
+            wallHp: [38, 40, 40], // 118 blocs
+            crawlPerSec: 2.18,
             hasCompanion: true,
             rewardPts: 820,
             bonusTime: 24,
@@ -345,8 +345,8 @@
             hazard: 'water',
             title: '❤️ PONT DU BANCO : SAUVEZ MAMA & MOUSSA !',
             caughtMessage: "L'endurance de Mama Adjoua et Moussa est tombée à zéro sur le pont !",
-            wallHp: [24, 26, 28], // 78 rochers
-            drainPerSec: 1.75,
+            wallHp: [40, 42, 42], // 124 rochers physiques !
+            drainPerSec: 2.22,
             hasCompanion: true,
             rewardPts: 850,
             bonusTime: 24,
@@ -402,8 +402,8 @@
             hazard: 'water',
             title: '🐊 TUNNEL DU CROCODILE : SAUVEZ MOUSSA & YAO !',
             caughtMessage: 'Le Crocodile Géant a surgi du tunnel sur Moussa et Petit Yao !',
-            wallHp: [26, 28, 30], // 84 blocs
-            crawlPerSec: 1.82,
+            wallHp: [42, 42, 44], // 128 blocs + crue lagune !
+            crawlPerSec: 2.26,
             hasCompanion: true,
             rewardPts: 950,
             bonusTime: 24,
@@ -599,6 +599,7 @@
                 <div class="rescue-cave-exit">SORTIE ➔</div>
                 <div class="trap-hero-wrap trap-hero-ledge" id="rescue-chef">
                     <div class="chef-emotion-bubble" id="rescue-chef-emotion"></div>
+                    <div class="trap-hero-shadow"></div>
                     <img src="${heroSrc}" alt="${cfg.heroLabel}" draggable="false">
                 </div>
                 <div class="cave-danger-vignette" id="rescue-danger-vignette"></div>
@@ -621,9 +622,10 @@
                 </div>
                 <div class="trap-hero-wrap trap-hero-hanging" id="rescue-chef">
                     <div class="chef-emotion-bubble" id="rescue-chef-emotion"></div>
+                    <div class="trap-hero-shadow"></div>
                     <img src="${heroSrc}" alt="${cfg.heroLabel}" draggable="false">
                 </div>
-                ${compSrc ? `<div class="trap-hero-wrap trap-comp-hanging" id="rescue-companion"><img src="${compSrc}" alt="Compagnon 3D" draggable="false"></div>` : ''}
+                ${compSrc ? `<div class="trap-hero-wrap trap-comp-hanging" id="rescue-companion"><div class="trap-hero-shadow"></div><img src="${compSrc}" alt="Compagnon 3D" draggable="false"></div>` : ''}
                 <div class="cave-danger-vignette" id="rescue-danger-vignette"></div>
             `;
         }
@@ -642,9 +644,10 @@
             <div class="rescue-cave-exit">SORTIE ➔</div>
             <div class="trap-hero-wrap trap-hero-tunnel" id="rescue-chef">
                 <div class="chef-emotion-bubble" id="rescue-chef-emotion"></div>
+                <div class="trap-hero-shadow"></div>
                 <img src="${heroSrc}" alt="${cfg.heroLabel}" draggable="false">
             </div>
-            ${compSrc ? `<div class="trap-hero-wrap trap-comp-tunnel" id="rescue-companion"><img src="${compSrc}" alt="Compagnon 3D" draggable="false"></div>` : ''}
+            ${compSrc ? `<div class="trap-hero-wrap trap-comp-tunnel" id="rescue-companion"><div class="trap-hero-shadow"></div><img src="${compSrc}" alt="Compagnon 3D" draggable="false"></div>` : ''}
             <div class="cave-danger-vignette" id="rescue-danger-vignette"></div>
         `;
     }
@@ -724,9 +727,9 @@
                 trapGate: stageEl.querySelector('#trap-locked-gate')
             };
 
-            // Brancher le vrai Moteur Physique Canvas 2D 60 FPS sur les scènes pièges !
+            // Brancher le vrai Moteur Physique Canvas 2D 60 FPS sur les scènes pièges (eau/lave montantes incluses) !
             if (cfg.scenario !== 'labyrinth' && dom.viewport && window.DabaliPhysicsDiorama && typeof window.DabaliPhysicsDiorama.createTrapScene === 'function') {
-                physicsScene = window.DabaliPhysicsDiorama.createTrapScene(dom.viewport, cfg.scenario);
+                physicsScene = window.DabaliPhysicsDiorama.createTrapScene(dom.viewport, cfg.scenario, cfg.hazard || 'none');
             }
         }
     }
@@ -808,17 +811,33 @@
             dom.emotion.classList.toggle('visible', emo.length > 0);
         }
 
-        // Mouvement 60 FPS vivant des avatars (Mama Adjoua, Petit Yao, Chef Koffi, Moussa + Compagnon) dans TOUS les modes pièges !
+        // Mouvement 60 FPS + Squash & Stretch organique des avatars (anti-effet carton !)
         const prog = state.saved ? 1 : Math.max(0, Math.min(1, state.trapHeroProg || 0));
         const isMoving = !state.caught && ((state.trapHeroTargetProg - (state.trapHeroProg || 0)) > 0.004 || (state.trapHopTimer || 0) > 0);
         const hopNorm = (state.trapHopTimer || 0) > 0 ? Math.min(1, state.trapHopTimer / 0.45) : 0;
-        const hopArcY = -Math.sin(hopNorm * Math.PI) * 10;
+        const hopArcY = -Math.sin(hopNorm * Math.PI) * 11;
+        const strideSin = Math.sin(t * (isMoving ? 17 : 4.2));
         const strideY = state.caught
             ? 8
-            : (isMoving ? -Math.abs(Math.sin(t * 16)) * 5 : -Math.abs(Math.sin(t * 4.5)) * 1.8);
+            : (isMoving ? -Math.abs(strideSin) * 5.2 : -Math.abs(strideSin) * 1.4);
         const swayX = state.caught
             ? Math.sin(t * 28) * 3
-            : (isMoving ? Math.sin(t * 14) * 1.6 : Math.sin(t * 3.2) * 1.2);
+            : (isMoving ? Math.sin(t * 14) * 1.8 : (isPanic ? Math.sin(t * 24) * 1.8 : Math.sin(t * 3.0) * 1.0));
+        // Squash & Stretch organique : étirement au saut, compression à l'atterrissage, respiration vivante à l'arrêt
+        let sx = 1 + Math.sin(t * 4.2) * 0.03;
+        let sy = 1 - Math.sin(t * 4.2) * 0.035;
+        let tiltDeg = isMoving ? (6 + Math.sin(t * 17) * 5) : (isPanic ? Math.sin(t * 22) * 7 : Math.sin(t * 3.0) * 3);
+        if (hopNorm > 0.05) {
+            const stretch = Math.sin(hopNorm * Math.PI);
+            sx = 1 - stretch * 0.11;
+            sy = 1 + stretch * 0.14;
+            tiltDeg = 8 + stretch * 6;
+        } else if (isMoving) {
+            const stepSquash = Math.abs(strideSin);
+            sx = 1 + (0.5 - stepSquash) * 0.12;
+            sy = 1 - (0.5 - stepSquash) * 0.12;
+        }
+        const shadowScale = Math.max(0.55, 1 + (strideY + hopArcY) * 0.025);
 
         if (dom.chef) {
             if (sc === 'hanging_heart') {
@@ -837,6 +856,10 @@
             }
             dom.chef.style.setProperty('--dyn-x', `${swayX.toFixed(1)}px`);
             dom.chef.style.setProperty('--dyn-y', `${(strideY + hopArcY).toFixed(1)}px`);
+            dom.chef.style.setProperty('--sx', sx.toFixed(3));
+            dom.chef.style.setProperty('--sy', sy.toFixed(3));
+            dom.chef.style.setProperty('--tilt-deg', `${tiltDeg.toFixed(1)}deg`);
+            dom.chef.style.setProperty('--shadow-scale', shadowScale.toFixed(2));
             dom.chef.classList.toggle('is-running', isMoving);
             dom.chef.classList.toggle('is-hopping', hopNorm > 0.05);
         }
@@ -844,7 +867,7 @@
         if (dom.companion) {
             const compStrideY = state.caught
                 ? 8
-                : (isMoving ? -Math.abs(Math.sin(t * 16 + 1.1)) * 4.5 : -Math.abs(Math.sin(t * 4.5 + 0.8)) * 1.5);
+                : (isMoving ? -Math.abs(Math.sin(t * 17 + 1.1)) * 4.6 : -Math.abs(Math.sin(t * 4.2 + 0.8)) * 1.4);
             if (sc === 'hanging_heart') {
                 const leftPct = Math.max(4, (14 + prog * 56) - 10);
                 const topPct = 43 - prog * 12;
@@ -861,14 +884,15 @@
             }
             dom.companion.style.setProperty('--dyn-x', `${(-swayX * 0.7).toFixed(1)}px`);
             dom.companion.style.setProperty('--dyn-y', `${(compStrideY + hopArcY * 0.85).toFixed(1)}px`);
+            dom.companion.style.setProperty('--sx', sx.toFixed(3));
+            dom.companion.style.setProperty('--sy', sy.toFixed(3));
+            dom.companion.style.setProperty('--tilt-deg', `${(tiltDeg * 0.9).toFixed(1)}deg`);
+            dom.companion.style.setProperty('--shadow-scale', shadowScale.toFixed(2));
             dom.companion.classList.toggle('is-running', isMoving);
             dom.companion.classList.toggle('is-hopping', hopNorm > 0.05);
         }
 
-        if (sc === 'rockfall_lava' && dom.trapDangerBar) {
-            const hPct = Math.min(72, 16 + danger * 0.56);
-            dom.trapDangerBar.style.height = `${hPct.toFixed(1)}%`;
-        } else if (sc === 'hanging_heart') {
+        if (sc === 'hanging_heart') {
             const stamina = Math.max(0, Math.round(100 - danger));
             if (dom.trapHeartRing) dom.trapHeartRing.style.setProperty('--heart-pct', `${stamina}%`);
             if (dom.trapHeartVal) dom.trapHeartVal.textContent = `${stamina}%`;
@@ -1018,9 +1042,9 @@
         }
 
         if (dom.hazard) {
-            const waveSwell = Math.sin(t * 3.8) * 1.4;
-            const wPct = Math.min(99, Math.max(18, 18 + state.pursuerP * 1.15 + waveSwell));
-            const hPct = Math.min(78, Math.max(14, 15 + Math.max(0, state.pursuerP - 10) * 0.72 + waveSwell * 0.6));
+            const waveSwell = Math.sin(t * 4.2) * 1.6;
+            const wPct = Math.min(100, Math.max(20, 22 + state.pursuerP * 1.15 + waveSwell));
+            const hPct = Math.min(84, Math.max(15, 16 + state.pursuerP * 0.78 + waveSwell * 0.7));
             dom.hazard.style.width = `${wPct.toFixed(2)}%`;
             dom.hazard.style.height = `${hPct.toFixed(2)}%`;
         }
@@ -1408,6 +1432,7 @@
                 trapDangerPct: state.trapDangerPct,
                 trapHeroProg: state.trapHeroProg,
                 trapHeroTargetProg: state.trapHeroTargetProg,
+                fluidLevelNorm: physicsScene && typeof physicsScene.getFluidLevelNorm === 'function' ? physicsScene.getFluidLevelNorm() : 0,
                 boulderAngle: state.boulderAngle,
                 escaping: state.escaping,
                 saved: state.saved,

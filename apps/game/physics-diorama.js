@@ -40,7 +40,7 @@
         ctx.restore();
     }
 
-    function createTrapScene(viewportEl, mode) {
+    function createTrapScene(viewportEl, mode, hazard = 'none') {
         if (!viewportEl) return null;
         const canvas = document.createElement('canvas');
         canvas.className = 'diorama-physics-canvas';
@@ -53,6 +53,7 @@
         let h = 136;
         let dpr = 1;
         let elapsed = 0;
+        let lastFluidRatio = 0;
 
         // Pierres empilées + pierres qui tombent avec gravité + particules/éclaboussures
         const staticRocks = [];
@@ -179,22 +180,24 @@
             }
         }
 
-        function drawFluidWaves(x0, widthPx, topY, bottomY, isLava) {
+        function drawFluidWaves(x0, widthPx, topY, bottomY, isLava, agitation01 = 0) {
             ctx.save();
             ctx.beginPath();
-            ctx.rect(x0, topY - 8, widthPx, bottomY - topY + 12);
+            ctx.rect(x0, topY - 12, widthPx, bottomY - topY + 16);
             ctx.clip();
 
+            const ampBoost = 1 + agitation01 * 0.95;
+            const spdBoost = 1 + agitation01 * 0.85;
             const layers = isLava
                 ? [
-                    { color: 'rgba(153, 27, 27, 0.92)', amp: 3.5, freq: 0.045, spd: 2.8, dy: 4 },
-                    { color: 'rgba(234, 88, 12, 0.9)',  amp: 4.2, freq: 0.06,  spd: -3.4, dy: 0 },
-                    { color: 'rgba(253, 224, 71, 0.85)', amp: 2.6, freq: 0.08, spd: 4.5, dy: -1, thin: true }
+                    { color: 'rgba(153, 27, 27, 0.94)', amp: 3.5 * ampBoost, freq: 0.045, spd: 2.8 * spdBoost, dy: 4 },
+                    { color: 'rgba(234, 88, 12, 0.92)', amp: 4.2 * ampBoost, freq: 0.06,  spd: -3.4 * spdBoost, dy: 0 },
+                    { color: 'rgba(253, 224, 71, 0.9)', amp: 2.6 * ampBoost, freq: 0.08,  spd: 4.5 * spdBoost, dy: -1, thin: true }
                 ]
                 : [
-                    { color: 'rgba(3, 105, 161, 0.85)',  amp: 3.2, freq: 0.038, spd: 2.4, dy: 4 },
-                    { color: 'rgba(14, 165, 233, 0.82)', amp: 3.8, freq: 0.052, spd: -3.2, dy: 0 },
-                    { color: 'rgba(224, 242, 254, 0.88)', amp: 2.2, freq: 0.075, spd: 4.2, dy: -1, thin: true }
+                    { color: 'rgba(3, 105, 161, 0.88)',  amp: 3.2 * ampBoost, freq: 0.038, spd: 2.4 * spdBoost, dy: 4 },
+                    { color: 'rgba(14, 165, 233, 0.86)', amp: 3.8 * ampBoost, freq: 0.052, spd: -3.2 * spdBoost, dy: 0 },
+                    { color: 'rgba(224, 242, 254, 0.92)', amp: 2.4 * ampBoost, freq: 0.075, spd: 4.4 * spdBoost, dy: -1, thin: true }
                 ];
 
             layers.forEach(L => {
@@ -263,8 +266,17 @@
                 drawShadedRock(ctx, rk.nx * w + tremor, rk.ny * h + bendY, rk.r, rk.pal, rk.rot);
             }
 
-            // 3. Pierres qui tombent avec gravité réelle !
-            const waterLineY = mode === 'hanging_heart' ? h * 0.78 : h * 0.96;
+            // 3. Calcul dynamique du niveau d'eau / lave qui MONTE vraiment avec le danger !
+            const danger01 = Math.max(0, Math.min(1, dangerPct / 100));
+            const hasRisingWater = mode === 'hanging_heart' || (mode === 'overhead_tunnel' && hazard === 'water');
+            const hasRisingLava = mode === 'rockfall_lava';
+            const fluidRatio = hasRisingLava
+                ? Math.min(0.84, 0.18 + danger01 * 0.64)
+                : (hasRisingWater ? Math.min(0.82, 0.20 + danger01 * 0.60) : 0);
+            lastFluidRatio = fluidRatio;
+            const waterLineY = fluidRatio > 0 ? h * (1 - fluidRatio) : h * 0.96;
+
+            // 4. Pierres qui tombent avec gravité réelle + éclaboussures à la vraie ligne d'eau !
             for (let i = fallingRocks.length - 1; i >= 0; i--) {
                 const fr = fallingRocks[i];
                 fr.vy += 520 * dtSec;
@@ -273,29 +285,43 @@
                 fr.rot += fr.vrot * dtSec;
                 drawShadedRock(ctx, fr.x, fr.y, fr.r, fr.pal, fr.rot);
 
-                if (mode === 'hanging_heart' && !fr.splashed && fr.y >= waterLineY) {
+                if ((hasRisingWater || hasRisingLava) && !fr.splashed && fr.y >= waterLineY) {
                     fr.splashed = true;
-                    for (let s = 0; s < 5; s++) {
+                    const splashCol = hasRisingLava ? '#FEF08A' : '#E0F2FE';
+                    for (let s = 0; s < 6; s++) {
                         droplets.push({
                             x: fr.x,
                             y: waterLineY,
-                            vx: (Math.random() - 0.5) * 70,
-                            vy: -40 - Math.random() * 55,
-                            r: 2 + Math.random() * 2,
-                            color: '#E0F2FE',
-                            life: 0.45
+                            vx: (Math.random() - 0.5) * 75,
+                            vy: -42 - Math.random() * 58,
+                            r: 2 + Math.random() * 2.2,
+                            color: splashCol,
+                            life: 0.48
                         });
                     }
                 }
                 if (fr.y > h + 20) fallingRocks.splice(i, 1);
             }
 
-            // 4. Fluides animés (lave bouillonnante ou rivière agitée)
-            if (mode === 'rockfall_lava') {
-                const lavaH = Math.min(h * 0.78, h * (0.18 + (dangerPct / 100) * 0.58));
-                drawFluidWaves(w * 0.03, w * 0.30, h - lavaH, h, true);
-            } else if (mode === 'hanging_heart') {
-                drawFluidWaves(0, w, h * 0.76, h, false);
+            // 5. Fluides animés qui MONTENT réellement (eau sur Pont Suspendu & Tunnel Croco, lave sur Maquis) !
+            if (hasRisingLava) {
+                const lavaH = h * fluidRatio;
+                drawFluidWaves(0, w * 0.46, h - lavaH, h, true, danger01);
+            } else if (hasRisingWater) {
+                const waterH = h * fluidRatio;
+                drawFluidWaves(0, w, h - waterH, h, false, danger01);
+                // Éclaboussures spontanées quand l'eau devient agitée (> 45% danger)
+                if (danger01 > 0.45 && Math.random() < dtSec * (4 + danger01 * 10)) {
+                    droplets.push({
+                        x: Math.random() * w,
+                        y: waterLineY,
+                        vx: (Math.random() - 0.5) * 40,
+                        vy: -28 - Math.random() * 42,
+                        r: 1.8 + Math.random() * 1.8,
+                        color: '#E0F2FE',
+                        life: 0.4
+                    });
+                }
             }
 
             // 5. Braises / poussières lumineuses flottantes
@@ -326,11 +352,13 @@
             }
         }
 
+        function getFluidLevelNorm() { return lastFluidRatio; }
+
         function destroy() {
             if (canvas.parentNode) canvas.remove();
         }
 
-        return { resize, syncRemainingRatio, triggerImpactBurst, update, destroy };
+        return { resize, syncRemainingRatio, triggerImpactBurst, update, getFluidLevelNorm, destroy };
     }
 
     // Ambiance vivante du Village en Terre Battue (braises, torches, poussières dorées, auras de sorts)

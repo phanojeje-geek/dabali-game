@@ -1,6 +1,6 @@
 {
-  "version": "8.0.1",
+  "version": "8.0.2",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "v8.0.1 : Correction de l'animation 60 FPS de Mama Adjoua et de tous les avatars (Petit Yao, Chef Koffi, Livreur Moussa & Compagnons) dans les niveaux pièges !"
+  "notes": "v8.0.2 : Montée réelle de l'eau (Niv. 7/13/24/27) et de la lave (Niv. 9/14/19), squash & stretch organique + ombre au sol sur les avatars, et courbe de difficulté équilibrée jusqu'au Niv. 29 !"
 }

@@ -1,11 +1,11 @@
 {
-  "version": "8.0.1",
+  "version": "8.0.2",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "v8.0.1 : Correction de l'animation 60 FPS de Mama Adjoua et de tous les avatars (Petit Yao, Chef Koffi, Livreur Moussa & Compagnons) dans les niveaux pièges !",
-  "releasedAt": "2026-12-08T09:08:44.786Z",
+  "notes": "v8.0.2 : Montée réelle de l'eau (Niv. 7/13/24/27) et de la lave (Niv. 9/14/19), squash & stretch organique + ombre au sol sur les avatars, et courbe de difficulté équilibrée jusqu'au Niv. 29 !",
+  "releasedAt": "2026-12-08T09:19:29.082Z",
   "fileCount": 81,
-  "totalBytes": 35223415,
+  "totalBytes": 35227108,
   "manifest": [
     {
       "file_name": "assets/alloco.png",
@@ -374,17 +374,17 @@
     },
     {
       "file_name": "ota-version.json",
-      "file_hash": "eb20ede9e944d487181434150b6cdf8896fcb0edbf8d2f6e8ce7fe347bb6a426",
+      "file_hash": "3a765ea36f6d7e0b287af611efd54dbd43847566dc94f12548a572c00b0b2fce",
       "download_url": "https://game.dabaligame.fun/ota-version.json"
     },
     {
       "file_name": "physics-diorama.js",
-      "file_hash": "f98629dd7dd59347c369c7f3a8da380b186828a2c1a3323a0271d213999d2658",
+      "file_hash": "3c4e648e2290ec9ee429feacac004a58bf0c3f22b103a81f9ef71e948ad0b855",
       "download_url": "https://game.dabaligame.fun/physics-diorama.js"
     },
     {
       "file_name": "rescue-stage.js",
-      "file_hash": "6d2ce2aea7b7649a8a0a6e5aabead22a16a04f9bd94d0b04ebf27c1d9e342461",
+      "file_hash": "36544566307ce3e1eb7133553fef37c8c8eba2bb0fdc933d0627132380d01d8e",
       "download_url": "https://game.dabaligame.fun/rescue-stage.js"
     },
     {
@@ -399,12 +399,12 @@
     },
     {
       "file_name": "style.css",
-      "file_hash": "6d75fede626dbb59fc96c30f7722f4cac771df1f41cfb632a1008cef554bb5e7",
+      "file_hash": "4c5c43edaa0706a37bc9a89be3d60e473934d6785500676880015644320e48d6",
       "download_url": "https://game.dabaligame.fun/style.css"
     },
     {
       "file_name": "sw.js",
-      "file_hash": "14939a88877f6517144302e90458ddce6daa1f634afbb8c362569e30d1155feb",
+      "file_hash": "090a41e4a6289d52a358e24483b4143d2a5b718a9df5d917211bf3aa296596d1",
       "download_url": "https://game.dabaligame.fun/sw.js"
     },
     {

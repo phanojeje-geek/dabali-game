@@ -6560,20 +6560,28 @@ body.eco-gpu-mode .tile {
     will-change: left, top, transform;
 }
 
+.trap-hero-shadow {
+    position: absolute;
+    left: 50%;
+    bottom: -3px;
+    width: 72%;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0) 75%);
+    transform: translateX(-50%) scale(var(--shadow-scale, 1));
+    pointer-events: none;
+    z-index: 0;
+}
+
 .trap-hero-wrap img {
+    position: relative;
+    z-index: 1;
     height: 100%;
     width: auto;
     display: block;
+    transform-origin: center bottom;
+    transform: scale(var(--sx, 1), var(--sy, 1)) rotate(var(--tilt-deg, 0deg));
     filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.8));
-    transition: transform 0.14s ease-out;
-}
-
-.trap-hero-wrap.is-running img {
-    transform: rotate(7deg) scale(1.04);
-}
-
-.trap-hero-wrap.is-hopping img {
-    transform: rotate(10deg) scale(1.09);
 }
 
 .trap-lava-column {
@@ -6683,9 +6691,6 @@ body.eco-gpu-mode .tile {
 .trap-hero-hanging {
     left: 14%;
     top: 42%;
-}
-.trap-hero-hanging img {
-    animation: heroHangSway 0.7s ease-in-out infinite alternate;
 }
 .trap-comp-hanging { left: 4%; top: 43%; height: 32%; }
 
