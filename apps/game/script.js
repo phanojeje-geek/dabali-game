@@ -347,8 +347,11 @@ function cleanupTransientUI() {
     if (window.DabaliRescue) window.DabaliRescue.cleanup();
     if (window.DabaliBattle) window.DabaliBattle.cleanup();
     if (document.body) document.body.classList.remove('game-paused');
+    isPaused = false;
     const oldPauseOv = document.getElementById('pause-overlay');
     if (oldPauseOv) oldPauseOv.remove();
+    const pauseBtnReset = document.getElementById('pause-btn');
+    if (pauseBtnReset && typeof ICON_PAUSE_SVG !== 'undefined') pauseBtnReset.innerHTML = ICON_PAUSE_SVG;
     feverTurnsRemaining = 0;
     feverTriggeredThisMove = false;
     pendingFlyingFish = 0;
@@ -3756,7 +3759,7 @@ function initGame() {
 }
 
 function openLevelSelect() {
-    clearHint();
+    clearHints();
     if (isMusicOn) ambientSynth.startLoop();
     if (!levelSelectOverlay) return;
     levelSelectOverlay.classList.remove('hidden');
@@ -3999,7 +4002,7 @@ function openLevelPreview(lvlNum, quartier, stars) {
 }
 
 function openDrawer() {
-    clearHint(); // Fix Capture 1: kill hand hint and cancel timer
+    clearHints(); // Fix Capture 1: kill hand hint and cancel timer
     drawerMenu.classList.add('open');
     drawerOverlay.classList.remove('hidden');
     document.body.classList.add('game-paused');
@@ -7907,16 +7910,10 @@ function initFeedbackSystem() {
 
     if (submitBtn) {
         submitBtn.addEventListener('click', async () => {
-            const msg = (msgInput ? msgInput.value : '').trim();
-            if (!msg) {
-                if (statusEl) {
-                    statusEl.className = 'feedback-status-msg error';
-                    statusEl.textContent = "Merci d'écrire un petit mot avant d'envoyer !";
-                    statusEl.classList.remove('hidden');
-                }
-                if (msgInput) msgInput.focus();
-                return;
-            }
+            const rawMsg = (msgInput ? msgInput.value : '').trim();
+            const msg = rawMsg.length >= 2
+                ? rawMsg
+                : (ratingDescriptions[selectedRating] || `Note ${selectedRating}/5 ⭐`);
 
             const pName = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : (playerName || 'Gourmet Anonyme');
             const lvl = (typeof level !== 'undefined') ? level : 1;

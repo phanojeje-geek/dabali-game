@@ -1,11 +1,11 @@
 {
-  "version": "8.0.2",
+  "version": "8.0.3",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "v8.0.2 : Montée réelle de l'eau (Niv. 7/13/24/27) et de la lave (Niv. 9/14/19), squash & stretch organique + ombre au sol sur les avatars, et courbe de difficulté équilibrée jusqu'au Niv. 29 !",
-  "releasedAt": "2026-12-08T09:19:29.082Z",
+  "notes": "v8.0.3 : Correction de l'accès aux Paramètres depuis la Pause (bug clearHint), superposition z-index des modales (Noter, Sondage, Code Promo, Aide, Carte), et notation par étoiles en 1 clic !",
+  "releasedAt": "2026-12-08T09:41:13.993Z",
   "fileCount": 81,
-  "totalBytes": 35227108,
+  "totalBytes": 35227166,
   "manifest": [
     {
       "file_name": "assets/alloco.png",
@@ -354,7 +354,7 @@
     },
     {
       "file_name": "index.html",
-      "file_hash": "9257ef909c31293b977d0c582b78450969bdae11d1b425b3b2d99af0be003fbf",
+      "file_hash": "d830cdf181ec3b3b030cf22e8d1b5db3ae80087a3fc1a3410101692aa98184c5",
       "download_url": "https://game.dabaligame.fun/index.html"
     },
     {
@@ -374,7 +374,7 @@
     },
     {
       "file_name": "ota-version.json",
-      "file_hash": "3a765ea36f6d7e0b287af611efd54dbd43847566dc94f12548a572c00b0b2fce",
+      "file_hash": "b0b15b519a8ee33112f2abf2388acb9570c6bf66b085e620550cb081a69dcd74",
       "download_url": "https://game.dabaligame.fun/ota-version.json"
     },
     {
@@ -394,17 +394,17 @@
     },
     {
       "file_name": "script.js",
-      "file_hash": "743f46b9912bdabed58ba6ee8cc7353fd571f5e575825d6bec7b1abfe911c35c",
+      "file_hash": "e9d5ff80e0f83dcf7476b1b00dcb1cd5d33b7808e97c5687d7c5f3b406a5fd5f",
       "download_url": "https://game.dabaligame.fun/script.js"
     },
     {
       "file_name": "style.css",
-      "file_hash": "4c5c43edaa0706a37bc9a89be3d60e473934d6785500676880015644320e48d6",
+      "file_hash": "10373d977a6513e5e41b8b0aafc4a118cbe98c14b84a8c50df3b53bf20746798",
       "download_url": "https://game.dabaligame.fun/style.css"
     },
     {
       "file_name": "sw.js",
-      "file_hash": "090a41e4a6289d52a358e24483b4143d2a5b718a9df5d917211bf3aa296596d1",
+      "file_hash": "b00cb46a0383dbea8dde140dc19b9c8de4d396547c552e1dfd3944bdd40e7ab0",
       "download_url": "https://game.dabaligame.fun/sw.js"
     },
     {

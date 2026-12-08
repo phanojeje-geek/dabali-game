@@ -1437,7 +1437,7 @@ input:checked + .slider:before { transform: translateX(26px); }
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 3000;
+    z-index: 5500;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.3s;
@@ -3461,6 +3461,9 @@ input:checked + .slider:before { transform: translateX(26px); }
     padding: 24px 20px;
     width: 90%;
     max-width: 440px;
+    max-height: 90dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     text-align: center;
     color: #FFFFFF;
     animation: bounceIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
