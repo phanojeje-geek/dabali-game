@@ -4,7 +4,6 @@ android/app/build/
 android/build/
 android/.gradle/
 *.apk
-!apps/landing/downloads/*.apk
 local.properties
 android/local.properties
 .vscode/
