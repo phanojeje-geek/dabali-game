@@ -39,9 +39,17 @@
     return true;
   }
 
+  function isLowEndDevice() {
+    if (document.body && document.body.classList.contains('eco-gpu-mode')) return true;
+    const cores = typeof navigator !== 'undefined' ? (navigator.hardwareConcurrency || 8) : 8;
+    const mem = typeof navigator !== 'undefined' ? (navigator.deviceMemory || 8) : 8;
+    return cores <= 4 || mem <= 4;
+  }
+
   function resize() {
     if (!canvas || !ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const maxDpr = isLowEndDevice() ? 1 : 1.5;
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     width = window.innerWidth;
     height = window.innerHeight;
     canvas.width = Math.floor(width * dpr);
@@ -289,42 +297,45 @@
       ctx.restore();
     }
 
-    // 3. Faisceaux lasers
+    // 3. Faisceaux lasers (halo double-passe sans shadowBlur coûteux sur GPU mobile)
     for (let i = beams.length - 1; i >= 0; i--) {
       const b = beams[i];
       b.alpha -= 0.065;
       b.width *= 0.92;
       if (b.alpha <= 0) { beams.splice(i, 1); continue; }
       ctx.save();
-      ctx.globalAlpha = b.alpha;
       ctx.lineCap = 'round';
+      ctx.globalAlpha = b.alpha * 0.35;
       ctx.strokeStyle = b.color;
-      ctx.shadowColor = b.color;
-      ctx.shadowBlur = 18;
-      ctx.lineWidth = b.width;
+      ctx.lineWidth = b.width * 1.9;
       ctx.beginPath();
       ctx.moveTo(b.x1, b.y1);
       ctx.lineTo(b.x2, b.y2);
       ctx.stroke();
+      ctx.globalAlpha = b.alpha;
+      ctx.lineWidth = b.width;
+      ctx.stroke();
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = b.width * 0.4;
+      ctx.lineWidth = b.width * 0.42;
       ctx.stroke();
       ctx.restore();
     }
 
-    // 4. Éclairs électriques
+    // 4. Éclairs électriques (sans shadowBlur coûteux sur GPU mobile)
     for (let i = lightnings.length - 1; i >= 0; i--) {
       const l = lightnings[i];
       l.alpha -= 0.08;
       if (l.alpha <= 0) { lightnings.splice(i, 1); continue; }
       ctx.save();
-      ctx.globalAlpha = l.alpha;
+      ctx.lineCap = 'round';
+      ctx.globalAlpha = l.alpha * 0.35;
       ctx.strokeStyle = l.color;
-      ctx.shadowColor = l.color;
-      ctx.shadowBlur = 14;
-      ctx.lineWidth = 4.5;
+      ctx.lineWidth = 9;
       ctx.beginPath();
       l.points.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+      ctx.stroke();
+      ctx.globalAlpha = l.alpha;
+      ctx.lineWidth = 4.2;
       ctx.stroke();
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 1.8;

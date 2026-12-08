@@ -1,7 +1,7 @@
 // Dabali Game v3 — Service Worker 100% Offline-First (dédié uniquement à la PWA Jeu)
-const STATIC_CACHE = 'dabali-static-v67';
-const MEDIA_CACHE = 'dabali-media-v67';
-const API_CACHE = 'dabali-api-v67';
+const STATIC_CACHE = 'dabali-static-v70';
+const MEDIA_CACHE = 'dabali-media-v70';
+const API_CACHE = 'dabali-api-v70';
 
 const CORE_ASSETS = [
   '/',
@@ -15,7 +15,11 @@ const CORE_ASSETS = [
   '/audio-pro.js',
   '/creatures-engine.js',
   '/rescue-stage.js',
+  '/battle-stage.js',
+  '/culture-canari.js',
   '/assets/rescue_cave_bg.jpg',
+  '/assets/rescue_banco_bg.jpg',
+  '/assets/rescue_maquis_bg.jpg',
   '/assets/sprites/zuma_turtle_3d.png',
   '/assets/sprites/bird_3d.png',
   '/assets/sprites/mouse_3d.png',
@@ -23,11 +27,18 @@ const CORE_ASSETS = [
   '/assets/sprites/crab_3d.png',
   '/assets/sprites/monkey_3d.png',
   '/assets/sprites/snake_3d.png',
+  '/assets/sprites/spider_3d.png',
   '/assets/sprites/boulder_3d.png',
   '/assets/sprites/crocodile_3d.png',
   '/assets/sprites/wasp_3d.png',
   '/assets/sprites/chef_avatar_3d.png',
   '/assets/sprites/companion_avatar_3d.png',
+  '/assets/sprites/mama_adjoua_3d.png',
+  '/assets/sprites/petit_yao_3d.png',
+  '/assets/sprites/livreur_moussa_3d.png',
+  '/assets/sprites/canari_3d.png',
+  '/assets/sprites/bastion_3d.png',
+  '/assets/sprites/turret_3d.png',
   '/manifest.json',
   '/assets/icone_dabali.png',
   '/assets/icone_dabali_192.png',

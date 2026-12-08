@@ -1,31 +1,30 @@
 // ============================================================================
-// DABALI GAME v6.6 — MOTEUR 3D VIVANT 60 FPS « SAUVEZ LE CHEF ! »
-// - 6 obstacles variés en quinconce sur 3 étages (briques, bois, pierre, porte)
-//   sans aucun chevauchement ni badge coupé !
-// - Avancée organique 60 FPS réaliste : ondulation/élans du serpent & croco,
-//   roulis + secousses du rocher, vol en 8 de la guêpe, crête d'eau/lave animée,
-//   Chef collé devant chaque obstacle puis sprint & escaliers en S !
-// - Hitbox calibrée sur l'avant du poursuivant + morsure/choc au premier plan
-// - Mode Hardcore INFAILLIBLE : arrêt immédiat garanti au moindre contact !
-// - Pause 100% étanche : fige l'horloge delta-time à la milliseconde près.
+// DABALI GAME v7.0 — MOTEUR SCÉNARIOS 3D VIVANTS 60 FPS (NIV. 3 → 29)
+// 4 modes de sauvetage 3D inspirés des grands hits (100% univers Côte d'Ivoire) :
+//  1. 'labyrinth'      : 3 étages en S (6 à 9 obstacles) + 3 décors (Caverne, Banco, Maquis)
+//  2. 'rockfall_lava'  : Chute de rochers & lave qui monte sous le personnage !
+//  3. 'hanging_heart'  : Pont suspendu + Jauge de Cœur ❤️ + Grille verrouillée 🔒 !
+//  4. 'overhead_tunnel': Prédateur 3D (Serpent / Araignée / Croco) dans un tunnel en haut !
+// - 5 héros 3D jouables en solo ou duo : Chef Koffi, Apprentie Aya, Mama Adjoua,
+//   Petit Yao, Livreur Moussa !
+// - Mode Hardcore infaillible + Pause 100% étanche !
 // ============================================================================
 (function () {
     'use strict';
 
-    // Trajectoire calibrée sur assets/rescue_cave_bg.jpg (3 étages en S)
     const LABYRINTH_PATH = [
-        { p: 0,   x: 13, y: 89, dir: 1 },  // Cascade bas-gauche (départ poursuivant)
-        { p: 18,  x: 38, y: 89, dir: 1 },  // Dalle Étage 1 gauche
-        { p: 36,  x: 76, y: 89, dir: 1 },  // Bas de l'escalier droit
-        { p: 45,  x: 84, y: 61, dir: -1 }, // Sommet escalier droit -> Étage 2
-        { p: 66,  x: 24, y: 61, dir: -1 }, // Extrémité gauche Étage 2 -> bas escalier gauche
-        { p: 75,  x: 17, y: 33, dir: 1 },  // Sommet escalier gauche -> Étage 3
-        { p: 92,  x: 80, y: 33, dir: 1 },  // Devant la porte SORTIE en haut à droite
-        { p: 100, x: 91, y: 26, dir: 1 }   // Sortie dans la lumière !
+        { p: 0,   x: 13, y: 89, dir: 1 },
+        { p: 18,  x: 38, y: 89, dir: 1 },
+        { p: 36,  x: 76, y: 89, dir: 1 },
+        { p: 45,  x: 84, y: 61, dir: -1 },
+        { p: 66,  x: 24, y: 61, dir: -1 },
+        { p: 75,  x: 17, y: 33, dir: 1 },
+        { p: 92,  x: 80, y: 33, dir: 1 },
+        { p: 100, x: 91, y: 26, dir: 1 }
     ];
 
-    // 9 obstacles distincts échelonnés en quinconce sur les 3 couloirs (3 par étage, 0 chevauchement !)
-    const WALL_SLOTS = [
+    // 9 obstacles échelonnés en quinconce sur 3 couloirs
+    const WALL_SLOTS_9 = [
         { id: 0, floor: 1, kind: 'bricks', x: 43, y: 89, startChefP: 18,   stopChefP: 20 },
         { id: 1, floor: 1, kind: 'wood',   x: 58, y: 89, startChefP: 24.5, stopChefP: 26.5 },
         { id: 2, floor: 1, kind: 'stone',  x: 73, y: 89, startChefP: 31,   stopChefP: 33 },
@@ -37,24 +36,76 @@
         { id: 8, floor: 3, kind: 'gate',   x: 71, y: 33, startChefP: 87.5, stopChefP: 90 }
     ];
 
-    // Décalage visuel entre le centre du sprite et sa tête/bord avant (pour éviter le recouvrement)
+    // 6 obstacles (pour niveau découverte Niv. 3)
+    const WALL_SLOTS_6 = [
+        { id: 0, floor: 1, kind: 'bricks', x: 50, y: 89, startChefP: 21, stopChefP: 23.5 },
+        { id: 1, floor: 1, kind: 'wood',   x: 71, y: 89, startChefP: 30, stopChefP: 33 },
+        { id: 2, floor: 2, kind: 'stone',  x: 61, y: 61, startChefP: 49, stopChefP: 52 },
+        { id: 3, floor: 2, kind: 'bricks', x: 34, y: 61, startChefP: 58, stopChefP: 61 },
+        { id: 4, floor: 3, kind: 'wood',   x: 42, y: 33, startChefP: 79, stopChefP: 82 },
+        { id: 5, floor: 3, kind: 'gate',   x: 69, y: 33, startChefP: 86, stopChefP: 89.5 }
+    ];
+
     const PURSUER_VISUAL_LAG = {
         snake: 4.8,
         crocodile: 3.6,
+        spider: 3.2,
         crab: 2.2,
         boulder: 2.4,
         wasp: 2.6,
         tornado: 2.0
     };
 
-    // 8 niveaux de sauvetage ENDURANCE calibrés (90 -> 145 briques réparties sur 9 obstacles / 3 couloirs !)
+    const SPRITES = {
+        chef: 'assets/sprites/chef_avatar_3d.png',
+        companion: 'assets/sprites/companion_avatar_3d.png',
+        mama: 'assets/sprites/mama_adjoua_3d.png',
+        yao: 'assets/sprites/petit_yao_3d.png',
+        moussa: 'assets/sprites/livreur_moussa_3d.png',
+        snake: 'assets/sprites/snake_3d.png',
+        spider: 'assets/sprites/spider_3d.png',
+        crab: 'assets/sprites/crab_3d.png',
+        boulder: 'assets/sprites/boulder_3d.png',
+        crocodile: 'assets/sprites/crocodile_3d.png',
+        wasp: 'assets/sprites/wasp_3d.png'
+    };
+
+    const BACKGROUNDS = {
+        cave: 'assets/rescue_cave_bg.jpg',
+        banco: 'assets/rescue_banco_bg.jpg',
+        maquis: 'assets/rescue_maquis_bg.jpg'
+    };
+
+    // Campagne scénarisée complète Niv. 3 → 29 (alternant avec Batailles Bastions 6,11,16,23,28 & Boss Zuma 4,15,22,30)
     const RESCUE_LEVELS = {
+        3: {
+            scenario: 'labyrinth',
+            decor: 'banco',
+            hero: 'yao',
+            heroLabel: 'Petit Yao',
+            mode: 'banco_spider',
+            pursuerType: 'spider',
+            hazard: 'none',
+            title: '🕷️ SAUVEZ PETIT YAO : ARAIGNÉE DU BANCO !',
+            caughtMessage: "L'Araignée Géante de la Forêt du Banco a rattrapé Petit Yao ! Enchaîne vite les matchs !",
+            wallHp: [5, 6, 6, 6, 6, 7], // 36 briques (découverte dynamique)
+            speedPerSec: 0.68,
+            hasCompanion: false,
+            rewardPts: 450,
+            bonusTime: 18,
+            bonusMoves: 3,
+            bonusSpecials: 2
+        },
         5: {
+            scenario: 'labyrinth',
+            decor: 'cave',
+            hero: 'chef',
+            heroLabel: 'Chef Koffi',
             mode: 'flood_snake',
             pursuerType: 'snake',
             hazard: 'water',
-            title: 'SAUVEZ LE CHEF : CRUE & PYTHON 3D !',
-            caughtMessage: 'La crue et le Python 3D ont rattrapé le Chef dans le labyrinthe ! Enchaîne les combos pour briser les 9 obstacles !',
+            title: '🐍 SAUVEZ LE CHEF : CRUE & PYTHON 3D !',
+            caughtMessage: 'La crue et le Python 3D ont rattrapé le Chef ! Enchaîne les combos pour briser les 9 obstacles !',
             wallHp: [8, 9, 10, 10, 10, 10, 11, 11, 11], // 90 briques
             speedPerSec: 0.72,
             hasCompanion: false,
@@ -63,12 +114,34 @@
             bonusMoves: 3,
             bonusSpecials: 2
         },
+        7: {
+            scenario: 'hanging_heart',
+            decor: 'banco',
+            hero: 'mama',
+            heroLabel: 'Mama Adjoua',
+            mode: 'hanging_heart',
+            pursuerType: 'spider',
+            hazard: 'water',
+            title: '❤️ SECOUREZ MAMA ADJOUA : PONT SUSPENDU !',
+            caughtMessage: "Mama Adjoua n'avait plus de force sur le pont ! Casse vite les rochers pour ouvrir la grille !",
+            wallHp: [14, 16, 18], // 48 rochers à dégager
+            drainPerSec: 1.55, // ~64s d'endurance de base + recharge sur combos !
+            hasCompanion: false,
+            rewardPts: 600,
+            bonusTime: 20,
+            bonusMoves: 3,
+            bonusSpecials: 2
+        },
         8: {
+            scenario: 'labyrinth',
+            decor: 'cave',
+            hero: 'chef',
+            heroLabel: 'Chef Koffi',
             mode: 'boulder',
             pursuerType: 'boulder',
             hazard: 'none',
-            title: 'SAUVEZ LE CHEF : ROCHER GÉANT 3D !',
-            caughtMessage: 'Le Rocher Géant 3D a écrasé le Chef dans la galerie ! Casse les tuiles plus vite pour libérer les 9 passages !',
+            title: '🪨 SAUVEZ LE CHEF : ROCHER GÉANT 3D !',
+            caughtMessage: 'Le Rocher Géant 3D a écrasé le Chef dans la galerie ! Casse les tuiles plus vite !',
             wallHp: [9, 10, 10, 11, 11, 11, 12, 12, 12], // 98 briques
             speedPerSec: 0.77,
             hasCompanion: false,
@@ -77,12 +150,52 @@
             bonusMoves: 3,
             bonusSpecials: 2
         },
+        9: {
+            scenario: 'rockfall_lava',
+            decor: 'maquis',
+            hero: 'yao',
+            heroLabel: 'Petit Yao',
+            mode: 'rockfall_lava',
+            pursuerType: 'boulder',
+            hazard: 'lava',
+            title: '🌋 FAITES TOMBER LES ROCHERS : SAUVEZ YAO !',
+            caughtMessage: 'La lave du maquis a atteint le rebord de Petit Yao ! Évacue vite les rochers !',
+            wallHp: [16, 18, 20], // 54 rochers
+            risePerSec: 1.5,
+            hasCompanion: false,
+            rewardPts: 650,
+            bonusTime: 20,
+            bonusMoves: 3,
+            bonusSpecials: 2
+        },
+        10: {
+            scenario: 'overhead_tunnel',
+            decor: 'banco',
+            hero: 'mama',
+            heroLabel: 'Mama Adjoua',
+            mode: 'overhead_tunnel',
+            pursuerType: 'spider',
+            hazard: 'none',
+            title: '🕷️ DÉGAGEZ LE PASSAGE : TUNNEL ARAIGNÉE !',
+            caughtMessage: "L'Araignée Géante est descendue du tunnel jusqu'à Mama Adjoua !",
+            wallHp: [18, 20, 22], // 60 blocs
+            crawlPerSec: 1.48,
+            hasCompanion: false,
+            rewardPts: 680,
+            bonusTime: 20,
+            bonusMoves: 3,
+            bonusSpecials: 2
+        },
         12: {
+            scenario: 'labyrinth',
+            decor: 'cave',
+            hero: 'moussa',
+            heroLabel: 'Livreur Moussa',
             mode: 'flood_croc',
             pursuerType: 'crocodile',
             hazard: 'water',
-            title: 'SAUVEZ LE CHEF : CROCODILE 3D !',
-            caughtMessage: 'Le Crocodile 3D de la lagune a attrapé le Chef ! Enchaîne les combos pour le repousser !',
+            title: '🐊 SAUVEZ LIVREUR MOUSSA : CROCODILE 3D !',
+            caughtMessage: 'Le Crocodile 3D de la lagune a rattrapé Livreur Moussa ! Enchaîne les combos !',
             wallHp: [10, 11, 11, 12, 12, 12, 12, 13, 13], // 106 briques
             speedPerSec: 0.82,
             hasCompanion: false,
@@ -91,11 +204,52 @@
             bonusMoves: 3,
             bonusSpecials: 2
         },
+        13: {
+            scenario: 'hanging_heart',
+            decor: 'cave',
+            hero: 'yao',
+            heroLabel: 'Petit Yao',
+            mode: 'hanging_heart',
+            pursuerType: 'crocodile',
+            hazard: 'water',
+            title: '❤️ SECOUREZ PETIT YAO : GOUFFRE DE LA LAGUNE !',
+            caughtMessage: "Petit Yao a lâché prise ! Casse plus vite les blocs pour ouvrir la grille !",
+            wallHp: [18, 20, 22], // 60 rochers
+            drainPerSec: 1.62,
+            hasCompanion: false,
+            rewardPts: 700,
+            bonusTime: 22,
+            bonusMoves: 3,
+            bonusSpecials: 2
+        },
+        14: {
+            scenario: 'rockfall_lava',
+            decor: 'maquis',
+            hero: 'chef',
+            heroLabel: 'Chef Koffi',
+            mode: 'rockfall_lava',
+            pursuerType: 'boulder',
+            hazard: 'lava',
+            title: '🌋 MAQUIS EN FEU : LIBÉREZ CHEF KOFFI !',
+            caughtMessage: 'Les flammes du maquis ont submergé le rebord du Chef !',
+            wallHp: [20, 22, 24], // 66 rochers
+            risePerSec: 1.65,
+            hasCompanion: false,
+            rewardPts: 720,
+            bonusTime: 22,
+            bonusMoves: 3,
+            bonusSpecials: 2
+        },
         17: {
+            scenario: 'labyrinth',
+            decor: 'cave',
+            hero: 'chef',
+            companion: 'companion',
+            heroLabel: 'Chef & Aya',
             mode: 'flood_crab',
             pursuerType: 'crab',
             hazard: 'water',
-            title: 'SAUVEZ LE DUO : MARÉE & CRABE 3D !',
+            title: '🦀 SAUVEZ LE DUO : MARÉE & CRABE 3D !',
             caughtMessage: 'La marée et le Crabe Géant 3D ont rattrapé le Chef et son apprentie !',
             wallHp: [11, 12, 12, 12, 13, 13, 13, 14, 14], // 114 briques
             speedPerSec: 0.86,
@@ -105,72 +259,176 @@
             bonusMoves: 3,
             bonusSpecials: 2
         },
-        21: {
-            mode: 'wasp_swarm',
-            pursuerType: 'wasp',
+        18: {
+            scenario: 'overhead_tunnel',
+            decor: 'banco',
+            hero: 'mama',
+            companion: 'yao',
+            heroLabel: 'Mama & Yao',
+            mode: 'overhead_tunnel',
+            pursuerType: 'spider',
             hazard: 'none',
-            title: 'SAUVEZ LE DUO : GUÊPE GÉANTE 3D !',
-            caughtMessage: 'La Guêpe Géante 3D a rattrapé le duo dans le labyrinthe !',
-            wallHp: [12, 13, 13, 13, 14, 14, 14, 14, 15], // 122 briques
-            speedPerSec: 0.90,
+            title: '🕷️ TUNNEL DU BANCO : SAUVEZ MAMA & YAO !',
+            caughtMessage: "L'Araignée Géante a atteint Mama Adjoua et Petit Yao dans le tunnel !",
+            wallHp: [22, 24, 24], // 70 blocs
+            crawlPerSec: 1.62,
             hasCompanion: true,
-            rewardPts: 800,
+            rewardPts: 780,
+            bonusTime: 22,
+            bonusMoves: 3,
+            bonusSpecials: 2
+        },
+        19: {
+            scenario: 'rockfall_lava',
+            decor: 'maquis',
+            hero: 'moussa',
+            heroLabel: 'Livreur Moussa',
+            mode: 'rockfall_lava',
+            pursuerType: 'boulder',
+            hazard: 'lava',
+            title: '🌋 CHUTE DE ROCHERS : SAUVEZ MOUSSA !',
+            caughtMessage: 'La lave a englouti le passage de Livreur Moussa !',
+            wallHp: [22, 25, 25], // 72 rochers
+            risePerSec: 1.72,
+            hasCompanion: false,
+            rewardPts: 780,
             bonusTime: 22,
             bonusMoves: 3,
             bonusSpecials: 3
         },
-        25: {
-            mode: 'lava_snake',
+        20: {
+            scenario: 'overhead_tunnel',
+            decor: 'cave',
+            hero: 'chef',
+            companion: 'companion',
+            heroLabel: 'Chef & Aya',
+            mode: 'overhead_tunnel',
             pursuerType: 'snake',
-            hazard: 'lava',
-            title: 'SAUVEZ LE DUO : LAVE & SERPENT DE FEU !',
-            caughtMessage: 'La coulée de lave et le Serpent de Feu ont englouti le Chef et son apprentie !',
-            wallHp: [13, 14, 14, 14, 14, 15, 15, 15, 16], // 130 briques
-            speedPerSec: 0.94,
+            hazard: 'none',
+            title: '🐍 TUNNEL DU PYTHON GÉANT : DÉGAGEZ !',
+            caughtMessage: 'Le Python Géant 3D a débouché du conduit sur le Chef et Aya !',
+            wallHp: [24, 26, 26], // 76 blocs
+            crawlPerSec: 1.68,
+            hasCompanion: true,
+            rewardPts: 820,
+            bonusTime: 24,
+            bonusMoves: 3,
+            bonusSpecials: 3
+        },
+        21: {
+            scenario: 'labyrinth',
+            decor: 'banco',
+            hero: 'chef',
+            companion: 'companion',
+            heroLabel: 'Chef & Aya',
+            mode: 'wasp_swarm',
+            pursuerType: 'wasp',
+            hazard: 'none',
+            title: '🐝 SAUVEZ LE DUO : GUÊPE GÉANTE 3D !',
+            caughtMessage: 'La Guêpe Géante 3D a rattrapé le duo dans la forêt !',
+            wallHp: [12, 13, 13, 13, 14, 14, 14, 14, 15], // 122 briques
+            speedPerSec: 0.90,
+            hasCompanion: true,
+            rewardPts: 820,
+            bonusTime: 22,
+            bonusMoves: 3,
+            bonusSpecials: 3
+        },
+        24: {
+            scenario: 'hanging_heart',
+            decor: 'banco',
+            hero: 'mama',
+            companion: 'moussa',
+            heroLabel: 'Mama & Moussa',
+            mode: 'hanging_heart',
+            pursuerType: 'spider',
+            hazard: 'water',
+            title: '❤️ PONT DU BANCO : SAUVEZ MAMA & MOUSSA !',
+            caughtMessage: "L'endurance de Mama Adjoua et Moussa est tombée à zéro sur le pont !",
+            wallHp: [24, 26, 28], // 78 rochers
+            drainPerSec: 1.75,
             hasCompanion: true,
             rewardPts: 850,
             bonusTime: 24,
             bonusMoves: 3,
             bonusSpecials: 3
         },
-        26: {
-            mode: 'tornado_electric',
-            pursuerType: 'tornado',
-            hazard: 'none',
-            title: 'SAUVEZ LE DUO : TORNADE ÉLECTRIQUE !',
-            caughtMessage: 'La Tornade Électrique 3D a aspiré le duo avant la sortie !',
-            wallHp: [14, 14, 15, 15, 15, 15, 16, 16, 16], // 136 briques
-            speedPerSec: 0.98,
+        25: {
+            scenario: 'labyrinth',
+            decor: 'maquis',
+            hero: 'chef',
+            companion: 'mama',
+            heroLabel: 'Chef & Mama',
+            mode: 'lava_snake',
+            pursuerType: 'snake',
+            hazard: 'lava',
+            title: '🔥 MAQUIS EN FEU : LAVE & SERPENT DE FEU !',
+            caughtMessage: 'La coulée de lave et le Serpent de Feu ont englouti le Chef et Mama Adjoua !',
+            wallHp: [13, 14, 14, 14, 14, 15, 15, 15, 16], // 130 briques
+            speedPerSec: 0.94,
             hasCompanion: true,
-            rewardPts: 900,
+            rewardPts: 880,
             bonusTime: 24,
             bonusMoves: 3,
             bonusSpecials: 3
         },
+        26: {
+            scenario: 'labyrinth',
+            decor: 'cave',
+            hero: 'chef',
+            companion: 'moussa',
+            heroLabel: 'Chef & Moussa',
+            mode: 'tornado_electric',
+            pursuerType: 'tornado',
+            hazard: 'none',
+            title: '⚡ SAUVEZ LE DUO : TORNADE ÉLECTRIQUE !',
+            caughtMessage: 'La Tornade Électrique 3D a aspiré le duo avant la sortie !',
+            wallHp: [14, 14, 15, 15, 15, 15, 16, 16, 16], // 136 briques
+            speedPerSec: 0.98,
+            hasCompanion: true,
+            rewardPts: 920,
+            bonusTime: 24,
+            bonusMoves: 3,
+            bonusSpecials: 3
+        },
+        27: {
+            scenario: 'overhead_tunnel',
+            decor: 'cave',
+            hero: 'moussa',
+            companion: 'yao',
+            heroLabel: 'Moussa & Yao',
+            mode: 'overhead_tunnel',
+            pursuerType: 'crocodile',
+            hazard: 'water',
+            title: '🐊 TUNNEL DU CROCODILE : SAUVEZ MOUSSA & YAO !',
+            caughtMessage: 'Le Crocodile Géant a surgi du tunnel sur Moussa et Petit Yao !',
+            wallHp: [26, 28, 30], // 84 blocs
+            crawlPerSec: 1.82,
+            hasCompanion: true,
+            rewardPts: 950,
+            bonusTime: 24,
+            bonusMoves: 4,
+            bonusSpecials: 3
+        },
         29: {
+            scenario: 'labyrinth',
+            decor: 'cave',
+            hero: 'chef',
+            companion: 'companion',
+            heroLabel: 'Chef & Aya',
             mode: 'tsunami_snake',
             pursuerType: 'snake',
             hazard: 'water',
-            title: 'SAUVEZ LE DUO : TSUNAMI & PYTHON ROYAL !',
+            title: '🌊 SAUVEZ LE DUO : TSUNAMI & PYTHON ROYAL !',
             caughtMessage: 'Le Tsunami et le Python Royal ont rattrapé le duo juste avant la sortie !',
             wallHp: [15, 15, 16, 16, 16, 16, 17, 17, 17], // 145 briques
             speedPerSec: 1.04,
             hasCompanion: true,
-            rewardPts: 1000,
+            rewardPts: 1050,
             bonusTime: 25,
             bonusMoves: 4,
             bonusSpecials: 3
         }
-    };
-
-    const SPRITES = {
-        chef: 'assets/sprites/chef_avatar_3d.png',
-        companion: 'assets/sprites/companion_avatar_3d.png',
-        snake: 'assets/sprites/snake_3d.png',
-        crab: 'assets/sprites/crab_3d.png',
-        boulder: 'assets/sprites/boulder_3d.png',
-        crocodile: 'assets/sprites/crocodile_3d.png',
-        wasp: 'assets/sprites/wasp_3d.png'
     };
 
     const CATCH_GAP_P = 3.0;
@@ -185,25 +443,19 @@
     let state = null;
     let api = null;
 
-    function isCorridorLevel() {
-        return false;
-    }
+    function isCorridorLevel() { return false; }
+    function isCorridorCell() { return false; }
+    function isRescueLevel(lvl) { return Boolean(RESCUE_LEVELS[lvl]); }
 
-    function isCorridorCell() {
-        return false;
-    }
-
-    function isRescueLevel(lvl) {
-        return Boolean(RESCUE_LEVELS[lvl]);
+    function getSlotsForState() {
+        if (!state) return WALL_SLOTS_9;
+        return state.cfg.wallHp.length === 6 ? WALL_SLOTS_6 : WALL_SLOTS_9;
     }
 
     function stopAnimationLoop() {
         if (rafId !== null) {
-            if (typeof cancelAnimationFrame === 'function') {
-                cancelAnimationFrame(rafId);
-            } else {
-                clearTimeout(rafId);
-            }
+            if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+            else clearTimeout(rafId);
             rafId = null;
         }
         lastFrameTs = 0;
@@ -227,12 +479,7 @@
                 const span = Math.max(0.001, b.p - a.p);
                 const t = (clamped - a.p) / span;
                 const dy = b.y - a.y;
-                return {
-                    x: a.x + (b.x - a.x) * t,
-                    y: a.y + dy * t,
-                    dir: b.dir,
-                    isStairs: Math.abs(dy) > 4
-                };
+                return { x: a.x + (b.x - a.x) * t, y: a.y + dy * t, dir: b.dir, isStairs: Math.abs(dy) > 4 };
             }
         }
         const last = LABYRINTH_PATH[LABYRINTH_PATH.length - 1];
@@ -259,7 +506,8 @@
         if (state.saved || state.escaping) return 99;
         const activeIdx = getActiveWallIndex();
         if (activeIdx === -1) return 99;
-        const slot = WALL_SLOTS[activeIdx];
+        const slots = getSlotsForState();
+        const slot = slots[activeIdx] || slots[slots.length - 1];
         const maxHp = Math.max(1, state.cfg.wallHp[activeIdx]);
         const ratio = Math.max(0, Math.min(1, (maxHp - state.walls[activeIdx]) / maxHp));
         return slot.startChefP + ratio * (slot.stopChefP - slot.startChefP);
@@ -267,7 +515,9 @@
 
     function buildWallStackHtml(wallIdx, hp, maxHp) {
         if (hp <= 0) return '';
-        const slot = WALL_SLOTS[wallIdx];
+        const slots = getSlotsForState();
+        const slot = slots[wallIdx];
+        if (!slot) return '';
         const ratio = hp / Math.max(1, maxHp);
         const rows = Math.max(1, Math.min(4, Math.ceil(ratio * 4)));
         const crackedClass = ratio <= 0.45 ? ' is-cracked' : '';
@@ -275,20 +525,11 @@
 
         let inner = '';
         if (slot.kind === 'wood') {
-            for (let r = 0; r < rows; r++) {
-                inner += '<div class="labyrinth-wood-plank"><span></span><span></span></div>';
-            }
+            for (let r = 0; r < rows; r++) inner += '<div class="labyrinth-wood-plank"><span></span><span></span></div>';
         } else if (slot.kind === 'stone') {
-            for (let r = 0; r < rows; r++) {
-                inner += '<div class="labyrinth-brick-row"><span class="labyrinth-stone-block"></span><span class="labyrinth-stone-block"></span></div>';
-            }
+            for (let r = 0; r < rows; r++) inner += '<div class="labyrinth-brick-row"><span class="labyrinth-stone-block"></span><span class="labyrinth-stone-block"></span></div>';
         } else if (slot.kind === 'gate') {
-            inner = `
-                <div class="labyrinth-gate-bars">
-                    <span></span><span></span><span></span>
-                    <em class="labyrinth-gate-lock">🔒</em>
-                </div>
-            `;
+            inner = '<div class="labyrinth-gate-bars"><span></span><span></span><span></span><em class="labyrinth-gate-lock">🔒</em></div>';
         } else {
             const colors = ['b-red', 'b-gold', 'b-blue', 'b-purple'];
             for (let r = 0; r < rows; r++) {
@@ -340,42 +581,131 @@
         `;
     }
 
+    function buildTrapSceneHtml(cfg) {
+        const bgUrl = BACKGROUNDS[cfg.decor] || BACKGROUNDS.cave;
+        const heroSrc = SPRITES[cfg.hero] || SPRITES.chef;
+        const compSrc = cfg.hasCompanion ? (SPRITES[cfg.companion || 'companion'] || SPRITES.companion) : null;
+        const predSrc = SPRITES[cfg.pursuerType] || SPRITES.snake;
+
+        if (cfg.scenario === 'rockfall_lava') {
+            return `
+                <div class="rescue-cave-bg" style="background-image:url('${bgUrl}');"></div>
+                <div class="trap-lava-column" id="trap-danger-bar">
+                    <svg class="hazard-wave-crest" viewBox="0 0 120 14" preserveAspectRatio="none"><path d="M0,7 Q15,1 30,7 T60,7 T90,7 T120,7 L120,14 L0,14 Z" fill="#FEF08A"></path></svg>
+                </div>
+                <div class="trap-ledge"></div>
+                <div class="trap-rock-chamber" id="trap-rock-chamber">
+                    <div class="trap-rock-fill" id="trap-rock-fill"></div>
+                    <span class="trap-rock-badge" id="trap-rock-badge">🪨 ${getTotalBricksLeft()}</span>
+                </div>
+                <div class="rescue-cave-exit">SORTIE ➔</div>
+                <div class="trap-hero-wrap trap-hero-ledge" id="rescue-chef">
+                    <div class="chef-emotion-bubble" id="rescue-chef-emotion"></div>
+                    <img src="${heroSrc}" alt="${cfg.heroLabel}" draggable="false">
+                </div>
+                <div class="cave-danger-vignette" id="rescue-danger-vignette"></div>
+            `;
+        }
+
+        if (cfg.scenario === 'hanging_heart') {
+            return `
+                <div class="rescue-cave-bg" style="background-image:url('${bgUrl}');"></div>
+                <div class="trap-abyss-water"></div>
+                <div class="trap-beam-bridge" id="trap-beam-bridge">
+                    <div class="trap-beam-rocks" id="trap-rock-fill"></div>
+                </div>
+                <div class="trap-heart-meter" id="trap-heart-meter">
+                    <div class="trap-heart-ring" id="trap-heart-ring" style="--heart-pct:100%;">
+                        <span class="trap-heart-icon">❤️</span>
+                        <span class="trap-heart-val" id="trap-heart-val">100%</span>
+                    </div>
+                </div>
+                <div class="trap-locked-gate" id="trap-locked-gate">
+                    <span>🔒</span>
+                    <em id="trap-rock-badge">${getTotalBricksLeft()}</em>
+                </div>
+                <div class="trap-hero-wrap trap-hero-hanging" id="rescue-chef">
+                    <div class="chef-emotion-bubble" id="rescue-chef-emotion"></div>
+                    <img src="${heroSrc}" alt="${cfg.heroLabel}" draggable="false">
+                </div>
+                ${compSrc ? `<div class="trap-hero-wrap trap-comp-hanging" id="rescue-companion"><img src="${compSrc}" alt="Compagnon 3D" draggable="false"></div>` : ''}
+                <div class="cave-danger-vignette" id="rescue-danger-vignette"></div>
+            `;
+        }
+
+        // 'overhead_tunnel' (Captures 2 & 3 : tunnel courbé en haut + prédateur 3D qui descend !)
+        return `
+            <div class="rescue-cave-bg" style="background-image:url('${bgUrl}');"></div>
+            <div class="trap-overhead-conduit">
+                <div class="trap-conduit-predator" id="rescue-pursuer">
+                    <img src="${predSrc}" alt="Prédateur 3D" draggable="false">
+                </div>
+            </div>
+            <div class="trap-rock-wall-side" id="trap-rock-chamber">
+                <div class="trap-rock-fill" id="trap-rock-fill"></div>
+                <span class="trap-rock-badge" id="trap-rock-badge">🪨 ${getTotalBricksLeft()}</span>
+            </div>
+            <div class="rescue-cave-exit">SORTIE ➔</div>
+            <div class="trap-hero-wrap trap-hero-tunnel" id="rescue-chef">
+                <div class="chef-emotion-bubble" id="rescue-chef-emotion"></div>
+                <img src="${heroSrc}" alt="${cfg.heroLabel}" draggable="false">
+            </div>
+            ${compSrc ? `<div class="trap-hero-wrap trap-comp-tunnel" id="rescue-companion"><img src="${compSrc}" alt="Compagnon 3D" draggable="false"></div>` : ''}
+            <div class="cave-danger-vignette" id="rescue-danger-vignette"></div>
+        `;
+    }
+
     function ensureStageDom() {
         if (!state) return;
         const board = document.getElementById('game-board');
         if (!board || !board.parentNode) return;
 
         if (!stageEl || !stageEl.isConnected) {
+            const cfg = state.cfg;
+            const bgUrl = BACKGROUNDS[cfg.decor] || BACKGROUNDS.cave;
+            const heroSrc = SPRITES[cfg.hero] || SPRITES.chef;
+            const compSrc = cfg.hasCompanion ? (SPRITES[cfg.companion || 'companion'] || SPRITES.companion) : null;
+
             stageEl = document.createElement('div');
             stageEl.id = 'rescue-diorama-stage';
-            stageEl.className = `rescue-diorama-stage rescue-mode-${state.cfg.mode} pursuer-type-${state.cfg.pursuerType}`;
+            stageEl.className = `rescue-diorama-stage rescue-mode-${cfg.mode} rescue-scenario-${cfg.scenario || 'labyrinth'} pursuer-type-${cfg.pursuerType}`;
 
-            stageEl.innerHTML = `
-                <div class="rescue-diorama-header">
-                    <span class="rescue-title-pill" id="rescue-hdr-title">${state.cfg.title}</span>
-                    <span class="rescue-counter" id="rescue-hdr-count">🧱 ${getRemainingObstaclesCount()}/${state.walls.length} • ${getTotalBricksLeft()}</span>
-                </div>
-                <div class="rescue-cave-viewport" id="rescue-cave-viewport">
-                    <div class="rescue-cave-bg"></div>
-                    ${buildHazardHtml(state.cfg.hazard)}
+            const counterInitial = cfg.scenario === 'labyrinth'
+                ? `🧱 ${getRemainingObstaclesCount()}/${state.walls.length} • ${getTotalBricksLeft()}`
+                : `🪨 ${getTotalBricksLeft()} blocs`;
+
+            const viewportInner = cfg.scenario === 'labyrinth'
+                ? `
+                    <div class="rescue-cave-bg" style="background-image:url('${bgUrl}');"></div>
+                    ${buildHazardHtml(cfg.hazard)}
                     <div class="rescue-cave-walls" id="rescue-cave-walls"></div>
                     <div class="rescue-dust-layer" id="rescue-dust-layer"></div>
                     <div class="rescue-cave-exit">SORTIE ➔</div>
-                    <div class="rescue-actor rescue-pursuer pursuer-${state.cfg.pursuerType}" id="rescue-pursuer">
-                        ${buildPursuerInnerHtml(state.cfg)}
+                    <div class="rescue-actor rescue-pursuer pursuer-${cfg.pursuerType}" id="rescue-pursuer">
+                        ${buildPursuerInnerHtml(cfg)}
                     </div>
-                    ${state.cfg.hasCompanion ? `
+                    ${compSrc ? `
                         <div class="rescue-actor rescue-companion" id="rescue-companion">
                             <div class="actor-shadow"></div>
-                            <img src="${SPRITES.companion}" alt="Apprentie 3D" draggable="false">
+                            <img src="${compSrc}" alt="Compagnon 3D" draggable="false">
                         </div>
                     ` : ''}
                     <div class="rescue-actor rescue-chef" id="rescue-chef">
                         <div class="chef-emotion-bubble" id="rescue-chef-emotion"></div>
                         <div class="actor-shadow"></div>
-                        <img src="${SPRITES.chef}" alt="Chef 3D" draggable="false">
+                        <img src="${heroSrc}" alt="${cfg.heroLabel || 'Chef 3D'}" draggable="false">
                     </div>
                     <div class="cave-danger-vignette" id="rescue-danger-vignette"></div>
+                `
+                : buildTrapSceneHtml(cfg);
+
+            stageEl.innerHTML = `
+                <div class="rescue-diorama-header">
+                    <span class="rescue-title-pill" id="rescue-hdr-title">${cfg.title}</span>
+                    <span class="rescue-counter" id="rescue-hdr-count">${counterInitial}</span>
+                </div>
+                <div class="rescue-cave-viewport" id="rescue-cave-viewport">
+                    ${viewportInner}
                 </div>
             `;
             board.parentNode.insertBefore(stageEl, board);
@@ -391,7 +721,13 @@
                 companion: stageEl.querySelector('#rescue-companion'),
                 chef: stageEl.querySelector('#rescue-chef'),
                 emotion: stageEl.querySelector('#rescue-chef-emotion'),
-                vignette: stageEl.querySelector('#rescue-danger-vignette')
+                vignette: stageEl.querySelector('#rescue-danger-vignette'),
+                trapDangerBar: stageEl.querySelector('#trap-danger-bar'),
+                trapRockFill: stageEl.querySelector('#trap-rock-fill'),
+                trapRockBadge: stageEl.querySelector('#trap-rock-badge'),
+                trapHeartRing: stageEl.querySelector('#trap-heart-ring'),
+                trapHeartVal: stageEl.querySelector('#trap-heart-val'),
+                trapGate: stageEl.querySelector('#trap-locked-gate')
             };
         }
     }
@@ -400,38 +736,100 @@
         if (!state || !dom) return;
         const bricksLeft = getTotalBricksLeft();
         const obsLeft = getRemainingObstaclesCount();
+        const totalMax = state.cfg.wallHp.reduce((a, b) => a + b, 0);
+
         if (dom.hdrCount) {
-            dom.hdrCount.textContent = (state.saved || state.escaping)
-                ? 'SORTIE 🏆'
-                : `🧱 ${obsLeft}/${state.walls.length} • ${bricksLeft}`;
+            if (state.saved || state.escaping) {
+                dom.hdrCount.textContent = 'SORTIE 🏆';
+            } else if (state.cfg.scenario === 'labyrinth') {
+                dom.hdrCount.textContent = `🧱 ${obsLeft}/${state.walls.length} • ${bricksLeft}`;
+            } else {
+                dom.hdrCount.textContent = `🪨 ${bricksLeft} blocs`;
+            }
         }
-        if (dom.walls) {
+
+        if (state.cfg.scenario === 'labyrinth' && dom.walls) {
             let html = '';
             for (let i = 0; i < state.walls.length; i++) {
                 html += buildWallStackHtml(i, state.walls[i], state.cfg.wallHp[i]);
             }
             dom.walls.innerHTML = html;
+        } else {
+            const pct = Math.max(0, Math.round((bricksLeft / Math.max(1, totalMax)) * 100));
+            if (dom.trapRockFill) dom.trapRockFill.style.height = `${pct}%`;
+            if (dom.trapRockBadge) dom.trapRockBadge.textContent = state.cfg.scenario === 'hanging_heart' ? String(bricksLeft) : `🪨 ${bricksLeft}`;
+            if (dom.trapGate && bricksLeft <= 0) dom.trapGate.classList.add('is-unlocked');
         }
     }
 
     function spawnDustPuff(xPct, yPct, kind = 'chef') {
         if (!dom || !dom.dustLayer) return;
+        if (document.body && document.body.classList.contains('eco-gpu-mode')) return;
         const puff = document.createElement('span');
         puff.className = `chef-dust-puff dust-${kind}`;
         puff.style.left = `${xPct.toFixed(1)}%`;
         puff.style.top = `${(yPct - 1.5).toFixed(1)}%`;
         dom.dustLayer.appendChild(puff);
-        setTimeout(() => {
-            if (puff.parentNode) puff.remove();
-        }, 420);
+        setTimeout(() => { if (puff.parentNode) puff.remove(); }, 420);
+    }
+
+    function syncTrapFrame() {
+        if (!state || !dom || !stageEl) return;
+        const sc = state.cfg.scenario;
+        const danger = state.trapDangerPct; // 0 -> 100 (100 = défaite !)
+        const isWarn = !state.saved && !state.caught && danger >= 62;
+        const isPanic = !state.saved && !state.caught && danger >= 80;
+
+        stageEl.classList.toggle('rescue-saved', state.saved);
+        stageEl.classList.toggle('rescue-caught', state.caught);
+        stageEl.classList.toggle('rescue-danger-high', isWarn);
+        stageEl.classList.toggle('rescue-danger-critical', isPanic);
+
+        if (dom.hdrTitle) {
+            let desired = state.cfg.title;
+            if (state.saved) desired = `👑 ${state.cfg.heroLabel.toUpperCase()} SAUVÉ ! +${state.cfg.bonusTime}s • +${state.cfg.bonusMoves} COUPS ⚡`;
+            else if (state.caught) desired = `😱 ${state.cfg.heroLabel.toUpperCase()} N'A PAS PU S'ÉCHAPPER !`;
+            else if (isPanic) desired = '🚨 DANGER CRITIQUE ! CASSE VITE LES TUILES !';
+            else if (isWarn) desired = '⚠️ VITE ! LE DANGER MONTE !';
+            if (dom.hdrTitle.textContent !== desired) dom.hdrTitle.textContent = desired;
+        }
+
+        if (dom.vignette) {
+            const op = state.caught ? 0.95 : (isWarn ? Math.min(0.9, (danger - 58) / 42) : 0);
+            dom.vignette.style.opacity = op.toFixed(2);
+        }
+
+        if (dom.emotion) {
+            const emo = state.saved ? '🎉' : (state.caught ? '💥' : (isPanic ? '😱 VITE !' : (isWarn ? '💦' : '')));
+            if (dom.emotion.textContent !== emo) dom.emotion.textContent = emo;
+            dom.emotion.classList.toggle('visible', emo.length > 0);
+        }
+
+        if (sc === 'rockfall_lava' && dom.trapDangerBar) {
+            const hPct = Math.min(72, 16 + danger * 0.56);
+            dom.trapDangerBar.style.height = `${hPct.toFixed(1)}%`;
+        } else if (sc === 'hanging_heart') {
+            const stamina = Math.max(0, Math.round(100 - danger));
+            if (dom.trapHeartRing) dom.trapHeartRing.style.setProperty('--heart-pct', `${stamina}%`);
+            if (dom.trapHeartVal) dom.trapHeartVal.textContent = `${stamina}%`;
+        } else if (sc === 'overhead_tunnel' && dom.pursuer) {
+            const leftPct = Math.min(64, 8 + danger * 0.54);
+            const topPct = Math.min(64, 16 + danger * 0.44);
+            dom.pursuer.style.left = `${leftPct.toFixed(1)}%`;
+            dom.pursuer.style.top = `${topPct.toFixed(1)}%`;
+            dom.pursuer.classList.toggle('is-striking', state.caught);
+        }
     }
 
     function syncVisualFrame(dtSec) {
         if (!state || !dom || !stageEl) return;
+        if (state.cfg.scenario !== 'labyrinth') {
+            syncTrapFrame();
+            return;
+        }
 
         const t = state.elapsedSec;
         const chefPt = samplePath(state.visualChefP);
-        // Position visuelle du poursuivant reculée de son déport avant pour que sa TÊTE morde exactement le Chef !
         const lag = PURSUER_VISUAL_LAG[state.cfg.pursuerType] || 2.5;
         const visualPursuerP = state.caught
             ? Math.max(0, state.visualChefP - lag * 0.55)
@@ -453,19 +851,17 @@
         if (dom.hdrTitle) {
             let desiredTitle = state.cfg.title;
             if (state.saved) {
-                desiredTitle = `👑 CHEF SAUVÉ ! +${state.cfg.bonusTime}s • +${state.cfg.bonusMoves} COUPS • +${state.cfg.bonusSpecials} ⚡`;
+                desiredTitle = `👑 ${(state.cfg.heroLabel || 'CHEF').toUpperCase()} SAUVÉ ! +${state.cfg.bonusTime}s • +${state.cfg.bonusMoves} COUPS ⚡`;
             } else if (state.escaping) {
-                desiredTitle = '🏃‍♂️ VOIE LIBRE ! LE CHEF FILE VERS LA SORTIE !';
+                desiredTitle = '🏃‍♂️ VOIE LIBRE ! DIRECTION LA SORTIE !';
             } else if (state.caught) {
-                desiredTitle = '😱 LE CHEF A ÉTÉ ATTRAPÉ !';
+                desiredTitle = `😱 ${(state.cfg.heroLabel || 'LE CHEF').toUpperCase()} A ÉTÉ ATTRAPÉ !`;
             } else if (isPanic) {
                 desiredTitle = '🚨 DANGER IMMINENT ! CASSE VITE LES TUILES !';
             } else if (isWarn) {
-                desiredTitle = '⚠️ VITE ! LE DANGER ARRIVE SUR LE CHEF !';
+                desiredTitle = '⚠️ VITE ! LE DANGER ARRIVE !';
             }
-            if (dom.hdrTitle.textContent !== desiredTitle) {
-                dom.hdrTitle.textContent = desiredTitle;
-            }
+            if (dom.hdrTitle.textContent !== desiredTitle) dom.hdrTitle.textContent = desiredTitle;
         }
 
         if (dom.vignette) {
@@ -475,7 +871,6 @@
             dom.vignette.style.opacity = intensity.toFixed(2);
         }
 
-        // Mouvement organique 60 FPS du Chef 3D (foulées réelles, escalier, poussée, recul impact)
         if (dom.chef) {
             const strideY = isRunning ? -Math.abs(Math.sin(t * 16)) * 4.5 : (isPushing ? Math.sin(t * 11) * 1.1 : 0);
             const pushX = isPushing ? Math.sin(t * 11) * 1.8 * chefPt.dir : 0;
@@ -491,19 +886,15 @@
             dom.chef.classList.toggle('is-caught', state.caught);
 
             if (dom.emotion) {
-                const emo = state.saved || state.escaping
-                    ? '🎉'
-                    : (state.caught ? '💥' : (isPanic ? '😱 VITE !' : (isWarn ? '💦' : '')));
-                if (dom.emotion.textContent !== emo) {
-                    dom.emotion.textContent = emo;
-                }
+                const emo = state.saved || state.escaping ? '🎉' : (state.caught ? '💥' : (isPanic ? '😱 VITE !' : (isWarn ? '💦' : '')));
+                if (dom.emotion.textContent !== emo) dom.emotion.textContent = emo;
                 dom.emotion.classList.toggle('visible', emo.length > 0);
             }
         }
 
         if (isRunning && dtSec > 0) {
             state.chefDustAccum += dtSec;
-            if (state.chefDustAccum >= 0.11) {
+            if (state.chefDustAccum >= 0.12) {
                 state.chefDustAccum = 0;
                 spawnDustPuff(chefPt.x - chefPt.dir * 2.5, chefPt.y, 'chef');
             }
@@ -522,16 +913,16 @@
             dom.companion.classList.toggle('is-panicking', isWarn);
         }
 
-        // Mouvement organique 60 FPS du poursuivant (ondulation, élans, roulis, vol en 8)
         if (dom.pursuer) {
-            let dynX = 0;
-            let dynY = 0;
-            let dynRot = 0;
-
+            let dynX = 0, dynY = 0, dynRot = 0;
             if (state.cfg.pursuerType === 'snake') {
                 dynY = Math.sin(t * 8.5) * 2.6;
                 dynX = Math.cos(t * 4.25) * 2.2 * pursuerPt.dir;
                 dynRot = Math.sin(t * 8.5) * 4.2;
+            } else if (state.cfg.pursuerType === 'spider') {
+                dynY = -Math.abs(Math.sin(t * 12)) * 3.2;
+                dynX = Math.sin(t * 6) * 2.0 * pursuerPt.dir;
+                dynRot = Math.sin(t * 12) * 5.0;
             } else if (state.cfg.pursuerType === 'crocodile') {
                 dynY = -Math.abs(Math.sin(t * 7.2)) * 3.0;
                 dynX = Math.sin(t * 7.2) * 1.8 * pursuerPt.dir;
@@ -566,7 +957,6 @@
             dom.pursuer.classList.toggle('is-lunging', !state.caught && gapP <= DANGER_PANIC_GAP_P);
         }
 
-        // Vague d'eau ou coulée de lave ondulée qui monte fidèlement avec le poursuivant
         if (dom.hazard) {
             const waveSwell = Math.sin(t * 3.8) * 1.4;
             const wPct = Math.min(99, Math.max(18, 18 + state.pursuerP * 1.15 + waveSwell));
@@ -576,12 +966,49 @@
         }
     }
 
+    function triggerHardcoreCaught() {
+        if (!state || state.caught) return;
+        state.caught = true;
+        stopAnimationLoop();
+        syncVisualFrame(0);
+
+        try {
+            if (stageEl) {
+                stageEl.classList.remove('diorama-hit');
+                void stageEl.offsetWidth;
+                stageEl.classList.add('diorama-hit');
+            }
+            const rect = stageEl ? stageEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 160, width: 0, height: 0 };
+            if (api.showFloatingText) {
+                api.showFloatingText(rect.left + rect.width / 2, rect.top + 60, `😱 ${(state.cfg.heroLabel || 'CHEF').toUpperCase()} ATTRAPÉ !`, '#EF4444');
+            }
+            if (window.DabaliVFX && typeof window.DabaliVFX.burst === 'function') {
+                window.DabaliVFX.burst(rect.left + rect.width / 2, rect.top + 80, '#EF4444', 26);
+            }
+        } catch (_) {}
+
+        if (typeof api.triggerRescueFailure === 'function') {
+            api.triggerRescueFailure(state.cfg.caughtMessage);
+        }
+    }
+
     function stepSimulation(dtSec) {
         if (!state || state.saved || state.caught || !api) return;
         const clampedDt = Math.max(0, Math.min(0.05, dtSec));
         state.elapsedSec += clampedDt;
 
-        // 1. Avance fluide du Chef 3D (escaliers en S inclus, ZÉRO téléportation !)
+        // Scénarios pièges (Chute Rochers/Lave, Pont Cœur ❤️, Tunnel Prédateur)
+        if (state.cfg.scenario !== 'labyrinth') {
+            const rate = state.cfg.drainPerSec || state.cfg.risePerSec || state.cfg.crawlPerSec || 1.5;
+            state.trapDangerPct = Math.min(100, state.trapDangerPct + rate * clampedDt);
+            syncTrapFrame();
+            if (state.trapDangerPct >= 100) {
+                triggerHardcoreCaught();
+            }
+            return;
+        }
+
+        // Scénario Labyrinthe 3D Multi-Étages 60 FPS
         const diffChef = state.targetChefP - state.visualChefP;
         if (Math.abs(diffChef) > 0.05) {
             const runSpeed = state.escaping ? CHEF_RUN_SPEED * 1.45 : CHEF_RUN_SPEED;
@@ -593,16 +1020,13 @@
 
         if (state.escaping) {
             syncVisualFrame(clampedDt);
-            if (state.visualChefP >= 98.2) {
-                triggerChefSavedRewards();
-            }
+            if (state.visualChefP >= 98.2) triggerChefSavedRewards();
             return;
         }
 
-        // 2. Avance organique 60 FPS du poursuivant (avec petit élan prédateur à l'approche)
         const pursuerPt = samplePath(state.pursuerP);
         const gapBefore = state.visualChefP - state.pursuerP;
-        const surgeFactor = (state.cfg.pursuerType === 'snake' || state.cfg.pursuerType === 'crocodile') && gapBefore < 16
+        const surgeFactor = (state.cfg.pursuerType === 'snake' || state.cfg.pursuerType === 'crocodile' || state.cfg.pursuerType === 'spider') && gapBefore < 16
             ? 1 + 0.22 * Math.sin(state.elapsedSec * 5.2)
             : 1;
         state.pursuerP = Math.min(96, state.pursuerP + state.cfg.speedPerSec * surgeFactor * clampedDt);
@@ -614,31 +1038,8 @@
         state.chefP = state.visualChefP;
         syncVisualFrame(clampedDt);
 
-        // 3. MODE HARDCORE INFAILLIBLE : dès que le poursuivant touche le Chef -> Arrêt immédiat !
         if (state.pursuerP >= state.visualChefP - CATCH_GAP_P) {
-            state.caught = true;
-            stopAnimationLoop();
-            syncVisualFrame(0);
-
-            try {
-                if (stageEl) {
-                    stageEl.classList.remove('diorama-hit');
-                    void stageEl.offsetWidth;
-                    stageEl.classList.add('diorama-hit');
-                }
-                const rect = stageEl ? stageEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 160, width: 0, height: 0 };
-                if (api.showFloatingText) {
-                    api.showFloatingText(rect.left + rect.width / 2, rect.top + 60, '😱 CHEF ATTRAPÉ !', '#EF4444');
-                }
-                if (window.DabaliVFX && typeof window.DabaliVFX.burst === 'function') {
-                    window.DabaliVFX.burst(rect.left + rect.width / 2, rect.top + 80, '#EF4444', 28);
-                }
-            } catch (_) {}
-
-            // Appel INCONDITIONNEL pour stopper chrono, grille et afficher la modale Défaite !
-            if (typeof api.triggerRescueFailure === 'function') {
-                api.triggerRescueFailure(state.cfg.caughtMessage);
-            }
+            triggerHardcoreCaught();
         }
     }
 
@@ -647,11 +1048,8 @@
         if (!state || state.saved || state.caught) return;
 
         const scheduleNext = (cb) => {
-            if (typeof requestAnimationFrame === 'function') {
-                rafId = requestAnimationFrame(cb);
-            } else {
-                rafId = setTimeout(() => cb(Date.now()), 16);
-            }
+            if (typeof requestAnimationFrame === 'function') rafId = requestAnimationFrame(cb);
+            else rafId = setTimeout(() => cb(Date.now()), 16);
         };
 
         const tick = (ts) => {
@@ -660,21 +1058,15 @@
                 return;
             }
             if (!lastFrameTs) lastFrameTs = ts;
-
-            // PAUSE 100% ÉTANCHE
             if (api.isGameActive && !api.isGameActive()) {
                 lastFrameTs = ts;
                 scheduleNext(tick);
                 return;
             }
-
             const dtSec = (ts - lastFrameTs) / 1000;
             lastFrameTs = ts;
             stepSimulation(dtSec);
-
-            if (state && !state.saved && !state.caught) {
-                scheduleNext(tick);
-            }
+            if (state && !state.saved && !state.caught) scheduleNext(tick);
         };
 
         scheduleNext(tick);
@@ -694,7 +1086,7 @@
         if (dom && dom.viewport && !dom.viewport.querySelector('.labyrinth-saved-overlay')) {
             const ov = document.createElement('div');
             ov.className = 'labyrinth-saved-overlay';
-            ov.innerHTML = '<span>👑 CHEF SAUVÉ ! COFFRE BONUS ACTIVÉ ⚡</span>';
+            ov.innerHTML = `<span>👑 ${(state.cfg.heroLabel || 'CHEF').toUpperCase()} SAUVÉ ! COFFRE BONUS ACTIVÉ ⚡</span>`;
             dom.viewport.appendChild(ov);
         }
 
@@ -708,9 +1100,9 @@
             const rect = stageEl ? stageEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 150, width: 0, height: 0 };
             const cx = rect.left + rect.width / 2;
             const cy = rect.top + rect.height / 2;
-            api.showFloatingText(cx, cy, `👑 CHEF SAUVÉ ! +${cfg.bonusTime}s • +${cfg.bonusMoves} COUPS • +${cfg.bonusSpecials} ⚡`, '#00FF7F');
+            api.showFloatingText(cx, cy, `👑 SAUVETAGE RÉUSSI ! +${cfg.bonusTime}s • +${cfg.bonusMoves} COUPS ⚡`, '#00FF7F');
             if (window.DabaliVFX) {
-                if (typeof window.DabaliVFX.burst === 'function') window.DabaliVFX.burst(cx, cy, '#FFD700', 38);
+                if (typeof window.DabaliVFX.burst === 'function') window.DabaliVFX.burst(cx, cy, '#FFD700', 36);
                 if (typeof window.DabaliVFX.victoryConfetti === 'function') window.DabaliVFX.victoryConfetti();
             }
             if (window.DabaliAudioPro && typeof window.DabaliAudioPro.playDjembeRoll === 'function') {
@@ -721,7 +1113,9 @@
 
     function launchEnergyComets(destroyedCells, targetWallIdx, cometCount = 3, onImpact) {
         const viewport = dom?.viewport || stageEl?.querySelector('#rescue-cave-viewport');
-        const wallEl = stageEl?.querySelector(`.labyrinth-brick-wall[data-wall-idx="${targetWallIdx}"]`);
+        const wallEl = state?.cfg.scenario === 'labyrinth'
+            ? stageEl?.querySelector(`.labyrinth-brick-wall[data-wall-idx="${targetWallIdx}"]`)
+            : (dom?.trapRockFill || dom?.trapGate || viewport);
         const targetAnchor = wallEl || viewport;
         if (!targetAnchor) {
             if (onImpact) onImpact();
@@ -731,7 +1125,6 @@
         const tgtRect = targetAnchor.getBoundingClientRect();
         const endX = tgtRect.left + tgtRect.width / 2;
         const endY = tgtRect.top + tgtRect.height / 2;
-
         const boardRect = document.getElementById('grid')?.getBoundingClientRect()
             || { left: window.innerWidth * 0.25, top: window.innerHeight * 0.55, width: 220, height: 220 };
         const colors = [
@@ -740,15 +1133,12 @@
             { core: '#FEFCE8', glow: '#FFD700', trail: '#F59E0B' }
         ];
 
-        const count = Math.max(1, Math.min(6, cometCount));
+        const maxComets = document.body?.classList.contains('eco-gpu-mode') ? 2 : 5;
+        const count = Math.max(1, Math.min(maxComets, cometCount));
         for (let i = 0; i < count; i++) {
             const cell = Array.isArray(destroyedCells) && destroyedCells[i] ? destroyedCells[i] : null;
-            const startX = cell
-                ? boardRect.left + ((cell.c + 0.5) / 8) * boardRect.width
-                : boardRect.left + (0.2 + Math.random() * 0.6) * boardRect.width;
-            const startY = cell
-                ? boardRect.top + ((cell.r + 0.5) / 8) * boardRect.height
-                : boardRect.top + (0.25 + Math.random() * 0.45) * boardRect.height;
+            const startX = cell ? boardRect.left + ((cell.c + 0.5) / 8) * boardRect.width : boardRect.left + (0.2 + Math.random() * 0.6) * boardRect.width;
+            const startY = cell ? boardRect.top + ((cell.r + 0.5) / 8) * boardRect.height : boardRect.top + (0.25 + Math.random() * 0.45) * boardRect.height;
 
             const pal = colors[i % colors.length];
             const comet = document.createElement('div');
@@ -760,26 +1150,22 @@
             comet.style.setProperty('--comet-trail', pal.trail);
             document.body.appendChild(comet);
 
-            const midX = (startX + endX) / 2 + (i % 2 === 0 ? 42 : -42);
-            const midY = (startY + endY) / 2 - 22;
-            const delay = i * 55;
+            const midX = (startX + endX) / 2 + (i % 2 === 0 ? 38 : -38);
+            const midY = (startY + endY) / 2 - 20;
+            const delay = i * 50;
 
             if (typeof comet.animate === 'function') {
                 const anim = comet.animate([
                     { transform: 'translate3d(0, 0, 0) scale(0.7)', opacity: 0.9 },
-                    { transform: `translate3d(${midX - startX}px, ${midY - startY}px, 0) scale(1.35)`, opacity: 1, offset: 0.5 },
+                    { transform: `translate3d(${midX - startX}px, ${midY - startY}px, 0) scale(1.3)`, opacity: 1, offset: 0.5 },
                     { transform: `translate3d(${endX - startX}px, ${endY - startY}px, 0) scale(0.95)`, opacity: 1 }
-                ], {
-                    duration: 360,
-                    delay,
-                    easing: 'cubic-bezier(0.22, 0.8, 0.36, 1)'
-                });
+                ], { duration: 340, delay, easing: 'cubic-bezier(0.22, 0.8, 0.36, 1)' });
                 anim.onfinish = () => {
                     comet.remove();
                     if (i === 0) spawnBrickDebris(endX, endY);
                 };
             } else {
-                setTimeout(() => comet.remove(), 360 + delay);
+                setTimeout(() => comet.remove(), 340 + delay);
             }
         }
 
@@ -788,38 +1174,38 @@
                 stageEl.classList.remove('diorama-hit');
                 void stageEl.offsetWidth;
                 stageEl.classList.add('diorama-hit');
-                setTimeout(() => stageEl?.classList.remove('diorama-hit'), 260);
+                setTimeout(() => stageEl?.classList.remove('diorama-hit'), 240);
             }
             if (onImpact) onImpact();
-        }, 350);
+        }, 330);
     }
 
     function spawnBrickDebris(cx, cy) {
-        const brickColors = ['#EF4444', '#F59E0B', '#3B82F6', '#A855F7', '#FDE047'];
-        for (let i = 0; i < 8; i++) {
-            const p = document.createElement('div');
-            p.className = 'rescue-brick-debris';
-            const angle = (i / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
-            const dist = 24 + Math.random() * 34;
-            p.style.left = `${cx}px`;
-            p.style.top = `${cy}px`;
-            p.style.background = brickColors[i % brickColors.length];
-            p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
-            p.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
-            document.body.appendChild(p);
-            setTimeout(() => p.remove(), 500);
+        if (!document.body?.classList.contains('eco-gpu-mode')) {
+            const brickColors = ['#EF4444', '#F59E0B', '#3B82F6', '#A855F7', '#FDE047'];
+            for (let i = 0; i < 6; i++) {
+                const p = document.createElement('div');
+                p.className = 'rescue-brick-debris';
+                const angle = (i / 6) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+                const dist = 22 + Math.random() * 30;
+                p.style.left = `${cx}px`;
+                p.style.top = `${cy}px`;
+                p.style.background = brickColors[i % brickColors.length];
+                p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+                p.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 460);
+            }
         }
         try {
             if (window.DabaliVFX && typeof window.DabaliVFX.burst === 'function') {
-                window.DabaliVFX.burst(cx, cy, '#FFD700', 14);
+                window.DabaliVFX.burst(cx, cy, '#FFD700', 12);
             }
         } catch (_) {}
     }
 
     function computeBrickDamage(destroyedCells, comboCount, usedSuperCombo) {
-        const rawTiles = Array.isArray(destroyedCells) && destroyedCells.length > 0
-            ? destroyedCells.length
-            : 3;
+        const rawTiles = Array.isArray(destroyedCells) && destroyedCells.length > 0 ? destroyedCells.length : 3;
         const base = Math.max(3, rawTiles);
         if (usedSuperCombo) return Math.round(base * 1.45);
         if (comboCount >= 2 || rawTiles >= 5) return Math.round(base * 1.2);
@@ -827,10 +1213,7 @@
     }
 
     window.DabaliRescue = {
-        getConfigForLevel(lvl) {
-            return RESCUE_LEVELS[lvl] || null;
-        },
-
+        getConfigForLevel(lvl) { return RESCUE_LEVELS[lvl] || null; },
         isRescueLevel,
         isCorridorLevel,
         isCorridorCell,
@@ -840,14 +1223,16 @@
             const cfg = RESCUE_LEVELS[lvl];
             if (!cfg) return false;
             api = helpers;
+            const startP = cfg.wallHp.length === 6 ? 21 : 18;
             state = {
                 level: lvl,
                 cfg,
                 walls: [...cfg.wallHp],
-                visualChefP: 18,
-                targetChefP: 18,
-                chefP: 18,
+                visualChefP: startP,
+                targetChefP: startP,
+                chefP: startP,
                 pursuerP: 0.5,
+                trapDangerPct: 0,
                 elapsedSec: 0,
                 boulderAngle: 0,
                 chefDustAccum: 0,
@@ -868,14 +1253,11 @@
 
         onPlayerMoveResolved({ destroyedCells = [], comboCount = 1, usedSuperCombo = false } = {}) {
             if (!state || state.saved || state.escaping || state.caught || !api) return;
-
             const activeIdx = getActiveWallIndex();
             if (activeIdx === -1) return;
 
             const damage = computeBrickDamage(destroyedCells, comboCount, usedSuperCombo);
-            const cometCount = usedSuperCombo
-                ? 6
-                : (comboCount >= 2 || destroyedCells.length >= 5 ? 4 : Math.min(4, Math.max(2, Math.floor(damage / 2))));
+            const cometCount = usedSuperCombo ? 5 : (comboCount >= 2 || destroyedCells.length >= 5 ? 4 : 2);
 
             const applyBrickDamage = () => {
                 if (!state || state.saved || state.escaping || state.caught) return;
@@ -888,22 +1270,33 @@
                     }
                 }
 
-                // Les combos repoussent brièvement le poursuivant !
+                // Combos offrent un répit tactique (repoussent le poursuivant ou rechargent le cœur / font baisser la lave)
                 if (usedSuperCombo || comboCount >= 2) {
-                    const pushBack = usedSuperCombo ? 5.5 : 3.0;
-                    state.pursuerP = Math.max(0.5, state.pursuerP - pushBack);
+                    if (state.cfg.scenario === 'labyrinth') {
+                        const pushBack = usedSuperCombo ? 5.5 : 3.0;
+                        state.pursuerP = Math.max(0.5, state.pursuerP - pushBack);
+                    } else {
+                        const relief = usedSuperCombo ? 12 : 6.5;
+                        state.trapDangerPct = Math.max(0, state.trapDangerPct - relief);
+                    }
                 }
 
                 renderWallsAndCounter();
 
                 if (getTotalBricksLeft() <= 0) {
-                    state.escaping = true;
-                    state.targetChefP = 99;
-                    syncVisualFrame(0);
+                    if (state.cfg.scenario === 'labyrinth') {
+                        state.escaping = true;
+                        state.targetChefP = 99;
+                        syncVisualFrame(0);
+                    } else {
+                        triggerChefSavedRewards();
+                    }
                     return;
                 }
 
-                state.targetChefP = computeTargetChefP();
+                if (state.cfg.scenario === 'labyrinth') {
+                    state.targetChefP = computeTargetChefP();
+                }
                 syncVisualFrame(0);
             };
 
@@ -913,6 +1306,9 @@
         _getStateForTest() {
             return state ? {
                 level: state.level,
+                scenario: state.cfg.scenario,
+                hero: state.cfg.hero,
+                decor: state.cfg.decor,
                 walls: [...state.walls],
                 obstacleCount: state.walls.length,
                 remainingObstacles: getRemainingObstaclesCount(),
@@ -920,6 +1316,7 @@
                 visualChefP: state.visualChefP,
                 targetChefP: state.targetChefP,
                 pursuerP: state.pursuerP,
+                trapDangerPct: state.trapDangerPct,
                 boulderAngle: state.boulderAngle,
                 escaping: state.escaping,
                 saved: state.saved,
@@ -927,12 +1324,8 @@
             } : null;
         },
 
-        _stepForTest(dtSec) {
-            stepSimulation(dtSec);
-        },
-
+        _stepForTest(dtSec) { stepSimulation(dtSec); },
         reposition() {},
-
         cleanup
     };
 })();

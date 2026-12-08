@@ -505,13 +505,11 @@ body.dark-mode.theme-marche { background: radial-gradient(circle at 50% 30%, #1e
     position: relative;
     flex-shrink: 1;
     min-height: 0;
-    background: rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.32);
     border-radius: 18px;
     padding: 8px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 2px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+    border: 2px solid rgba(255, 255, 255, 0.48);
     width: fit-content;
     max-width: 96vw;
     align-self: center;
@@ -1063,11 +1061,10 @@ body.theme-cocody #game-board {
     justify-content: center;
     align-items: center;
     gap: 8px;
-    background: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.56);
     padding: 5px 8px;
     border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.65);
     max-width: 100%;
     box-sizing: border-box;
     overflow: hidden;
@@ -5906,4 +5903,731 @@ body.game-paused #game-board {
 @keyframes debrisFly {
     0% { transform: translate(0, 0) scale(1.1) rotate(0deg); opacity: 1; }
     100% { transform: translate(var(--tx, 20px), var(--ty, -20px)) scale(0.4) rotate(240deg); opacity: 0; }
+}
+
+/* ==========================================================================
+   DABALI GAME v7.0 — MODE ÉCO-GPU + CANARI D'OR 3D + BASTIONS 3D + PIÈGES 3D
+   ========================================================================== */
+body.eco-gpu-mode #ambient-layer {
+    display: none !important;
+}
+
+body.eco-gpu-mode #header,
+body.eco-gpu-mode .modal-overlay {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+body.eco-gpu-mode .tile {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* Bouton doré Canari 3D sur la modale de victoire */
+.victory-canari-btn {
+    width: 100%;
+    margin: 0 0 10px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    border: 2px solid #FEF08A;
+    background: linear-gradient(135deg, #F59E0B 0%, #D97706 55%, #B45309 100%);
+    color: #FFFFFF;
+    font-size: 0.96rem;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    box-shadow: 0 5px 18px rgba(245, 158, 11, 0.55);
+    animation: canariBtnPulse 1.1s ease-in-out infinite alternate;
+}
+.victory-canari-btn.hidden { display: none !important; }
+@keyframes canariBtnPulse {
+    from { transform: scale(0.98); }
+    to { transform: scale(1.03); }
+}
+
+/* Modale Interactive Quiz 1-2-3 + Canari d'Or 3D */
+.canari-bonus-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9950;
+    background: rgba(8, 12, 24, 0.84);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+.canari-modal-card {
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+    background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+    border: 2.5px solid #F59E0B;
+    border-radius: 24px;
+    padding: 18px 16px 16px;
+    text-align: center;
+    color: #F8FAFC;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.72), 0 0 28px rgba(245, 158, 11, 0.35);
+    box-sizing: border-box;
+}
+
+.canari-close-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(15, 23, 42, 0.8);
+    color: #F8FAFC;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.canari-pill-badge {
+    display: inline-block;
+    background: linear-gradient(90deg, #F97316, #F59E0B, #16A34A);
+    color: #FFFFFF;
+    font-size: 0.7rem;
+    font-weight: 900;
+    padding: 4px 12px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+}
+
+.canari-stage {
+    position: relative;
+    width: 136px;
+    height: 136px;
+    margin: 0 auto 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.canari-stage.canari-ready-tap {
+    cursor: pointer;
+    animation: canariReadyBob 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes canariReadyBob {
+    from { transform: scale(0.98) translateY(0); }
+    to { transform: scale(1.06) translateY(-4px); }
+}
+
+.canari-stage.canari-wobble {
+    animation: canariHitWobble 0.32s ease !important;
+}
+
+@keyframes canariHitWobble {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(-11deg) scale(1.12); }
+    55% { transform: rotate(10deg) scale(1.08); }
+    80% { transform: rotate(-6deg) scale(1.04); }
+}
+
+.canari-sunburst {
+    position: absolute;
+    inset: -16px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(253, 224, 71, 0.55) 0%, rgba(245, 158, 11, 0.25) 45%, transparent 72%);
+    opacity: 0.6;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.canari-sunburst.bright {
+    opacity: 1;
+    transform: scale(1.22);
+}
+
+.canari-sunburst.exploded {
+    opacity: 1;
+    transform: scale(1.75);
+    background: radial-gradient(circle, #FFFFFF 0%, #FDE047 35%, rgba(245, 158, 11, 0.5) 62%, transparent 80%);
+}
+
+.canari-img {
+    position: relative;
+    z-index: 2;
+    width: 118px;
+    height: 118px;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
+    transition: transform 0.28s ease, opacity 0.28s ease;
+}
+
+.canari-stage.canari-exploded .canari-img {
+    transform: scale(1.42) rotate(12deg);
+    opacity: 0.12;
+}
+
+.canari-cracks-svg {
+    position: absolute;
+    inset: 8px;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.canari-cracks-svg .crack-path {
+    fill: none;
+    stroke: #FEF08A;
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    opacity: 0;
+    transition: opacity 0.18s ease;
+}
+
+.canari-cracks-svg.stage-1 .crack-1 { opacity: 1; }
+.canari-cracks-svg.stage-2 .crack-1,
+.canari-cracks-svg.stage-2 .crack-2 { opacity: 1; stroke-width: 4; }
+
+.canari-title {
+    font-size: 1.04rem;
+    font-weight: 900;
+    color: #FDE047;
+    margin: 0 0 6px;
+}
+
+.canari-question {
+    font-size: 0.86rem;
+    line-height: 1.38;
+    color: #E2E8F0;
+    margin: 0 0 12px;
+}
+
+.canari-quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.canari-quiz-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(250, 204, 21, 0.45);
+    background: rgba(30, 41, 59, 0.9);
+    color: #F8FAFC;
+    font-size: 0.84rem;
+    font-weight: 800;
+    text-align: left;
+    cursor: pointer;
+}
+
+.canari-quiz-btn .quiz-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #F59E0B;
+    color: #0F172A;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    flex-shrink: 0;
+}
+
+.canari-quiz-btn.is-correct { background: #15803D; border-color: #4ADE80; }
+.canari-quiz-btn.is-wrong { background: #991B1B; border-color: #F87171; }
+
+.canari-fact-pill {
+    font-size: 0.78rem;
+    line-height: 1.32;
+    color: #FEF3C7;
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    border-radius: 12px;
+    padding: 7px 10px;
+    margin: 0 0 10px;
+}
+
+.canari-tap-hint {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: #F8FAFC;
+    margin: 0 0 8px;
+}
+
+.canari-progress-dots {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.canari-progress-dots span {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid #FDE047;
+    background: transparent;
+}
+
+.canari-progress-dots span.filled {
+    background: #FDE047;
+    box-shadow: 0 0 10px #F59E0B;
+}
+
+.canari-reward-reveal {
+    background: rgba(15, 23, 42, 0.85);
+    border: 2px solid #FFD700;
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 12px;
+}
+
+.canari-reward-icon { font-size: 2rem; margin-bottom: 4px; }
+.canari-reward-title { font-size: 1rem; font-weight: 900; margin: 0 0 4px; }
+.canari-reward-desc { font-size: 0.8rem; color: #CBD5E1; margin: 0; }
+
+.canari-claim-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, #22C55E, #15803D);
+    color: #FFFFFF;
+    font-size: 0.92rem;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+/* Toast discret Nouveauté v7.0 pour joueurs de retour */
+.whats-new-v7-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    width: calc(100% - 28px);
+    max-width: 380px;
+    z-index: 9920;
+    background: linear-gradient(135deg, #0F172A, #1E293B);
+    border: 2px solid #F59E0B;
+    border-radius: 18px;
+    padding: 12px 14px;
+    color: #F8FAFC;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+    text-align: center;
+}
+.wn7-badge {
+    display: inline-block;
+    background: #F59E0B;
+    color: #0F172A;
+    font-size: 0.68rem;
+    font-weight: 900;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+}
+.wn7-text { font-size: 0.8rem; line-height: 1.34; margin: 0 0 9px; color: #E2E8F0; }
+.wn7-btn {
+    background: #22C55E;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 12px;
+    padding: 7px 16px;
+    font-size: 0.8rem;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+/* ==========================================================================
+   MODE BATAILLE DES BASTIONS 3D (TIRS VERTICAUX PAR COLONNES — CAPTURES 5 & 6)
+   ========================================================================== */
+.battle-arena-stage {
+    width: calc(100% - 16px);
+    max-width: 440px;
+    margin: 2px auto 4px;
+    padding: 5px 7px 6px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.95));
+    border: 2px solid #F59E0B;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+    flex-shrink: 0;
+    z-index: 95;
+    box-sizing: border-box;
+}
+
+.battle-arena-stage.battle-won {
+    border-color: #10B981;
+}
+
+.battle-arena-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+}
+
+.battle-title-pill {
+    font-size: 0.68rem;
+    font-weight: 900;
+    color: #FEF08A;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.battle-counter-pill {
+    font-size: 0.66rem;
+    font-weight: 900;
+    color: #FFFFFF;
+    background: #991B1B;
+    border: 1px solid #FCA5A5;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.battle-arena-viewport {
+    position: relative;
+    width: 100%;
+    height: clamp(124px, 19dvh, 168px);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1.5px solid rgba(250, 204, 21, 0.55);
+    background: #14532D;
+}
+
+.battle-checkered-ground {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(45deg, rgba(22, 163, 74, 0.35) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(22, 163, 74, 0.35) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(22, 163, 74, 0.35) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(22, 163, 74, 0.35) 75%);
+    background-size: 28px 28px;
+    background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+    background-color: #166534;
+}
+
+.battle-theme-market .battle-checkered-ground { background-color: #78350F; }
+.battle-theme-volcanic .battle-checkered-ground { background-color: #450A0A; }
+.battle-theme-royal .battle-checkered-ground { background-color: #1E1B4B; }
+
+.battle-bastion-unit {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 78px;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.battle-bastion-unit img {
+    width: 68px;
+    height: 62px;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.72));
+}
+
+.battle-bastion-unit.is-destroyed {
+    opacity: 0.28;
+    filter: grayscale(1);
+}
+
+.battle-turrets-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.battle-turret-unit {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.battle-turret-unit img {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.75));
+}
+
+.battle-turret-ruin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: 1rem;
+    opacity: 0.75;
+}
+
+.battle-hp-bar {
+    position: relative;
+    width: 40px;
+    height: 11px;
+    border-radius: 999px;
+    background: #1F2937;
+    border: 1px solid #FFFFFF;
+    overflow: hidden;
+    margin-bottom: 1px;
+}
+
+.battle-hp-bar.bastion-hp-bar {
+    width: 72px;
+    height: 13px;
+}
+
+.battle-hp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #EF4444, #F97316);
+    transition: width 0.2s ease;
+}
+
+.battle-hp-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.56rem;
+    font-weight: 900;
+    color: #FFFFFF;
+    text-shadow: 0 1px 2px #000;
+}
+
+.battle-column-beam {
+    position: fixed;
+    height: 10px;
+    margin-top: -5px;
+    transform-origin: left center;
+    z-index: 9820;
+    pointer-events: none;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--beam-color, #FFD700), #FFFFFF 55%, var(--beam-color, #FFD700));
+    box-shadow: 0 0 14px var(--beam-color, #FFD700);
+    animation: battleBeamFlash 0.34s ease-out forwards;
+}
+
+.battle-column-beam.is-heavy { height: 15px; margin-top: -7.5px; }
+
+@keyframes battleBeamFlash {
+    0% { opacity: 0.95; filter: brightness(1.3); }
+    100% { opacity: 0; filter: brightness(0.9); }
+}
+
+/* ==========================================================================
+   3 NOUVEAUX PIÈGES 3D DE SAUVETAGE (ROCHERS/LAVE, PONT CŒUR ❤️, TUNNEL)
+   ========================================================================== */
+.trap-hero-wrap {
+    position: absolute;
+    z-index: 7;
+    height: 36%;
+    pointer-events: none;
+}
+
+.trap-hero-wrap img {
+    height: 100%;
+    width: auto;
+    display: block;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.8));
+}
+
+.trap-lava-column {
+    position: absolute;
+    left: 4%;
+    bottom: 0;
+    width: 26%;
+    height: 18%;
+    z-index: 4;
+    background: linear-gradient(180deg, #FDBA74 0%, #EA580C 40%, #991B1B 100%);
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    box-shadow: 0 0 18px rgba(249, 115, 22, 0.85);
+}
+
+.trap-ledge {
+    position: absolute;
+    left: 24%;
+    top: 44%;
+    width: 18%;
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #D97706, #92400E);
+    border: 1px solid #FDE68A;
+    z-index: 5;
+}
+
+.trap-hero-ledge { left: 26%; top: 14%; }
+
+.trap-rock-chamber,
+.trap-rock-wall-side {
+    position: absolute;
+    left: 44%;
+    right: 22%;
+    bottom: 8%;
+    height: 76%;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1.5px solid rgba(250, 204, 21, 0.5);
+    z-index: 5;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.trap-rock-fill {
+    width: 100%;
+    height: 100%;
+    background:
+        radial-gradient(circle at 25% 30%, #CBD5E1 0 5px, #64748B 6px, transparent 8px),
+        radial-gradient(circle at 65% 25%, #FDE68A 0 4px, #B45309 5px, transparent 7px),
+        radial-gradient(circle at 45% 65%, #94A3B8 0 6px, #475569 7px, transparent 9px),
+        radial-gradient(circle at 80% 70%, #CBD5E1 0 5px, #475569 6px, transparent 8px),
+        linear-gradient(180deg, #475569, #1E293B);
+    background-size: 26px 24px;
+    transition: height 0.25s ease;
+}
+
+.trap-rock-badge {
+    position: absolute;
+    top: 6px;
+    background: #0F172A;
+    color: #FDE047;
+    border: 1.5px solid #FDE047;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 900;
+    padding: 2px 8px;
+}
+
+/* Scène Pont Suspendu + Jauge de Cœur ❤️ */
+.trap-abyss-water {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 26%;
+    background: linear-gradient(180deg, rgba(14, 165, 233, 0.72), rgba(3, 105, 161, 0.92));
+    z-index: 3;
+}
+
+.trap-beam-bridge {
+    position: absolute;
+    left: 10%;
+    top: 34%;
+    width: 44%;
+    height: 10px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #D97706, #78350F);
+    border: 1.5px solid #FDE68A;
+    z-index: 6;
+}
+
+.trap-beam-rocks {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: 10px;
+    height: 36px;
+    border-radius: 12px 12px 2px 2px;
+    background: radial-gradient(circle at 30% 45%, #CBD5E1 0 5px, #475569 6px, #334155 100%);
+    background-size: 18px 16px;
+    transition: height 0.25s ease;
+}
+
+.trap-hero-hanging {
+    left: 18%;
+    top: 40%;
+    animation: heroHangSway 0.7s ease-in-out infinite alternate;
+}
+.trap-comp-hanging { left: 32%; top: 41%; height: 32%; }
+
+@keyframes heroHangSway {
+    from { transform: rotate(-4deg); }
+    to { transform: rotate(4deg); }
+}
+
+.trap-heart-meter {
+    position: absolute;
+    left: 48%;
+    top: 12%;
+    z-index: 8;
+}
+
+.trap-heart-ring {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: conic-gradient(#EF4444 var(--heart-pct, 100%), rgba(15, 23, 42, 0.85) 0);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 0 14px rgba(239, 68, 68, 0.8);
+}
+
+.trap-heart-icon { font-size: 0.95rem; line-height: 1; }
+.trap-heart-val { font-size: 0.52rem; font-weight: 900; color: #FFFFFF; }
+
+.trap-locked-gate {
+    position: absolute;
+    right: 8%;
+    top: 14%;
+    width: 44px;
+    height: 58px;
+    border-radius: 22px 22px 4px 4px;
+    border: 2px solid #FDE047;
+    background: repeating-linear-gradient(90deg, rgba(15, 23, 42, 0.85) 0 6px, #B45309 6px 9px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 6;
+    color: #FDE047;
+    font-weight: 900;
+}
+
+.trap-locked-gate em { font-style: normal; font-size: 0.65rem; background: #0F172A; padding: 0 5px; border-radius: 8px; }
+.trap-locked-gate.is-unlocked { background: linear-gradient(135deg, #22C55E, #15803D); }
+
+/* Scène Tunnel du Prédateur en haut (Captures 2 & 3) */
+.trap-overhead-conduit {
+    position: absolute;
+    left: 4%;
+    top: 6%;
+    width: 58%;
+    height: 46%;
+    border-radius: 0 26px 26px 0;
+    background: rgba(15, 23, 42, 0.72);
+    border: 2px solid rgba(250, 204, 21, 0.45);
+    z-index: 6;
+    overflow: hidden;
+}
+
+.trap-conduit-predator {
+    position: absolute;
+    left: 8%;
+    top: 16%;
+    height: 68%;
+    transition: left 0.1s linear, top 0.1s linear;
+}
+
+.trap-conduit-predator img {
+    height: 100%;
+    width: auto;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85));
+}
+
+.trap-hero-tunnel { left: 26%; bottom: 8%; }
+.trap-comp-tunnel { left: 12%; bottom: 8%; height: 32%; }
+
+.rescue-actor.pursuer-spider img {
+    animation: crabScuttle3d 0.26s ease-in-out infinite alternate;
 }

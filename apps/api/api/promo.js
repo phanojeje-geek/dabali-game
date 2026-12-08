@@ -62,6 +62,7 @@ export default async function handler(req, res) {
       }
 
       const code = sanitizeText(body.code || '', 32).toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      const sessionId = sanitizeText(body.sessionId || req.headers['x-session-id'] || '', 80);
       if (code.length < 3) {
         return res.status(400).json({ error: 'Code promo invalide.' });
       }
@@ -89,11 +90,36 @@ export default async function handler(req, res) {
       }
 
       if (fromSupabase) {
-        await supabaseFetch(`promo_codes?id=eq.${encodeURIComponent(promo.id)}`, {
-          method: 'PATCH',
+        // Déduplication serveur par session_id (table promo_redemptions issue de migration 003, fallback gracieux si non appliquée)
+        if (sessionId && sessionId.length >= 4) {
+          const dupCheck = await supabaseFetch(
+            `promo_redemptions?promo_id=eq.${encodeURIComponent(promo.id)}&session_id=eq.${encodeURIComponent(sessionId)}&select=id&limit=1`,
+            { preferServiceRole: true }
+          );
+          if (dupCheck.ok && Array.isArray(dupCheck.data) && dupCheck.data.length > 0) {
+            return res.status(409).json({ error: 'Tu as déjà utilisé ce code promo !' });
+          }
+          await supabaseFetch('promo_redemptions', {
+            method: 'POST',
+            preferServiceRole: true,
+            body: { promo_id: promo.id, session_id: sessionId }
+          });
+        }
+        // Incrément atomique via RPC 003 (fallback PATCH si la fonction SQL n'est pas encore créée)
+        const rpcRes = await supabaseFetch('rpc/increment_promo_uses', {
+          method: 'POST',
           preferServiceRole: true,
-          body: { current_uses: (promo.current_uses || 0) + 1 }
+          body: { p_promo_id: promo.id }
         });
+        if (!rpcRes.ok) {
+          await supabaseFetch(`promo_codes?id=eq.${encodeURIComponent(promo.id)}`, {
+            method: 'PATCH',
+            preferServiceRole: true,
+            body: { current_uses: (promo.current_uses || 0) + 1 }
+          });
+        } else if (rpcRes.data === -1) {
+          return res.status(410).json({ error: 'Ce code promo a atteint sa limite d’utilisation.' });
+        }
       } else {
         promo.current_uses = (promo.current_uses || 0) + 1;
       }

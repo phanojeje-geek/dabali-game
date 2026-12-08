@@ -293,6 +293,7 @@ function initCreaturesForCurrentLevel() {
     };
 
     if (window.DabaliRescue) window.DabaliRescue.initForLevel(level, helpers);
+    if (window.DabaliBattle) window.DabaliBattle.initForLevel(level, helpers);
     if (window.DabaliCreatures) window.DabaliCreatures.initForLevel(level, helpers);
 }
 
@@ -317,6 +318,7 @@ function cleanupTransientUI() {
 
     if (window.DabaliCreatures) window.DabaliCreatures.cleanup();
     if (window.DabaliRescue) window.DabaliRescue.cleanup();
+    if (window.DabaliBattle) window.DabaliBattle.cleanup();
     if (document.body) document.body.classList.remove('game-paused');
     const oldPauseOv = document.getElementById('pause-overlay');
     if (oldPauseOv) oldPauseOv.remove();
@@ -1720,6 +1722,8 @@ function getParticleColor(typeId) {
 }
 
 function spawnMatchParticles(x, y, color) {
+    // Évite le doublon DOM très lourd sur mobile lorsque le moteur Canvas VFX 60 FPS est actif !
+    if (window.DabaliVFX || (document.body && document.body.classList.contains('eco-gpu-mode'))) return;
     const count = 3;
     for(let i=0; i<count; i++) {
         const p = document.createElement('div');
@@ -3315,7 +3319,9 @@ function updateTileSize() {
         const footerTotalHeight = footerEl && footerEl.offsetHeight > 40
             ? footerEl.offsetHeight
             : ((footerGoalsEl ? footerGoalsEl.offsetHeight : 54) + 64);
-        const dioramaEl = document.getElementById('rescue-diorama-stage') || document.getElementById('creature-stage-banner');
+        const dioramaEl = document.getElementById('rescue-diorama-stage')
+            || document.getElementById('battle-arena-stage')
+            || document.getElementById('creature-stage-banner');
         const dioramaHeight = dioramaEl ? (dioramaEl.offsetHeight + 8) : 0;
         
         const containerWidth = gameContainerEl.clientWidth || window.innerWidth;
@@ -3533,6 +3539,19 @@ function initGame() {
                 );
             });
         }
+
+        // Mode Éco-GPU automatique sur smartphones modestes (<= 4 cœurs ou <= 4 Go RAM) pour un 60 FPS fluide !
+        try {
+            const cores = navigator.hardwareConcurrency || 8;
+            const mem = navigator.deviceMemory || 8;
+            if (cores <= 4 || mem <= 4) {
+                document.body.classList.add('eco-gpu-mode');
+            }
+            const maxUnl = parseInt(localStorage.getItem(STORAGE_KEYS.maxUnlockedLevel), 10) || 1;
+            if (window.DabaliCulture && typeof window.DabaliCulture.showWhatsNewV7IfNeeded === 'function') {
+                setTimeout(() => window.DabaliCulture.showWhatsNewV7IfNeeded(maxUnl), 2800);
+            }
+        } catch (_) {}
 
         const soundVolEl = document.getElementById('sound-volume');
         const musicVolEl = document.getElementById('music-volume');
@@ -3887,31 +3906,46 @@ function openLevelPreview(lvlNum, quartier, stars) {
         }
     }
 
-    // Encart « Astuces & Combos du Niveau » pour informer le joueur AVANT de démarrer !
+    // Encart « Astuces, Combos & Culture 🇨🇮 » avant de démarrer !
     const tipsBox = document.getElementById('preview-tips-box');
     if (tipsBox) {
         const tips = [];
         const hasRescue = window.DabaliRescue && window.DabaliRescue.isRescueLevel(lvlNum);
+        const hasBattle = window.DabaliBattle && window.DabaliBattle.isBattleLevel(lvlNum);
         const hasZumaBoss = window.DabaliCreatures && window.DabaliCreatures.isCenterBossLevel(lvlNum);
         const hasSachets = lvlNum >= 2 && cfg.obstacles && cfg.obstacles.count > 0;
 
         if (hasRescue) {
             const rCfg = window.DabaliRescue.getConfigForLevel(lvlNum);
-            const obsCount = rCfg ? rCfg.wallHp.length : 9;
-            const totalBricks = rCfg ? rCfg.wallHp.reduce((a, b) => a + b, 0) : 90;
-            tips.push(`🏃‍♂️ <strong>Mission Sauvetage :</strong> Casse les tuiles pour briser les <strong>${obsCount} obstacles (${totalBricks} briques)</strong> avant que le danger n'attrape le Chef !`);
+            const totalBricks = rCfg ? rCfg.wallHp.reduce((a, b) => a + b, 0) : 60;
+            const sc = rCfg?.scenario || 'labyrinth';
+            if (sc === 'hanging_heart') {
+                tips.push(`❤️ <strong>Pont Suspendu :</strong> Casse <strong>${totalBricks} blocs</strong> pour ouvrir la grille avant que le cœur d'endurance ne tombe à zéro !`);
+            } else if (sc === 'rockfall_lava') {
+                tips.push(`🌋 <strong>Chute de Rochers :</strong> Évacue les <strong>${totalBricks} rochers</strong> avant que la lave n'atteigne le rebord !`);
+            } else if (sc === 'overhead_tunnel') {
+                tips.push(`🕳️ <strong>Tunnel du Prédateur :</strong> Dégage les <strong>${totalBricks} blocs</strong> avant que le monstre ne descende du tunnel !`);
+            } else {
+                const obsCount = rCfg ? rCfg.wallHp.length : 9;
+                tips.push(`🏃‍♂️ <strong>Mission Sauvetage :</strong> Casse les tuiles pour briser les <strong>${obsCount} obstacles (${totalBricks} briques)</strong> avant le contact !`);
+            }
+        } else if (hasBattle) {
+            const bCfg = window.DabaliBattle.getConfigForLevel(lvlNum);
+            tips.push(`⚔️ <strong>Bataille de Bastion 3D :</strong> Aligne les tuiles dans chaque colonne pour bombarder les <strong>${bCfg?.turrets?.length || 4} Tourelles</strong> puis le <strong>Grand Bastion (${bCfg?.bastionHp || 90} PV)</strong> !`);
         } else if (hasZumaBoss) {
             tips.push(`🐢 <strong>Boss Tortue 3D :</strong> Fais des matchs collés à la Tortue pour l'étourdir et gagner des coups bonus !`);
         }
 
         if (hasSachets) {
-            tips.push(`🛍️ <strong>Combo Sachet Garba :</strong> Normalement fixe, mais glisse un <strong>Sachet sur une Tuile Spéciale (⚡/💣/🌟)</strong> ou un <strong>2e Sachet</strong> pour déclencher le <strong>Cadeau du Garbaman</strong> !`);
+            tips.push(`🛍️ <strong>Panier Spécial :</strong> Glisse un <strong>Sachet sur une Tuile Spéciale (⚡/💣/🌟)</strong> ou un <strong>2e Sachet</strong> pour déclencher le <strong>Festin du Maquis</strong> !`);
         }
 
-        tips.push(`✨ <strong>Combos :</strong> 4 alignés = ⚡ • L/T = 💣 • 5 alignés = 🌟 • <strong>2 Spéciaux ensemble = Méga Combo !</strong>`);
+        if (window.DabaliCulture && typeof window.DabaliCulture.getFactForLevel === 'function') {
+            tips.push(`<em>${escapeHtml(window.DabaliCulture.getFactForLevel(lvlNum))}</em>`);
+        }
 
         tipsBox.innerHTML = `
-            <div class="preview-tips-heading">💡 Astuces &amp; Combos du niveau</div>
+            <div class="preview-tips-heading">💡 Mission, Combos &amp; Culture 🇨🇮</div>
             ${tips.map(line => `<div class="preview-tip-line">${line}</div>`).join('')}
         `;
         tipsBox.classList.remove('hidden');
@@ -4156,6 +4190,23 @@ function startLevel(lvl, resume = false) {
         // Timer Init
         clearInterval(timerInterval);
         timeRemaining = 90; // 90 seconds
+
+        // Appliquer les bonus gagnés dans le Canari d'Or 3D 🏺 !
+        if (window.DabaliCulture && typeof window.DabaliCulture.consumePendingBonuses === 'function') {
+            const canariBonuses = window.DabaliCulture.consumePendingBonuses();
+            canariBonuses.forEach(b => {
+                if (b.id === 'bonus_time') timeRemaining += (b.amount || 25);
+                else if (b.id === 'bonus_moves') moves += (b.amount || 5);
+                else if (b.id === 'super_combo') {
+                    freeSuperCombos += 1;
+                    localStorage.setItem(STORAGE_KEYS.freeSuperCombos, String(freeSuperCombos));
+                    if (typeof updateFreeSuperDisplay === 'function') updateFreeSuperDisplay();
+                } else if (b.id === 'boosters') {
+                    if (BOOSTER_CONFIG.bomb) BOOSTER_CONFIG.bomb.current = Math.min(9, (BOOSTER_CONFIG.bomb.current || 0) + 1);
+                    if (BOOSTER_CONFIG.lightning) BOOSTER_CONFIG.lightning.current = Math.min(9, (BOOSTER_CONFIG.lightning.current || 0) + 1);
+                }
+            });
+        }
         startTimer();
         // setAvatarMood('neutral'); // Removed
 
@@ -4730,6 +4781,7 @@ function handleGameOver() {
         document.getElementById('modal-message').innerHTML = `<b>${escapeHtml(playerName)}</b>, le temps est écoulé !<br>Score : ${score}`;
         document.getElementById('modal-btn').innerText = "Recommencer";
         document.getElementById('victory-share-btn')?.classList.add('hidden');
+        document.getElementById('victory-canari-btn')?.classList.add('hidden');
         
         modalBtn.onclick = () => {
             modalOverlay.classList.remove('active');
@@ -4771,6 +4823,7 @@ function handleRescueCaught(reason) {
         if (msgEl) msgEl.innerHTML = `<b>${escapeHtml(playerName)}</b>, ${escapeHtml(reason || 'le danger a rattrapé le Chef !')}<br>Score : ${score}`;
         if (btnEl) btnEl.innerText = "Recommencer";
         document.getElementById('victory-share-btn')?.classList.add('hidden');
+        document.getElementById('victory-canari-btn')?.classList.add('hidden');
 
         if (modalBtn) {
             modalBtn.onclick = () => {
@@ -5557,7 +5610,7 @@ async function checkAndExecuteSuperCombo(tile1, tile2) {
             swapTilesData(tile1, tile2);
             soundManager.playSachetSurprise();
             soundManager.speakVoice("Hiiii gâté ! Prends pour toi !");
-            showSuperComboBanner("🛍️ CADEAU DU GARBAMAN ! 🛍️", "DOUBLE SACHET MAGIQUE ! ✨🐟", "#FF9E00");
+            showSuperComboBanner("🛍️ FESTIN DU MAQUIS ! 🛍️", "DOUBLE PANIER MAGIQUE ! ✨🍲", "#FF9E00");
             triggerShake("mega");
 
             const s1Rect = tile1.el.getBoundingClientRect();
@@ -5608,7 +5661,7 @@ async function checkAndExecuteSuperCombo(tile1, tile2) {
             swapTilesData(tile1, tile2);
             soundManager.playSachetSurprise();
             soundManager.speakVoice("Hiiii gâté ! Prends pour toi !");
-            showSuperComboBanner("🛍️ CADEAU DU GARBAMAN ! 🛍️", "Y'A LE DOSSIER DEDANS ! ✨🐟", "#FF9E00");
+            showSuperComboBanner("🛍️ FESTIN DU MAQUIS ! 🛍️", "SAVEURS DE CÔTE D'IVOIRE ! ✨🍲", "#FF9E00");
             triggerShake("heavy");
 
             const sRect = sachetTile.el.getBoundingClientRect();
@@ -5722,7 +5775,7 @@ async function checkAndExecuteSuperCombo(tile1, tile2) {
             triggerShake("mega");
             soundManager.playLaserShoot();
             soundManager.speakVoice("C'est gâté !");
-            showSuperComboBanner("⚡ FESTIVAL DE GARBA ! ⚡", "C'EST EN FEU ! 🔥🍲", "#FFD700");
+            showSuperComboBanner("⚡ GRAND DABALI D'ABIDJAN ! ⚡", "C'EST EN FEU ! 🔥🍲", "#FFD700");
             
             const toDestroy = new Set([colorBomb, other]);
             targets.forEach(st => {
@@ -6788,6 +6841,7 @@ async function resolveMatchesLoop() {
                 usedSuperCombo: turnUsedSuperCombo
             };
             if (window.DabaliRescue) window.DabaliRescue.onPlayerMoveResolved(turnInfo);
+            if (window.DabaliBattle) window.DabaliBattle.onPlayerMoveResolved(turnInfo);
             if (window.DabaliCreatures) window.DabaliCreatures.onPlayerMoveResolved(turnInfo);
         }
         turnDestroyedCells = [];
@@ -7082,9 +7136,26 @@ function checkGameEnd() {
             const newMax = Math.max(previousMax, level + 1);
             localStorage.setItem(STORAGE_KEYS.maxUnlockedLevel, String(newMax));
             
-            document.getElementById("modal-title").innerText = "Garba Réussi ! 👑";
-            document.getElementById("modal-message").innerText = `Bravo ${playerName} ! Score Céleste: ${score}`;
+            document.getElementById("modal-title").innerText = "Dabali Réussi ! 👑🇨🇮";
+            document.getElementById("modal-message").innerText = `Bravo ${playerName} ! Score Royal : ${score}`;
             document.getElementById("modal-btn").innerText = "Niveau Suivant";
+            const canariBtn = document.getElementById("victory-canari-btn");
+            if (canariBtn && window.DabaliCulture && level % 2 === 0) {
+                canariBtn.classList.remove("hidden");
+                canariBtn.disabled = false;
+                canariBtn.innerText = "🏺 Ouvrir le Canari d'Or 3D !";
+                canariBtn.onclick = () => {
+                    canariBtn.disabled = true;
+                    canariBtn.classList.add("hidden");
+                    window.DabaliCulture.openCanariBonus({
+                        onRewardClaimed: (reward) => {
+                            window.DabaliCulture.savePendingBonus(reward);
+                        }
+                    });
+                };
+            } else if (canariBtn) {
+                canariBtn.classList.add("hidden");
+            }
             const shareBtn = document.getElementById("victory-share-btn");
             if (shareBtn) {
                 const starsEmoji = "⭐".repeat(Math.max(1, stars));
@@ -7126,6 +7197,7 @@ function checkGameEnd() {
             document.getElementById('modal-message').innerText = `Dommage ${playerName}, tu n'as plus de mouvements.`;
             document.getElementById('modal-btn').innerText = "Réessayer";
             document.getElementById('victory-share-btn')?.classList.add('hidden');
+        document.getElementById('victory-canari-btn')?.classList.add('hidden');
             
             modalBtn.onclick = () => {
                 modalOverlay.classList.remove('active');
@@ -7375,7 +7447,7 @@ function initAndPlayIntroMusic() {
         const savedMusic = localStorage.getItem(STORAGE_KEYS.music);
         if (savedMusic === 'off') return;
         
-        introMusicAudio = new Audio('assets/intro_drums.mp3');
+        introMusicAudio = new Audio('assets/audio/music/track6_african_drums.mp3');
         introMusicAudio.loop = true;
         introMusicAudio.preload = 'auto';
         introMusicAudio.volume = Math.max(0.1, Math.min(1.0, musicVolume || 0.7));

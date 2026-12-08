@@ -24,6 +24,21 @@ let localPolls = [
 ];
 let localVotes = [];
 
+function aggregatePollsFromCounts(polls, countRows) {
+  return polls.map(poll => {
+    const opts = Array.isArray(poll.options) ? poll.options : [];
+    const rows = countRows.filter(r => r.poll_id === poll.id);
+    const totalVotes = rows.reduce((sum, r) => sum + (Number(r.vote_count) || 0), 0);
+    const results = opts.map((label, idx) => {
+      const hit = rows.find(r => Number(r.option_index) === idx);
+      const count = hit ? (Number(hit.vote_count) || 0) : 0;
+      const percent = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+      return { index: idx, label, count, percent };
+    });
+    return { ...poll, totalVotes, results };
+  });
+}
+
 function aggregatePolls(polls, votes) {
   return polls.map(poll => {
     const opts = Array.isArray(poll.options) ? poll.options : [];
@@ -56,12 +71,19 @@ export default async function handler(req, res) {
       ? 'polls?select=*&order=created_at.desc&limit=50'
       : 'polls?active=eq.true&select=*&order=created_at.desc&limit=5';
 
-    const [pollsRes, votesRes] = await Promise.all([
+    const [pollsRes, countsRes] = await Promise.all([
       supabaseFetch(query, { preferServiceRole: true }),
-      supabaseFetch('poll_votes?select=poll_id,option_index', { preferServiceRole: true })
+      supabaseFetch('poll_vote_counts?select=poll_id,option_index,vote_count&limit=1000', { preferServiceRole: true })
     ]);
 
     if (pollsRes.ok && Array.isArray(pollsRes.data)) {
+      if (countsRes.ok && Array.isArray(countsRes.data)) {
+        return res.status(200).json({
+          source: 'supabase',
+          polls: aggregatePollsFromCounts(pollsRes.data, countsRes.data)
+        });
+      }
+      const votesRes = await supabaseFetch('poll_votes?select=poll_id,option_index&limit=5000', { preferServiceRole: true });
       const votes = votesRes.ok && Array.isArray(votesRes.data) ? votesRes.data : [];
       return res.status(200).json({
         source: 'supabase',

@@ -193,8 +193,10 @@
 
     function getChallengeForLevel(lvl) {
         if (!Number.isFinite(lvl) || lvl < 3) return null;
-        // Niveaux dédiés aux scènes de Sauvetage 3D 60 FPS (gérés par rescue-stage.js)
-        if ([5, 8, 12, 17, 21, 25, 26, 29].includes(lvl)) return null;
+        // Niveaux dédiés aux Scénarios de Sauvetage 3D ou Batailles de Bastions 3D (zéro conflit !)
+        if (window.DabaliRescue && window.DabaliRescue.isRescueLevel(lvl)) return null;
+        if (window.DabaliBattle && window.DabaliBattle.isBattleLevel(lvl)) return null;
+        if ([3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29].includes(lvl)) return null;
         if (lvl === 3) return { id: 'bird' };
         if (lvl === 4) return { id: 'zuma_boss', hp: 6, interval: 3, autoFireSec: 7.0 };
         if (lvl === 6 || lvl === 7) return { id: 'mouse' };
