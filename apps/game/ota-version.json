@@ -1,6 +1,6 @@
 {
-  "version": "8.0.0",
+  "version": "8.0.1",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "v8.0 : Grosses tuiles 8x8 (+30%), Village en terre battue avec Cases 3D & Sorciers patrouilleurs qui avalent les bombes et lancent des sorts, Moteur Physique Canvas 2D 60 FPS & Cœur en coin !"
+  "notes": "v8.0.1 : Correction de l'animation 60 FPS de Mama Adjoua et de tous les avatars (Petit Yao, Chef Koffi, Livreur Moussa & Compagnons) dans les niveaux pièges !"
 }

@@ -6556,6 +6556,8 @@ body.eco-gpu-mode .tile {
     z-index: 7;
     height: 36%;
     pointer-events: none;
+    transform: translate3d(var(--dyn-x, 0px), var(--dyn-y, 0px), 0);
+    will-change: left, top, transform;
 }
 
 .trap-hero-wrap img {
@@ -6563,6 +6565,15 @@ body.eco-gpu-mode .tile {
     width: auto;
     display: block;
     filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.8));
+    transition: transform 0.14s ease-out;
+}
+
+.trap-hero-wrap.is-running img {
+    transform: rotate(7deg) scale(1.04);
+}
+
+.trap-hero-wrap.is-hopping img {
+    transform: rotate(10deg) scale(1.09);
 }
 
 .trap-lava-column {
@@ -6670,11 +6681,13 @@ body.eco-gpu-mode .tile {
 }
 
 .trap-hero-hanging {
-    left: 18%;
-    top: 40%;
+    left: 14%;
+    top: 42%;
+}
+.trap-hero-hanging img {
     animation: heroHangSway 0.7s ease-in-out infinite alternate;
 }
-.trap-comp-hanging { left: 32%; top: 41%; height: 32%; }
+.trap-comp-hanging { left: 4%; top: 43%; height: 32%; }
 
 @keyframes heroHangSway {
     from { transform: rotate(-4deg); }

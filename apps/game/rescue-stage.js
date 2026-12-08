@@ -778,6 +778,7 @@
     function syncTrapFrame() {
         if (!state || !dom || !stageEl) return;
         const sc = state.cfg.scenario;
+        const t = state.elapsedSec || 0;
         const danger = state.trapDangerPct; // 0 -> 100 (100 = défaite !)
         const isWarn = !state.saved && !state.caught && danger >= 62;
         const isPanic = !state.saved && !state.caught && danger >= 80;
@@ -805,6 +806,63 @@
             const emo = state.saved ? '🎉' : (state.caught ? '💥' : (isPanic ? '😱 VITE !' : (isWarn ? '💦' : '')));
             if (dom.emotion.textContent !== emo) dom.emotion.textContent = emo;
             dom.emotion.classList.toggle('visible', emo.length > 0);
+        }
+
+        // Mouvement 60 FPS vivant des avatars (Mama Adjoua, Petit Yao, Chef Koffi, Moussa + Compagnon) dans TOUS les modes pièges !
+        const prog = state.saved ? 1 : Math.max(0, Math.min(1, state.trapHeroProg || 0));
+        const isMoving = !state.caught && ((state.trapHeroTargetProg - (state.trapHeroProg || 0)) > 0.004 || (state.trapHopTimer || 0) > 0);
+        const hopNorm = (state.trapHopTimer || 0) > 0 ? Math.min(1, state.trapHopTimer / 0.45) : 0;
+        const hopArcY = -Math.sin(hopNorm * Math.PI) * 10;
+        const strideY = state.caught
+            ? 8
+            : (isMoving ? -Math.abs(Math.sin(t * 16)) * 5 : -Math.abs(Math.sin(t * 4.5)) * 1.8);
+        const swayX = state.caught
+            ? Math.sin(t * 28) * 3
+            : (isMoving ? Math.sin(t * 14) * 1.6 : Math.sin(t * 3.2) * 1.2);
+
+        if (dom.chef) {
+            if (sc === 'hanging_heart') {
+                const leftPct = 14 + prog * 56;
+                const topPct = 42 - prog * 14;
+                dom.chef.style.left = `${leftPct.toFixed(1)}%`;
+                dom.chef.style.top = `${topPct.toFixed(1)}%`;
+            } else if (sc === 'rockfall_lava') {
+                const leftPct = 22 + prog * 54;
+                const topPct = 16 + prog * 10;
+                dom.chef.style.left = `${leftPct.toFixed(1)}%`;
+                dom.chef.style.top = `${topPct.toFixed(1)}%`;
+            } else if (sc === 'overhead_tunnel') {
+                const leftPct = 22 + prog * 54;
+                dom.chef.style.left = `${leftPct.toFixed(1)}%`;
+            }
+            dom.chef.style.setProperty('--dyn-x', `${swayX.toFixed(1)}px`);
+            dom.chef.style.setProperty('--dyn-y', `${(strideY + hopArcY).toFixed(1)}px`);
+            dom.chef.classList.toggle('is-running', isMoving);
+            dom.chef.classList.toggle('is-hopping', hopNorm > 0.05);
+        }
+
+        if (dom.companion) {
+            const compStrideY = state.caught
+                ? 8
+                : (isMoving ? -Math.abs(Math.sin(t * 16 + 1.1)) * 4.5 : -Math.abs(Math.sin(t * 4.5 + 0.8)) * 1.5);
+            if (sc === 'hanging_heart') {
+                const leftPct = Math.max(4, (14 + prog * 56) - 10);
+                const topPct = 43 - prog * 12;
+                dom.companion.style.left = `${leftPct.toFixed(1)}%`;
+                dom.companion.style.top = `${topPct.toFixed(1)}%`;
+            } else if (sc === 'rockfall_lava') {
+                const leftPct = Math.max(8, (22 + prog * 54) - 10);
+                const topPct = 18 + prog * 10;
+                dom.companion.style.left = `${leftPct.toFixed(1)}%`;
+                dom.companion.style.top = `${topPct.toFixed(1)}%`;
+            } else if (sc === 'overhead_tunnel') {
+                const leftPct = Math.max(6, (22 + prog * 54) - 11);
+                dom.companion.style.left = `${leftPct.toFixed(1)}%`;
+            }
+            dom.companion.style.setProperty('--dyn-x', `${(-swayX * 0.7).toFixed(1)}px`);
+            dom.companion.style.setProperty('--dyn-y', `${(compStrideY + hopArcY * 0.85).toFixed(1)}px`);
+            dom.companion.classList.toggle('is-running', isMoving);
+            dom.companion.classList.toggle('is-hopping', hopNorm > 0.05);
         }
 
         if (sc === 'rockfall_lava' && dom.trapDangerBar) {
@@ -1003,6 +1061,18 @@
         if (state.cfg.scenario !== 'labyrinth') {
             const rate = state.cfg.drainPerSec || state.cfg.risePerSec || state.cfg.crawlPerSec || 1.9;
             state.trapDangerPct = Math.min(100, state.trapDangerPct + rate * clampedDt);
+
+            const diffProg = (state.trapHeroTargetProg || 0) - (state.trapHeroProg || 0);
+            if (Math.abs(diffProg) > 0.002) {
+                const progStep = Math.min(Math.abs(diffProg), 0.72 * clampedDt);
+                state.trapHeroProg = (state.trapHeroProg || 0) + Math.sign(diffProg) * progStep;
+            } else {
+                state.trapHeroProg = state.trapHeroTargetProg || 0;
+            }
+            if ((state.trapHopTimer || 0) > 0) {
+                state.trapHopTimer = Math.max(0, state.trapHopTimer - clampedDt);
+            }
+
             if (physicsScene) {
                 const totalMax = state.cfg.wallHp.reduce((a, b) => a + b, 0);
                 physicsScene.update(clampedDt, {
@@ -1242,6 +1312,9 @@
                 chefP: startP,
                 pursuerP: 0.5,
                 trapDangerPct: 0,
+                trapHeroProg: 0,
+                trapHeroTargetProg: 0,
+                trapHopTimer: 0,
                 elapsedSec: 0,
                 boulderAngle: 0,
                 chefDustAccum: 0,
@@ -1298,6 +1371,9 @@
                         state.targetChefP = 99;
                         syncVisualFrame(0);
                     } else {
+                        state.trapHeroTargetProg = 1;
+                        state.trapHeroProg = 1;
+                        state.trapHopTimer = 0.45;
                         triggerChefSavedRewards();
                     }
                     return;
@@ -1305,6 +1381,10 @@
 
                 if (state.cfg.scenario === 'labyrinth') {
                     state.targetChefP = computeTargetChefP();
+                } else {
+                    const totalMax = Math.max(1, state.cfg.wallHp.reduce((a, b) => a + b, 0));
+                    state.trapHeroTargetProg = Math.min(0.96, 1 - (getTotalBricksLeft() / totalMax));
+                    state.trapHopTimer = 0.45;
                 }
                 syncVisualFrame(0);
             };
@@ -1326,6 +1406,8 @@
                 targetChefP: state.targetChefP,
                 pursuerP: state.pursuerP,
                 trapDangerPct: state.trapDangerPct,
+                trapHeroProg: state.trapHeroProg,
+                trapHeroTargetProg: state.trapHeroTargetProg,
                 boulderAngle: state.boulderAngle,
                 escaping: state.escaping,
                 saved: state.saved,
