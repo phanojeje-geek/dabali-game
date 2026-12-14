@@ -76,8 +76,28 @@
         maquis: 'assets/rescue_maquis_bg.jpg'
     };
 
-    // Campagne scénarisée complète Niv. 3 → 29 (alternant avec Batailles Bastions 6,11,16,23,28 & Boss Zuma 4,15,22,30)
+    // Campagne scénarisée complète Niv. 2 → 40 (inclut les 3 nouveaux modes TikTok dès le début + Tour de Côte d'Ivoire 31 → 40)
     const RESCUE_LEVELS = {
+        2: {
+            scenario: 'triple_chambers_oxygen',
+            decor: 'cave',
+            hero: 'chef',
+            heroes: ['chef', 'mama', 'yao'],
+            heroLabel: 'Le Trio',
+            mode: 'triple_chambers_oxygen',
+            pursuerType: 'snake',
+            hazard: 'water',
+            title: '🫧 3 CABINES O₂ : SAUVEZ CHEF, MAMA & YAO !',
+            caughtMessage: "Un des 3 personnages a manqué d'air O₂ ! Casse vite les tuiles sous la cabine la plus immergée !",
+            wallHp: [22, 24, 22], // 3 cabines (Gauche / Centre / Droite)
+            waterRates: [2.25, 2.55, 2.35],
+            airDrainRate: 4.0,
+            hasCompanion: false,
+            rewardPts: 600,
+            bonusTime: 20,
+            bonusMoves: 3,
+            bonusSpecials: 2
+        },
         3: {
             scenario: 'labyrinth',
             decor: 'banco',
@@ -133,19 +153,19 @@
             bonusSpecials: 2
         },
         8: {
-            scenario: 'labyrinth',
+            scenario: 'balloon_spike',
             decor: 'cave',
-            hero: 'chef',
-            heroLabel: 'Chef Koffi',
-            mode: 'boulder',
+            hero: 'mama',
+            heroLabel: 'Mama Adjoua',
+            mode: 'balloon_spike',
             pursuerType: 'boulder',
             hazard: 'none',
-            title: '🪨 SAUVEZ LE CHEF : ROCHER GÉANT 3D !',
-            caughtMessage: 'Le Rocher Géant 3D a écrasé le Chef dans la galerie ! Casse les tuiles plus vite !',
-            wallHp: [9, 10, 10, 11, 11, 11, 12, 12, 12], // 98 briques
-            speedPerSec: 0.77,
+            title: '🎈 BALLON SOUS PRESSION : SAUVEZ MAMA !',
+            caughtMessage: 'Le Ballon Géant a touché la pointe métallique ! Casse vite les tuiles pour faire baisser la pression !',
+            wallHp: [28, 30, 30], // 88 blocs
+            drainPerSec: 2.05,
             hasCompanion: false,
-            rewardPts: 650,
+            rewardPts: 680,
             bonusTime: 20,
             bonusMoves: 3,
             bonusSpecials: 2
@@ -187,19 +207,19 @@
             bonusSpecials: 2
         },
         12: {
-            scenario: 'labyrinth',
-            decor: 'cave',
+            scenario: 'serpent_stair_crush',
+            decor: 'banco',
             hero: 'moussa',
             heroLabel: 'Livreur Moussa',
-            mode: 'flood_croc',
-            pursuerType: 'crocodile',
-            hazard: 'water',
-            title: '🐊 SAUVEZ LIVREUR MOUSSA : CROCODILE 3D !',
-            caughtMessage: 'Le Crocodile 3D de la lagune a rattrapé Livreur Moussa ! Enchaîne les combos !',
-            wallHp: [10, 11, 11, 12, 12, 12, 12, 13, 13], // 106 briques
-            speedPerSec: 0.82,
+            mode: 'serpent_stair_crush',
+            pursuerType: 'snake',
+            hazard: 'none',
+            title: '🐍 PYTHON ARTICULÉ : GRIMPEZ L\'ESCALIER !',
+            caughtMessage: 'Le Python Géant articulé a rattrapé Livreur Moussa en bas de l\'escalier !',
+            wallHp: [30, 32, 34], // 96 blocs
+            crawlPerSec: 2.05,
             hasCompanion: false,
-            rewardPts: 700,
+            rewardPts: 720,
             bonusTime: 22,
             bonusMoves: 3,
             bonusSpecials: 2
@@ -428,6 +448,158 @@
             bonusTime: 25,
             bonusMoves: 4,
             bonusSpecials: 3
+        },
+        31: {
+            scenario: 'triple_chambers_oxygen',
+            decor: 'cave',
+            hero: 'chef',
+            heroes: ['chef', 'mama', 'yao'],
+            heroLabel: 'Le Trio de Bassam',
+            mode: 'triple_chambers_oxygen',
+            pursuerType: 'snake',
+            hazard: 'water',
+            title: '🫧 GRAND-BASSAM : 3 CABINES SOUS LES EAUX !',
+            caughtMessage: "Un membre du trio a manqué d'air O₂ à Grand-Bassam ! Casse vite les colonnes correspondantes !",
+            wallHp: [32, 34, 32],
+            waterRates: [2.45, 2.75, 2.55],
+            airDrainRate: 4.5,
+            hasCompanion: false,
+            rewardPts: 1100,
+            bonusTime: 24,
+            bonusMoves: 4,
+            bonusSpecials: 3
+        },
+        32: {
+            scenario: 'balloon_spike',
+            decor: 'banco',
+            hero: 'mama',
+            heroLabel: 'Mama Adjoua',
+            mode: 'balloon_spike',
+            pursuerType: 'boulder',
+            hazard: 'none',
+            title: '🎈 ASSINIE : BALLON GÉANT & POINTE !',
+            caughtMessage: 'Le Ballon Géant a éclaté sur la pointe à Assinie !',
+            wallHp: [32, 34, 34],
+            drainPerSec: 2.25,
+            hasCompanion: false,
+            rewardPts: 1150,
+            bonusTime: 24,
+            bonusMoves: 4,
+            bonusSpecials: 3
+        },
+        33: {
+            scenario: 'serpent_stair_crush',
+            decor: 'banco',
+            hero: 'moussa',
+            heroLabel: 'Livreur Moussa',
+            mode: 'serpent_stair_crush',
+            pursuerType: 'snake',
+            hazard: 'none',
+            title: '🐍 JACQUEVILLE : PYTHON ARTICULÉ EN S !',
+            caughtMessage: 'Le Python Géant a surgi du conduit sur Moussa !',
+            wallHp: [34, 34, 36],
+            crawlPerSec: 2.25,
+            hasCompanion: false,
+            rewardPts: 1180,
+            bonusTime: 24,
+            bonusMoves: 4,
+            bonusSpecials: 3
+        },
+        35: {
+            scenario: 'triple_chambers_oxygen',
+            decor: 'maquis',
+            hero: 'chef',
+            heroes: ['chef', 'companion', 'moussa'],
+            heroLabel: 'Chef, Aya & Moussa',
+            mode: 'triple_chambers_oxygen',
+            pursuerType: 'crocodile',
+            hazard: 'water',
+            title: '🫧 BOUAKÉ : CRUE RAPIDE — 3 CABINES O₂ !',
+            caughtMessage: "L'oxygène O₂ d'un des 3 héros est tombé à 0 % !",
+            wallHp: [38, 38, 38],
+            waterRates: [2.75, 3.0, 2.85],
+            airDrainRate: 4.9,
+            hasCompanion: false,
+            rewardPts: 1250,
+            bonusTime: 25,
+            bonusMoves: 4,
+            bonusSpecials: 3
+        },
+        36: {
+            scenario: 'balloon_spike',
+            decor: 'maquis',
+            hero: 'yao',
+            heroLabel: 'Petit Yao',
+            mode: 'balloon_spike',
+            pursuerType: 'boulder',
+            hazard: 'none',
+            title: '🎈 KORHOGO : BALLON DE PIMENT GÉANT !',
+            caughtMessage: 'Le Ballon de Piment a touché la pointe à Korhogo !',
+            wallHp: [36, 38, 38],
+            drainPerSec: 2.35,
+            hasCompanion: false,
+            rewardPts: 1300,
+            bonusTime: 25,
+            bonusMoves: 4,
+            bonusSpecials: 3
+        },
+        37: {
+            scenario: 'serpent_stair_crush',
+            decor: 'cave',
+            hero: 'chef',
+            heroLabel: 'Chef Koffi',
+            mode: 'serpent_stair_crush',
+            pursuerType: 'snake',
+            hazard: 'none',
+            title: '🐍 MAN : PYTHON ROYAL DES CASCADES !',
+            caughtMessage: 'Le Python Royal des Cascades a rattrapé Chef Koffi !',
+            wallHp: [38, 38, 40],
+            crawlPerSec: 2.38,
+            hasCompanion: false,
+            rewardPts: 1350,
+            bonusTime: 25,
+            bonusMoves: 4,
+            bonusSpecials: 3
+        },
+        38: {
+            scenario: 'triple_chambers_oxygen',
+            decor: 'cave',
+            hero: 'mama',
+            heroes: ['mama', 'yao', 'moussa'],
+            heroLabel: 'Mama, Yao & Moussa',
+            mode: 'triple_chambers_oxygen',
+            pursuerType: 'crocodile',
+            hazard: 'water',
+            title: '🫧 SAN-PÉDRO : MARÉE HAUTE — 3 CABINES !',
+            caughtMessage: "Un des 3 naufragés a perdu tout son air O₂ à San-Pédro !",
+            wallHp: [42, 42, 42],
+            waterRates: [2.95, 3.25, 3.05],
+            airDrainRate: 5.2,
+            hasCompanion: false,
+            rewardPts: 1400,
+            bonusTime: 25,
+            bonusMoves: 4,
+            bonusSpecials: 3
+        },
+        40: {
+            scenario: 'triple_chambers_oxygen',
+            decor: 'cave',
+            hero: 'chef',
+            heroes: ['chef', 'mama', 'yao'],
+            heroLabel: 'Le Trio Légendaire',
+            mode: 'triple_chambers_oxygen',
+            pursuerType: 'snake',
+            hazard: 'water',
+            title: '👑 GRAND-LAHOU : FINAL DES 3 CABINES O₂ !',
+            caughtMessage: "L'océan a submergé une des 3 cabines finales ! Enchaîne les Super-Combos !",
+            wallHp: [46, 46, 46],
+            waterRates: [3.15, 3.45, 3.25],
+            airDrainRate: 5.5,
+            hasCompanion: false,
+            rewardPts: 2000,
+            bonusTime: 28,
+            bonusMoves: 5,
+            bonusSpecials: 4
         }
     };
 
@@ -439,6 +611,8 @@
     let stageEl = null;
     let dom = null;
     let physicsScene = null;
+    let chefRig = null;
+    let compRig = null;
     let rafId = null;
     let lastFrameTs = 0;
     let state = null;
@@ -465,6 +639,8 @@
     function cleanup() {
         stopAnimationLoop();
         if (physicsScene) { physicsScene.destroy(); physicsScene = null; }
+        if (chefRig) { chefRig.destroy(); chefRig = null; }
+        if (compRig) { compRig.destroy(); compRig = null; }
         if (stageEl && stageEl.parentNode) stageEl.remove();
         document.querySelectorAll('.rescue-energy-comet, .rescue-brick-debris').forEach(el => el.remove());
         stageEl = null;
@@ -588,6 +764,37 @@
         const heroSrc = SPRITES[cfg.hero] || SPRITES.chef;
         const compSrc = cfg.hasCompanion ? (SPRITES[cfg.companion || 'companion'] || SPRITES.companion) : null;
         const predSrc = SPRITES[cfg.pursuerType] || SPRITES.snake;
+        const hasRig = Boolean(window.DabaliRig && typeof window.DabaliRig.createDomRig === 'function');
+        const heroVisual = hasRig ? '' : `<img src="${heroSrc}" alt="${cfg.heroLabel}" draggable="false">`;
+        const compVisual = hasRig ? '' : `<img src="${compSrc}" alt="Compagnon 3D" draggable="false">`;
+
+        if (cfg.scenario === 'triple_chambers_oxygen') {
+            return `
+                <div class="triple-chambers-hud" id="triple-chambers-hud">
+                    <div class="chamber-hud-slot" id="chamber-hud-0">
+                        <span class="chamber-o2-pill" id="chamber-o2-0">🫧 100%</span>
+                        <span class="chamber-hp-pill" id="chamber-hp-0">🪨 ${cfg.wallHp[0]}</span>
+                    </div>
+                    <div class="chamber-hud-slot" id="chamber-hud-1">
+                        <span class="chamber-o2-pill" id="chamber-o2-1">🫧 100%</span>
+                        <span class="chamber-hp-pill" id="chamber-hp-1">🪨 ${cfg.wallHp[1]}</span>
+                    </div>
+                    <div class="chamber-hud-slot" id="chamber-hud-2">
+                        <span class="chamber-o2-pill" id="chamber-o2-2">🫧 100%</span>
+                        <span class="chamber-hp-pill" id="chamber-hp-2">🪨 ${cfg.wallHp[2]}</span>
+                    </div>
+                </div>
+                <div class="cave-danger-vignette" id="rescue-danger-vignette"></div>
+            `;
+        }
+
+        if (cfg.scenario === 'balloon_spike' || cfg.scenario === 'serpent_stair_crush') {
+            return `
+                <div class="trap-corner-badge" id="trap-rock-badge">🪨 ${getTotalBricksLeft()}</div>
+                <div class="rescue-cave-exit">SORTIE ➔</div>
+                <div class="cave-danger-vignette" id="rescue-danger-vignette"></div>
+            `;
+        }
 
         if (cfg.scenario === 'rockfall_lava') {
             return `
@@ -597,10 +804,10 @@
                     <span class="trap-rock-badge" id="trap-rock-badge">🪨 ${getTotalBricksLeft()}</span>
                 </div>
                 <div class="rescue-cave-exit">SORTIE ➔</div>
-                <div class="trap-hero-wrap trap-hero-ledge" id="rescue-chef">
+                <div class="trap-hero-wrap trap-hero-ledge ${hasRig ? 'has-rig-canvas' : ''}" id="rescue-chef">
                     <div class="chef-emotion-bubble" id="rescue-chef-emotion"></div>
                     <div class="trap-hero-shadow"></div>
-                    <img src="${heroSrc}" alt="${cfg.heroLabel}" draggable="false">
+                    ${heroVisual}
                 </div>
                 <div class="cave-danger-vignette" id="rescue-danger-vignette"></div>
             `;
@@ -620,12 +827,12 @@
                     <span>🔒</span>
                     <em id="trap-rock-badge">${getTotalBricksLeft()}</em>
                 </div>
-                <div class="trap-hero-wrap trap-hero-hanging" id="rescue-chef">
+                <div class="trap-hero-wrap trap-hero-hanging ${hasRig ? 'has-rig-canvas' : ''}" id="rescue-chef">
                     <div class="chef-emotion-bubble" id="rescue-chef-emotion"></div>
                     <div class="trap-hero-shadow"></div>
-                    <img src="${heroSrc}" alt="${cfg.heroLabel}" draggable="false">
+                    ${heroVisual}
                 </div>
-                ${compSrc ? `<div class="trap-hero-wrap trap-comp-hanging" id="rescue-companion"><div class="trap-hero-shadow"></div><img src="${compSrc}" alt="Compagnon 3D" draggable="false"></div>` : ''}
+                ${compSrc ? `<div class="trap-hero-wrap trap-comp-hanging ${hasRig ? 'has-rig-canvas' : ''}" id="rescue-companion"><div class="trap-hero-shadow"></div>${compVisual}</div>` : ''}
                 <div class="cave-danger-vignette" id="rescue-danger-vignette"></div>
             `;
         }
@@ -642,12 +849,12 @@
                 <span class="trap-rock-badge" id="trap-rock-badge">🪨 ${getTotalBricksLeft()}</span>
             </div>
             <div class="rescue-cave-exit">SORTIE ➔</div>
-            <div class="trap-hero-wrap trap-hero-tunnel" id="rescue-chef">
+            <div class="trap-hero-wrap trap-hero-tunnel ${hasRig ? 'has-rig-canvas' : ''}" id="rescue-chef">
                 <div class="chef-emotion-bubble" id="rescue-chef-emotion"></div>
                 <div class="trap-hero-shadow"></div>
-                <img src="${heroSrc}" alt="${cfg.heroLabel}" draggable="false">
+                ${heroVisual}
             </div>
-            ${compSrc ? `<div class="trap-hero-wrap trap-comp-tunnel" id="rescue-companion"><div class="trap-hero-shadow"></div><img src="${compSrc}" alt="Compagnon 3D" draggable="false"></div>` : ''}
+            ${compSrc ? `<div class="trap-hero-wrap trap-comp-tunnel ${hasRig ? 'has-rig-canvas' : ''}" id="rescue-companion"><div class="trap-hero-shadow"></div>${compVisual}</div>` : ''}
             <div class="cave-danger-vignette" id="rescue-danger-vignette"></div>
         `;
     }
@@ -671,6 +878,7 @@
                 ? `🧱 ${getRemainingObstaclesCount()}/${state.walls.length} • ${getTotalBricksLeft()}`
                 : `🪨 ${getTotalBricksLeft()} blocs`;
 
+            const hasRig = Boolean(window.DabaliRig && typeof window.DabaliRig.createDomRig === 'function');
             const viewportInner = cfg.scenario === 'labyrinth'
                 ? `
                     <div class="rescue-cave-bg" style="background-image:url('${bgUrl}');"></div>
@@ -682,15 +890,15 @@
                         ${buildPursuerInnerHtml(cfg)}
                     </div>
                     ${compSrc ? `
-                        <div class="rescue-actor rescue-companion" id="rescue-companion">
+                        <div class="rescue-actor rescue-companion ${hasRig ? 'has-rig-canvas' : ''}" id="rescue-companion">
                             <div class="actor-shadow"></div>
-                            <img src="${compSrc}" alt="Compagnon 3D" draggable="false">
+                            ${hasRig ? '' : `<img src="${compSrc}" alt="Compagnon 3D" draggable="false">`}
                         </div>
                     ` : ''}
-                    <div class="rescue-actor rescue-chef" id="rescue-chef">
+                    <div class="rescue-actor rescue-chef ${hasRig ? 'has-rig-canvas' : ''}" id="rescue-chef">
                         <div class="chef-emotion-bubble" id="rescue-chef-emotion"></div>
                         <div class="actor-shadow"></div>
-                        <img src="${heroSrc}" alt="${cfg.heroLabel || 'Chef 3D'}" draggable="false">
+                        ${hasRig ? '' : `<img src="${heroSrc}" alt="${cfg.heroLabel || 'Chef 3D'}" draggable="false">`}
                     </div>
                     <div class="cave-danger-vignette" id="rescue-danger-vignette"></div>
                 `
@@ -724,12 +932,28 @@
                 trapRockBadge: stageEl.querySelector('#trap-rock-badge'),
                 trapHeartRing: stageEl.querySelector('#trap-heart-ring'),
                 trapHeartVal: stageEl.querySelector('#trap-heart-val'),
-                trapGate: stageEl.querySelector('#trap-locked-gate')
+                trapGate: stageEl.querySelector('#trap-locked-gate'),
+                chamberO2: [0, 1, 2].map(i => stageEl.querySelector(`#chamber-o2-${i}`)),
+                chamberHp: [0, 1, 2].map(i => stageEl.querySelector(`#chamber-hp-${i}`))
             };
 
-            // Brancher le vrai Moteur Physique Canvas 2D 60 FPS sur les scènes pièges (eau/lave montantes incluses) !
-            if (cfg.scenario !== 'labyrinth' && dom.viewport && window.DabaliPhysicsDiorama && typeof window.DabaliPhysicsDiorama.createTrapScene === 'function') {
-                physicsScene = window.DabaliPhysicsDiorama.createTrapScene(dom.viewport, cfg.scenario, cfg.hazard || 'none');
+            // Brancher les VRAIS personnages articulés 2.5D dans TOUT le jeu (Labyrinthe + Pièges DOM) !
+            if (window.DabaliRig && typeof window.DabaliRig.createDomRig === 'function') {
+                if (dom.chef) chefRig = window.DabaliRig.createDomRig(dom.chef, cfg.hero || 'chef', { width: 58, height: 68 });
+                if (dom.companion) compRig = window.DabaliRig.createDomRig(dom.companion, cfg.companion || 'companion', { width: 52, height: 62 });
+            }
+
+            // Brancher le vrai Moteur Physique Canvas 2D 60 FPS selon le scénario !
+            if (dom.viewport && window.DabaliPhysicsDiorama) {
+                if (cfg.scenario === 'triple_chambers_oxygen' && typeof window.DabaliPhysicsDiorama.createTripleChambersScene === 'function') {
+                    physicsScene = window.DabaliPhysicsDiorama.createTripleChambersScene(dom.viewport, cfg.heroes || ['chef', 'mama', 'yao']);
+                } else if (cfg.scenario === 'balloon_spike' && typeof window.DabaliPhysicsDiorama.createBalloonSpikeScene === 'function') {
+                    physicsScene = window.DabaliPhysicsDiorama.createBalloonSpikeScene(dom.viewport, cfg.hero || 'mama');
+                } else if (cfg.scenario === 'serpent_stair_crush' && typeof window.DabaliPhysicsDiorama.createSerpentStairScene === 'function') {
+                    physicsScene = window.DabaliPhysicsDiorama.createSerpentStairScene(dom.viewport, cfg.hero || 'moussa');
+                } else if (cfg.scenario !== 'labyrinth' && typeof window.DabaliPhysicsDiorama.createTrapScene === 'function') {
+                    physicsScene = window.DabaliPhysicsDiorama.createTrapScene(dom.viewport, cfg.scenario, cfg.hazard || 'none');
+                }
             }
         }
     }
@@ -743,6 +967,9 @@
         if (dom.hdrCount) {
             if (state.saved || state.escaping) {
                 dom.hdrCount.textContent = 'SORTIE 🏆';
+            } else if (state.cfg.scenario === 'triple_chambers_oxygen' && state.chambers) {
+                const rescued = state.chambers.filter(c => c.saved).length;
+                dom.hdrCount.textContent = `🫧 ${rescued}/3 sauvés • ${bricksLeft}`;
             } else if (state.cfg.scenario === 'labyrinth') {
                 dom.hdrCount.textContent = `🧱 ${obsLeft}/${state.walls.length} • ${bricksLeft}`;
             } else {
@@ -839,6 +1066,29 @@
         }
         const shadowScale = Math.max(0.55, 1 + (strideY + hopArcY) * 0.025);
 
+        if (sc === 'triple_chambers_oxygen' && state.chambers) {
+            state.chambers.forEach((ch, idx) => {
+                const o2El = dom.chamberO2 && dom.chamberO2[idx];
+                const hpEl = dom.chamberHp && dom.chamberHp[idx];
+                if (o2El) {
+                    const air = Math.max(0, Math.round(ch.airPct));
+                    o2El.textContent = ch.saved ? '✅ SAUVÉ' : `🫧 ${air}%`;
+                    o2El.classList.toggle('is-saved', ch.saved);
+                    o2El.classList.toggle('is-low', !ch.saved && air < 55 && air >= 30);
+                    o2El.classList.toggle('is-critical', !ch.saved && air < 30);
+                }
+                if (hpEl) {
+                    hpEl.textContent = ch.saved ? 'OUVERT' : `🪨 ${Math.max(0, ch.hp)}`;
+                    hpEl.classList.toggle('is-saved', ch.saved);
+                }
+            });
+            return;
+        }
+
+        if (sc === 'balloon_spike' || sc === 'serpent_stair_crush') {
+            return;
+        }
+
         if (dom.chef) {
             if (sc === 'hanging_heart') {
                 const leftPct = 14 + prog * 56;
@@ -862,6 +1112,10 @@
             dom.chef.style.setProperty('--shadow-scale', shadowScale.toFixed(2));
             dom.chef.classList.toggle('is-running', isMoving);
             dom.chef.classList.toggle('is-hopping', hopNorm > 0.05);
+            if (chefRig) {
+                const pose = state.saved ? 'saved' : (state.caught ? 'drown' : (isMoving ? 'run' : (isPanic ? 'panic' : (isWarn ? 'swim' : 'idle'))));
+                chefRig.render({ t, pose, facing: 1, submerged01: sc === 'hanging_heart' ? Math.max(0, (danger - 45) / 55) : 0, airPct: 100 - danger });
+            }
         }
 
         if (dom.companion) {
@@ -890,6 +1144,10 @@
             dom.companion.style.setProperty('--shadow-scale', shadowScale.toFixed(2));
             dom.companion.classList.toggle('is-running', isMoving);
             dom.companion.classList.toggle('is-hopping', hopNorm > 0.05);
+            if (compRig) {
+                const pose = state.saved ? 'saved' : (state.caught ? 'drown' : (isMoving ? 'run' : (isPanic ? 'panic' : 'idle')));
+                compRig.render({ t, pose, facing: 1, submerged01: sc === 'hanging_heart' ? Math.max(0, (danger - 45) / 55) : 0, airPct: 100 - danger, phase: 0.9 });
+            }
         }
 
         if (sc === 'hanging_heart') {
@@ -968,6 +1226,10 @@
             dom.chef.classList.toggle('is-pushing', isPushing);
             dom.chef.classList.toggle('is-panicking', isWarn);
             dom.chef.classList.toggle('is-caught', state.caught);
+            if (chefRig) {
+                const pose = state.saved ? 'saved' : (state.caught ? 'drown' : (isRunning ? (chefPt.isStairs ? 'climb' : 'run') : (isPanic ? 'panic' : (isPushing ? 'push' : 'idle'))));
+                chefRig.render({ t, pose, facing: 1 });
+            }
 
             if (dom.emotion) {
                 const emo = state.saved || state.escaping ? '🎉' : (state.caught ? '💥' : (isPanic ? '😱 VITE !' : (isWarn ? '💦' : '')));
@@ -995,6 +1257,10 @@
             dom.companion.classList.toggle('is-running', isRunning);
             dom.companion.classList.toggle('is-climbing', isRunning && compPt.isStairs);
             dom.companion.classList.toggle('is-panicking', isWarn);
+            if (compRig) {
+                const pose = state.saved ? 'saved' : (state.caught ? 'drown' : (isRunning ? (compPt.isStairs ? 'climb' : 'run') : (isPanic ? 'panic' : 'idle')));
+                compRig.render({ t, pose, facing: 1, phase: 0.7 });
+            }
         }
 
         if (dom.pursuer) {
@@ -1081,7 +1347,37 @@
         const clampedDt = Math.max(0, Math.min(0.05, dtSec));
         state.elapsedSec += clampedDt;
 
-        // Scénarios pièges (Chute Rochers/Lave, Pont Cœur ❤️, Tunnel Prédateur) + Physique Canvas 2D 60 FPS !
+        // NOUVEAU SCÉNARIO : 3 Cabines Inondées + Indicateur d'Air O₂ individuel (Capture 2) !
+        if (state.cfg.scenario === 'triple_chambers_oxygen' && state.chambers) {
+            let maxDanger = 0;
+            let someoneDrowned = false;
+            state.chambers.forEach(ch => {
+                if (ch.saved) {
+                    ch.waterPct = Math.max(4, ch.waterPct - 65 * clampedDt);
+                    ch.airPct = 100;
+                    return;
+                }
+                ch.waterPct = Math.min(96, ch.waterPct + ch.riseRate * clampedDt);
+                if (ch.waterPct >= 62) {
+                    const depthFactor = 0.7 + ((ch.waterPct - 62) / 34) * 0.9;
+                    ch.airPct = Math.max(0, ch.airPct - ch.airDrainRate * depthFactor * clampedDt);
+                }
+                const chDanger = Math.max(ch.waterPct * 0.72, 100 - ch.airPct);
+                if (chDanger > maxDanger) maxDanger = chDanger;
+                if (ch.airPct <= 0) someoneDrowned = true;
+            });
+            state.trapDangerPct = maxDanger;
+            if (physicsScene) {
+                physicsScene.update(clampedDt, { chambers: state.chambers });
+            }
+            syncTrapFrame();
+            if (someoneDrowned) {
+                triggerHardcoreCaught();
+            }
+            return;
+        }
+
+        // Scénarios pièges (Chute Rochers/Lave, Pont Cœur ❤️, Tunnel, Ballon & Pointe, Python Articulé) + Physique Canvas 2D 60 FPS !
         if (state.cfg.scenario !== 'labyrinth') {
             const rate = state.cfg.drainPerSec || state.cfg.risePerSec || state.cfg.crawlPerSec || 1.9;
             state.trapDangerPct = Math.min(100, state.trapDangerPct + rate * clampedDt);
@@ -1101,7 +1397,10 @@
                 const totalMax = state.cfg.wallHp.reduce((a, b) => a + b, 0);
                 physicsScene.update(clampedDt, {
                     dangerPct: state.trapDangerPct,
-                    rocksRatio: getTotalBricksLeft() / Math.max(1, totalMax)
+                    rocksRatio: getTotalBricksLeft() / Math.max(1, totalMax),
+                    heroProg: state.trapHeroProg || 0,
+                    saved: state.saved,
+                    caught: state.caught
                 });
             }
             syncTrapFrame();
@@ -1339,6 +1638,19 @@
                 trapHeroProg: 0,
                 trapHeroTargetProg: 0,
                 trapHopTimer: 0,
+                chambers: cfg.scenario === 'triple_chambers_oxygen'
+                    ? [0, 1, 2].map(i => ({
+                        idx: i,
+                        hero: (cfg.heroes && cfg.heroes[i]) || ['chef', 'mama', 'yao'][i],
+                        hp: cfg.wallHp[i] || 24,
+                        maxHp: cfg.wallHp[i] || 24,
+                        waterPct: 16 + i * 3,
+                        airPct: 100,
+                        riseRate: (cfg.waterRates && cfg.waterRates[i]) || (2.3 + i * 0.2),
+                        airDrainRate: cfg.airDrainRate || 4.2,
+                        saved: false
+                    }))
+                    : null,
                 elapsedSec: 0,
                 boulderAngle: 0,
                 chefDustAccum: 0,
@@ -1367,6 +1679,65 @@
 
             const applyBrickDamage = () => {
                 if (!state || state.saved || state.escaping || state.caught) return;
+
+                if (state.cfg.scenario === 'triple_chambers_oxygen' && state.chambers) {
+                    // Routage par colonnes de la grille 8×8 : col 0-2 -> Cabine 0, col 3-4 -> Cabine 1, col 5-7 -> Cabine 2 !
+                    const bucketHits = [0, 0, 0];
+                    if (Array.isArray(destroyedCells) && destroyedCells.length > 0) {
+                        destroyedCells.forEach(cell => {
+                            const c = Number(cell.c);
+                            if (c <= 2) bucketHits[0]++;
+                            else if (c <= 4) bucketHits[1]++;
+                            else bucketHits[2]++;
+                        });
+                    } else {
+                        bucketHits[1] = 1;
+                    }
+                    const totalBucket = Math.max(1, bucketHits[0] + bucketHits[1] + bucketHits[2]);
+
+                    for (let i = 0; i < 3; i++) {
+                        if (bucketHits[i] <= 0) continue;
+                        let targetIdx = i;
+                        if (state.chambers[targetIdx].saved) {
+                            // Redirige automatiquement vers la cabine en danger la plus critique !
+                            const alive = state.chambers.filter(ch => !ch.saved).sort((a, b) => (a.airPct - b.airPct) || (b.waterPct - a.waterPct));
+                            if (!alive.length) break;
+                            targetIdx = alive[0].idx;
+                        }
+                        const share = Math.max(2, Math.round(damage * (bucketHits[i] / totalBucket)));
+                        const ch = state.chambers[targetIdx];
+                        ch.hp = Math.max(0, ch.hp - share);
+                        state.walls[targetIdx] = ch.hp;
+                        ch.waterPct = Math.max(10, ch.waterPct - (usedSuperCombo ? 14 : (comboCount >= 2 ? 9 : 4.5)));
+                        if (ch.airPct < 100) ch.airPct = Math.min(100, ch.airPct + (usedSuperCombo ? 14 : 6));
+                        if (physicsScene) physicsScene.triggerImpactBurst(0.17 + targetIdx * 0.33, 0.72, '#38BDF8');
+                        if (ch.hp <= 0 && !ch.saved) {
+                            ch.saved = true;
+                            ch.airPct = 100;
+                            ch.waterPct = 4;
+                            if (physicsScene) physicsScene.triggerImpactBurst(0.17 + targetIdx * 0.33, 0.5, '#10B981');
+                        }
+                    }
+
+                    // Super-combo / Combo x2+ donne aussi un souffle d'air aux 3 cabines !
+                    if (usedSuperCombo || comboCount >= 2) {
+                        state.chambers.forEach(ch => {
+                            if (!ch.saved) {
+                                ch.waterPct = Math.max(10, ch.waterPct - (usedSuperCombo ? 10 : 5));
+                                ch.airPct = Math.min(100, ch.airPct + (usedSuperCombo ? 12 : 6));
+                            }
+                        });
+                    }
+
+                    renderWallsAndCounter();
+                    if (state.chambers.every(ch => ch.saved)) {
+                        triggerChefSavedRewards();
+                        return;
+                    }
+                    syncVisualFrame(0);
+                    return;
+                }
+
                 let rem = damage;
                 for (let i = 0; i < state.walls.length && rem > 0; i++) {
                     if (state.walls[i] > 0) {
@@ -1374,6 +1745,11 @@
                         state.walls[i] -= hit;
                         rem -= hit;
                     }
+                }
+
+                // Sur Ballon & Pointe, chaque casse relâche un peu de pression du ballon !
+                if (state.cfg.scenario === 'balloon_spike') {
+                    state.trapDangerPct = Math.max(0, state.trapDangerPct - (usedSuperCombo ? 14 : (comboCount >= 2 ? 8 : 3.5)));
                 }
 
                 // Combos offrent un répit tactique (repoussent le poursuivant ou rechargent le cœur / font baisser la lave)
@@ -1432,6 +1808,7 @@
                 trapDangerPct: state.trapDangerPct,
                 trapHeroProg: state.trapHeroProg,
                 trapHeroTargetProg: state.trapHeroTargetProg,
+                chambers: state.chambers ? state.chambers.map(c => ({ ...c })) : null,
                 fluidLevelNorm: physicsScene && typeof physicsScene.getFluidLevelNorm === 'function' ? physicsScene.getFluidLevelNorm() : 0,
                 boulderAngle: state.boulderAngle,
                 escaping: state.escaping,

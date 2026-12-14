@@ -2035,7 +2035,17 @@ const QUARTIERS_ABIDJAN = [
     { id: 27, name: "Agban", commune: "Attécoubé", landmark: "Camp militaire Agban", color: "#5C6BC0" },
     { id: 28, name: "Boribana", commune: "Attécoubé", landmark: "Bord de Lagune Ébrié", color: "#26A69A" },
     { id: 29, name: "Feh Kessé", commune: "Bingerville", landmark: "Collines verdoyantes", color: "#9CCC65" },
-    { id: 30, name: "Ananeraie", commune: "Yopougon", landmark: "Terminus 40 & Cités calmes", color: "#FFD54F" }
+    { id: 30, name: "Ananeraie", commune: "Yopougon", landmark: "Terminus 40 & Cités calmes", color: "#FFD54F" },
+    { id: 31, name: "Grand-Bassam", commune: "Sud-Comoé", landmark: "Phare & Quartier France UNESCO", color: "#0EA5E9" },
+    { id: 32, name: "Assinie-Mafia", commune: "Sud-Comoé", landmark: "Lagune & Plages d'Or", color: "#F59E0B" },
+    { id: 33, name: "Jacqueville", commune: "Grands-Ponts", landmark: "Cocotiers & Lagune Ébrié", color: "#10B981" },
+    { id: 34, name: "Yamoussoukro", commune: "Capitale", landmark: "Basilique Notre-Dame de la Paix", color: "#EAB308" },
+    { id: 35, name: "Bouaké", commune: "Gbêkê", landmark: "Grand Marché & Carrefour Central", color: "#F97316" },
+    { id: 36, name: "Korhogo", commune: "Poro", landmark: "Mont Korhogo & Toiles Sénoufo", color: "#EF4444" },
+    { id: 37, name: "Man", commune: "Tonkpi", landmark: "Cascades & Pont de Lianes", color: "#22C55E" },
+    { id: 38, name: "San-Pédro", commune: "Bas-Sassandra", landmark: "Grand Port & Plage de Monogaga", color: "#06B6D4" },
+    { id: 39, name: "Tiassalé", commune: "Agnéby-Tiassa", landmark: "Fleuve Bandama & Hippopotames", color: "#8B5CF6" },
+    { id: 40, name: "Grand-Lahou", commune: "Grands-Ponts", landmark: "Embouchure Océan & Défi Ultime", color: "#EC4899" }
 ];
 
 function getLevelQuartier(levelId) {

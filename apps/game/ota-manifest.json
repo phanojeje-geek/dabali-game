@@ -1,11 +1,11 @@
 {
-  "version": "8.0.3",
+  "version": "9.0.0",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "v8.0.3 : Correction de l'accès aux Paramètres depuis la Pause (bug clearHint), superposition z-index des modales (Noter, Sondage, Code Promo, Aide, Carte), et notation par étoiles en 1 clic !",
-  "releasedAt": "2026-12-08T09:41:13.993Z",
-  "fileCount": 81,
-  "totalBytes": 35227166,
+  "notes": "v9.0 : Vrais personnages articulés 2.5D à 60 FPS dans tout le jeu + 10 nouveaux niveaux (31→40 Tour de Côte d'Ivoire) + 3 nouveaux modes : 3 Cabines Inondées avec Air O₂ (dès Niv. 2 !), Ballon & Pointe (Niv. 8) et Python Articulé en S (Niv. 12) !",
+  "releasedAt": "2026-12-14T23:35:59.896Z",
+  "fileCount": 82,
+  "totalBytes": 35293886,
   "manifest": [
     {
       "file_name": "assets/alloco.png",
@@ -334,8 +334,13 @@
     },
     {
       "file_name": "battle-stage.js",
-      "file_hash": "2e8e9ed56a7042c97a32baa1b497c69945a891e656808b37ee6698f03eaebefe",
+      "file_hash": "58703952c2fe1c611d1d41ed9f190c9c25e1e1ff054b5551caf75a6b69939f33",
       "download_url": "https://game.dabaligame.fun/battle-stage.js"
+    },
+    {
+      "file_name": "character-rig.js",
+      "file_hash": "917831b35cb21dccf9dc450f62bd603197a799f4ecce5ec04d1388d913bd72a9",
+      "download_url": "https://game.dabaligame.fun/character-rig.js"
     },
     {
       "file_name": "creatures-engine.js",
@@ -354,7 +359,7 @@
     },
     {
       "file_name": "index.html",
-      "file_hash": "d830cdf181ec3b3b030cf22e8d1b5db3ae80087a3fc1a3410101692aa98184c5",
+      "file_hash": "13a55114e69974eee871cfc04acc410aa7bd68079ac946463b1b46f1a58e999e",
       "download_url": "https://game.dabaligame.fun/index.html"
     },
     {
@@ -374,17 +379,17 @@
     },
     {
       "file_name": "ota-version.json",
-      "file_hash": "b0b15b519a8ee33112f2abf2388acb9570c6bf66b085e620550cb081a69dcd74",
+      "file_hash": "a55fbf6b39ff68e7626c250acf88c6ffd1472f56d4974ed03eef660a3022d947",
       "download_url": "https://game.dabaligame.fun/ota-version.json"
     },
     {
       "file_name": "physics-diorama.js",
-      "file_hash": "3c4e648e2290ec9ee429feacac004a58bf0c3f22b103a81f9ef71e948ad0b855",
+      "file_hash": "d622c82c9192232b68b7ef7d0df1fce0309c5915db58424e7a1a4f9a02b4f2f8",
       "download_url": "https://game.dabaligame.fun/physics-diorama.js"
     },
     {
       "file_name": "rescue-stage.js",
-      "file_hash": "36544566307ce3e1eb7133553fef37c8c8eba2bb0fdc933d0627132380d01d8e",
+      "file_hash": "3d42358095422fdd88b3cf6bcec5b107479268e220c036fadb0e6a0f5df0df55",
       "download_url": "https://game.dabaligame.fun/rescue-stage.js"
     },
     {
@@ -394,17 +399,17 @@
     },
     {
       "file_name": "script.js",
-      "file_hash": "e9d5ff80e0f83dcf7476b1b00dcb1cd5d33b7808e97c5687d7c5f3b406a5fd5f",
+      "file_hash": "ab6899bdb04dca3c0047f691b21eefbf8ef289d6cf0f775215369e8d313f6f8a",
       "download_url": "https://game.dabaligame.fun/script.js"
     },
     {
       "file_name": "style.css",
-      "file_hash": "10373d977a6513e5e41b8b0aafc4a118cbe98c14b84a8c50df3b53bf20746798",
+      "file_hash": "298ed7454860d3df4d3b8c1fd6cc2058b5afbe016abe7c78e77083dbb475a9f3",
       "download_url": "https://game.dabaligame.fun/style.css"
     },
     {
       "file_name": "sw.js",
-      "file_hash": "b00cb46a0383dbea8dde140dc19b9c8de4d396547c552e1dfd3944bdd40e7ab0",
+      "file_hash": "35a96916787d1598228d1bddf63a0c51a5885d173f60f97c50c0b89c01ab4d11",
       "download_url": "https://game.dabaligame.fun/sw.js"
     },
     {

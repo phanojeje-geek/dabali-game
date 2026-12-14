@@ -1,6 +1,6 @@
 {
-  "version": "8.0.3",
+  "version": "9.0.0",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "v8.0.3 : Correction de l'accès aux Paramètres depuis la Pause (bug clearHint), superposition z-index des modales (Noter, Sondage, Code Promo, Aide, Carte), et notation par étoiles en 1 clic !"
+  "notes": "v9.0 : Vrais personnages articulés 2.5D à 60 FPS dans tout le jeu + 10 nouveaux niveaux (31→40 Tour de Côte d'Ivoire) + 3 nouveaux modes : 3 Cabines Inondées avec Air O₂ (dès Niv. 2 !), Ballon & Pointe (Niv. 8) et Python Articulé en S (Niv. 12) !"
 }

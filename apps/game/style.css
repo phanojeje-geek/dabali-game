@@ -6780,3 +6780,105 @@ body.eco-gpu-mode .tile {
 .rescue-actor.pursuer-spider img {
     animation: crabScuttle3d 0.26s ease-in-out infinite alternate;
 }
+
+/* ==========================================================================
+   v9.0 — PERSONNAGES ARTICULÉS 2.5D + 3 CABINES INONDÉES (AIR O₂ 🫧)
+   ========================================================================== */
+.rescue-actor.has-rig-canvas {
+    width: 44px;
+    height: 52px;
+}
+
+.trap-hero-wrap.has-rig-canvas {
+    width: 48px;
+    height: 58px;
+}
+
+.rig-character-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.triple-chambers-hud {
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    right: 6px;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    pointer-events: none;
+}
+
+.chamber-hud-slot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3px;
+    padding: 0 3px;
+}
+
+.chamber-o2-pill,
+.chamber-hp-pill {
+    font-size: 0.60rem;
+    font-weight: 900;
+    padding: 2px 5px;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+.chamber-o2-pill {
+    background: rgba(14, 116, 144, 0.92);
+    color: #E0F2FE;
+    border: 1px solid #38BDF8;
+}
+
+.chamber-o2-pill.is-low {
+    background: rgba(217, 119, 6, 0.94);
+    color: #FEF3C7;
+    border-color: #FDE047;
+}
+
+.chamber-o2-pill.is-critical {
+    background: rgba(185, 28, 28, 0.96);
+    color: #FFFFFF;
+    border-color: #FCA5A5;
+    animation: o2PulseCritical 0.45s ease-in-out infinite alternate;
+}
+
+.chamber-o2-pill.is-saved,
+.chamber-hp-pill.is-saved {
+    background: rgba(21, 128, 61, 0.95);
+    color: #ECFDF5;
+    border: 1px solid #4ADE80;
+}
+
+.chamber-hp-pill {
+    background: rgba(15, 23, 42, 0.9);
+    color: #FDE047;
+    border: 1px solid rgba(250, 204, 21, 0.65);
+}
+
+.trap-corner-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    z-index: 10;
+    background: rgba(15, 23, 42, 0.9);
+    color: #FDE047;
+    border: 1.5px solid #FDE047;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 900;
+    padding: 2px 9px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+@keyframes o2PulseCritical {
+    from { transform: scale(0.96); }
+    to { transform: scale(1.08); }
+}

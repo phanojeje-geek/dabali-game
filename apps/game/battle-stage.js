@@ -96,6 +96,42 @@
             bonusTime: 25,
             bonusMoves: 4,
             bonusSpecials: 3
+        },
+        34: {
+            title: '👑 YAMOUSSOUKRO : CASES & 3 SORCIERS',
+            bastionHp: 255,
+            sorcererCount: 3,
+            sorcererSpeed: 28,
+            turrets: [
+                { id: 't0', cols: [0],    x: 10, y: 69, hp: 38 },
+                { id: 't1', cols: [1, 2], x: 26, y: 79, hp: 38 },
+                { id: 't2', cols: [3],    x: 42, y: 81, hp: 40 },
+                { id: 't3', cols: [4],    x: 58, y: 81, hp: 40 },
+                { id: 't4', cols: [5, 6], x: 74, y: 79, hp: 38 },
+                { id: 't5', cols: [7],    x: 90, y: 69, hp: 38 }
+            ],
+            rewardPts: 1350,
+            bonusTime: 25,
+            bonusMoves: 4,
+            bonusSpecials: 3
+        },
+        39: {
+            title: '🔥 TIASSALÉ : CITADELLE DES 3 SORCIERS',
+            bastionHp: 280,
+            sorcererCount: 3,
+            sorcererSpeed: 30,
+            turrets: [
+                { id: 't0', cols: [0],    x: 10, y: 69, hp: 42 },
+                { id: 't1', cols: [1, 2], x: 26, y: 79, hp: 42 },
+                { id: 't2', cols: [3],    x: 42, y: 81, hp: 44 },
+                { id: 't3', cols: [4],    x: 58, y: 81, hp: 44 },
+                { id: 't4', cols: [5, 6], x: 74, y: 79, hp: 42 },
+                { id: 't5', cols: [7],    x: 90, y: 69, hp: 42 }
+            ],
+            rewardPts: 1600,
+            bonusTime: 26,
+            bonusMoves: 5,
+            bonusSpecials: 3
         }
     };
 
