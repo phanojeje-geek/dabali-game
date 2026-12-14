@@ -294,8 +294,13 @@
             if (dots[taps - 1]) dots[taps - 1].classList.add('filled');
 
             try {
-                if (window.DabaliAudioPro) {
-                    window.DabaliAudioPro.playDjembe(taps === 3 ? 'slap' : 'tone', 0, 0.9);
+                if (typeof navigator !== 'undefined' && navigator.vibrate) {
+                    navigator.vibrate(taps === 3 ? [60, 40, 120] : 35);
+                }
+                if (window.DabaliAudioPro && typeof window.DabaliAudioPro.playCanariHit === 'function') {
+                    window.DabaliAudioPro.playCanariHit(taps);
+                } else if (window.DabaliAudioPro) {
+                    window.DabaliAudioPro.playDjembe(taps === 3 ? 'slap' : 'tone', 0, 0.95);
                 }
                 if (window.DabaliVFX && typeof window.DabaliVFX.burst === 'function') {
                     window.DabaliVFX.burst(cx, cy, '#FFD700', taps === 3 ? 36 : 14);
@@ -323,7 +328,6 @@
                         if (typeof window.DabaliVFX.victoryConfetti === 'function') window.DabaliVFX.victoryConfetti();
                     }
                     if (window.DabaliAudioPro) {
-                        window.DabaliAudioPro.playDjembeRoll('victory');
                         window.DabaliAudioPro.playVoice('youpi', { force: true });
                     }
                 } catch (_) {}

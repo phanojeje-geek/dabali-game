@@ -1,11 +1,11 @@
 {
-  "version": "9.0.0",
+  "version": "9.0.1",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "v9.0 : Vrais personnages articulés 2.5D à 60 FPS dans tout le jeu + 10 nouveaux niveaux (31→40 Tour de Côte d'Ivoire) + 3 nouveaux modes : 3 Cabines Inondées avec Air O₂ (dès Niv. 2 !), Ballon & Pointe (Niv. 8) et Python Articulé en S (Niv. 12) !",
-  "releasedAt": "2026-12-14T23:35:59.896Z",
+  "notes": "v9.0.1 : Correction de l'application des bonus du Canari d'Or 3D (+1 Bombe & +1 Foudre, +5 Coups, +25s, Super-Combo) + vrais bruitages de poterie/fissure/explosion à chaque tap !",
+  "releasedAt": "2026-12-14T23:50:32.566Z",
   "fileCount": 82,
-  "totalBytes": 35293886,
+  "totalBytes": 35297726,
   "manifest": [
     {
       "file_name": "assets/alloco.png",
@@ -329,7 +329,7 @@
     },
     {
       "file_name": "audio-pro.js",
-      "file_hash": "831de3c346658618cbdebf29df299debce1aaaff8a028c314aa1d8e61b02af6e",
+      "file_hash": "fe11d076a95186285c1e9bfe90c04ea5f957f1558a0d0886a619f6e42d1271d8",
       "download_url": "https://game.dabaligame.fun/audio-pro.js"
     },
     {
@@ -349,7 +349,7 @@
     },
     {
       "file_name": "culture-canari.js",
-      "file_hash": "9b9170336ae85c8449b0f2f697e50f21b3f6db7392d88216a40303b5515ef8d7",
+      "file_hash": "8984c04174a1028a3b2e24db75c018671297cd98476e57ba11ec86f31fb0273c",
       "download_url": "https://game.dabaligame.fun/culture-canari.js"
     },
     {
@@ -379,7 +379,7 @@
     },
     {
       "file_name": "ota-version.json",
-      "file_hash": "a55fbf6b39ff68e7626c250acf88c6ffd1472f56d4974ed03eef660a3022d947",
+      "file_hash": "2f173f771a5bee32b12f4f42d398405c456d2ebc26f58d13124be5692003bf2d",
       "download_url": "https://game.dabaligame.fun/ota-version.json"
     },
     {
@@ -399,7 +399,7 @@
     },
     {
       "file_name": "script.js",
-      "file_hash": "ab6899bdb04dca3c0047f691b21eefbf8ef289d6cf0f775215369e8d313f6f8a",
+      "file_hash": "436239570bc6a91e4303d7921c96572f885000dbb6e532b07fb88042b47daf71",
       "download_url": "https://game.dabaligame.fun/script.js"
     },
     {
@@ -409,7 +409,7 @@
     },
     {
       "file_name": "sw.js",
-      "file_hash": "35a96916787d1598228d1bddf63a0c51a5885d173f60f97c50c0b89c01ab4d11",
+      "file_hash": "ae6d62474462241407a660e32ad02eb701a52e0065723126f3be817c2dd28f0d",
       "download_url": "https://game.dabaligame.fun/sw.js"
     },
     {

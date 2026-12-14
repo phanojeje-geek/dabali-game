@@ -1,6 +1,6 @@
 {
-  "version": "9.0.0",
+  "version": "9.0.1",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "v9.0 : Vrais personnages articulés 2.5D à 60 FPS dans tout le jeu + 10 nouveaux niveaux (31→40 Tour de Côte d'Ivoire) + 3 nouveaux modes : 3 Cabines Inondées avec Air O₂ (dès Niv. 2 !), Ballon & Pointe (Niv. 8) et Python Articulé en S (Niv. 12) !"
+  "notes": "v9.0.1 : Correction de l'application des bonus du Canari d'Or 3D (+1 Bombe & +1 Foudre, +5 Coups, +25s, Super-Combo) + vrais bruitages de poterie/fissure/explosion à chaque tap !"
 }

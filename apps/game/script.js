@@ -4230,23 +4230,6 @@ function startLevel(lvl, resume = false) {
         // Timer Init
         clearInterval(timerInterval);
         timeRemaining = 90; // 90 seconds
-
-        // Appliquer les bonus gagnés dans le Canari d'Or 3D 🏺 !
-        if (window.DabaliCulture && typeof window.DabaliCulture.consumePendingBonuses === 'function') {
-            const canariBonuses = window.DabaliCulture.consumePendingBonuses();
-            canariBonuses.forEach(b => {
-                if (b.id === 'bonus_time') timeRemaining += (b.amount || 25);
-                else if (b.id === 'bonus_moves') moves += (b.amount || 5);
-                else if (b.id === 'super_combo') {
-                    freeSuperCombos += 1;
-                    localStorage.setItem(STORAGE_KEYS.freeSuperCombos, String(freeSuperCombos));
-                    if (typeof updateFreeSuperDisplay === 'function') updateFreeSuperDisplay();
-                } else if (b.id === 'boosters') {
-                    if (BOOSTER_CONFIG.bomb) BOOSTER_CONFIG.bomb.current = Math.min(9, (BOOSTER_CONFIG.bomb.current || 0) + 1);
-                    if (BOOSTER_CONFIG.lightning) BOOSTER_CONFIG.lightning.current = Math.min(9, (BOOSTER_CONFIG.lightning.current || 0) + 1);
-                }
-            });
-        }
         startTimer();
         // setAvatarMood('neutral'); // Removed
 
@@ -4268,6 +4251,47 @@ function startLevel(lvl, resume = false) {
 
         console.log("[DEBUG] Updating UI...");
         initBoosterState();
+
+        // Appliquer les bonus gagnés dans le Canari d'Or 3D 🏺 APRÈS initBoosterState() pour ne jamais les écraser !
+        if (window.DabaliCulture && typeof window.DabaliCulture.consumePendingBonuses === 'function') {
+            const canariBonuses = window.DabaliCulture.consumePendingBonuses();
+            const appliedLabels = [];
+            canariBonuses.forEach(b => {
+                if (b.id === 'bonus_time') {
+                    const addT = b.amount || 25;
+                    timeRemaining += addT;
+                    appliedLabels.push(`+${addT}s ⏱️`);
+                } else if (b.id === 'bonus_moves') {
+                    const addM = b.amount || 5;
+                    moves += addM;
+                    appliedLabels.push(`+${addM} COUPS 🎯`);
+                } else if (b.id === 'super_combo') {
+                    freeSuperCombos += 1;
+                    localStorage.setItem(STORAGE_KEYS.freeSuperCombos, String(freeSuperCombos));
+                    if (typeof updateFreeSuperDisplay === 'function') updateFreeSuperDisplay();
+                    appliedLabels.push('+1 SUPER-COMBO ⚡');
+                } else if (b.id === 'boosters') {
+                    if (BOOSTER_CONFIG.bomb) {
+                        BOOSTER_CONFIG.bomb.current = Math.min(9, (BOOSTER_CONFIG.bomb.current || 0) + 1);
+                        BOOSTER_CONFIG.bomb.max = Math.max(BOOSTER_CONFIG.bomb.max || 3, BOOSTER_CONFIG.bomb.current);
+                    }
+                    if (BOOSTER_CONFIG.lightning) {
+                        BOOSTER_CONFIG.lightning.current = Math.min(9, (BOOSTER_CONFIG.lightning.current || 0) + 1);
+                        BOOSTER_CONFIG.lightning.max = Math.max(BOOSTER_CONFIG.lightning.max || 3, BOOSTER_CONFIG.lightning.current);
+                    }
+                    appliedLabels.push('+1 BOMBE & +1 FOUDRE 💣⚡');
+                }
+            });
+            if (appliedLabels.length > 0) {
+                updateBoostersUI();
+                updateUI();
+                setTimeout(() => {
+                    if (typeof showFloatingText === 'function') {
+                        showFloatingText(window.innerWidth / 2, window.innerHeight * 0.36, `🏺 CANARI ACTIVÉ : ${appliedLabels.join(' • ')}`, '#FFD700');
+                    }
+                }, 450);
+            }
+        }
         checkDailyReward();
         renderGoals(); // Initial Render
         

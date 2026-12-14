@@ -28,6 +28,8 @@
   let lastVoiceAt = 0;
   let activeVoiceEl = null;
 
+  let fallbackCtx = null;
+
   function getCtx() {
     if (typeof soundCtx !== 'undefined' && soundCtx) {
       if (soundCtx.state === 'suspended') {
@@ -35,6 +37,14 @@
       }
       return soundCtx;
     }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        if (!fallbackCtx) fallbackCtx = new AC();
+        if (fallbackCtx.state === 'suspended') fallbackCtx.resume().catch(() => {});
+        return fallbackCtx;
+      }
+    } catch (_) {}
     return null;
   }
 
@@ -470,6 +480,57 @@
     }
   }
 
+  // Effet sonore réaliste de frappe & bris de terre cuite pour le Canari d'Or 3D (Taps 1, 2, 3) !
+  function playCanariHit(tapNum = 1) {
+    const vol = Math.max(0.35, getVol());
+    const ctx = getCtx();
+    if (!ctx || (typeof isSoundOn !== 'undefined' && !isSoundOn)) return;
+    const now = ctx.currentTime;
+
+    // 1. Résonance creuse de terre cuite (plus aiguë à chaque fissure !)
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    const baseFreq = tapNum === 1 ? 310 : (tapNum === 2 ? 430 : 560);
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.48, now + (tapNum === 3 ? 0.24 : 0.14));
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.45 * vol, now + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.001, now + (tapNum === 3 ? 0.28 : 0.16));
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.30);
+
+    // 2. Clac / craquement de céramique (bruit filtré bande étroite)
+    const dur = tapNum === 3 ? 0.32 : 0.11;
+    const noise = ctx.createBufferSource();
+    noise.buffer = createNoiseBuffer(ctx, dur);
+    const filt = ctx.createBiquadFilter();
+    filt.type = 'bandpass';
+    filt.frequency.setValueAtTime(tapNum === 3 ? 2200 : (1400 + tapNum * 300), now);
+    filt.Q.value = tapNum === 3 ? 1.8 : 4.0;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.38 * vol, now);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    noise.connect(filt);
+    filt.connect(ng);
+    ng.connect(ctx.destination);
+    noise.start(now);
+    noise.stop(now + dur + 0.02);
+
+    // 3. Montée musicale balafon / carillon doré !
+    if (tapNum === 1) {
+      playBalafonNote(523.25, 0.02, 0.85);
+    } else if (tapNum === 2) {
+      playBalafonNote(659.25, 0.02, 0.9);
+      playBalafonNote(783.99, 0.09, 0.9);
+    } else {
+      playBalafonChord([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.04);
+      playDjembeRoll('victory');
+    }
+  }
+
   window.DabaliAudioPro = {
     VOICE_MAP,
     detectPlayerGender,
@@ -480,6 +541,7 @@
     playBalafonChord,
     playShekere,
     playAgogo,
+    playCanariHit,
     playVoice,
     playComboVoiceForCount
   };
