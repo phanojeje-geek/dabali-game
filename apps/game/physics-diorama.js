@@ -551,7 +551,7 @@
                         hero: heroId,
                         x: x0 + colW * 0.5,
                         y: charY,
-                        heightPx: Math.min(64, innerH * 0.66),
+                        heightPx: Math.min(98, innerH * 0.88),
                         facing: i === 2 ? -1 : 1,
                         t: elapsed,
                         pose,
@@ -787,7 +787,7 @@
                     hero,
                     x: heroX,
                     y: floorY,
-                    heightPx: Math.min(62, h * 0.48),
+                    heightPx: Math.min(90, h * 0.74),
                     facing: 1,
                     t: elapsed,
                     pose
@@ -963,7 +963,7 @@
                     hero,
                     x: heroX,
                     y: heroY,
-                    heightPx: Math.min(58, h * 0.45),
+                    heightPx: Math.min(86, h * 0.70),
                     facing: 1,
                     t: elapsed,
                     pose

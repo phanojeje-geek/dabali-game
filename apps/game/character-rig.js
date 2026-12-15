@@ -501,8 +501,8 @@
                 drawCharacter(ctx, {
                     hero,
                     x: w * 0.5,
-                    y: h * 0.90,
-                    heightPx: h * 0.78,
+                    y: h * 0.97,
+                    heightPx: h * 0.94,
                     facing,
                     t,
                     pose,

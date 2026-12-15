@@ -950,12 +950,12 @@
 
             // Brancher les VRAIS personnages & créatures 3D WebGL (.glb) dans TOUT le jeu !
             if (window.DabaliRig && typeof window.DabaliRig.createDomRig === 'function') {
-                if (dom.chef) chefRig = window.DabaliRig.createDomRig(dom.chef, cfg.hero || 'chef', { width: 64, height: 74 });
-                if (dom.companion) compRig = window.DabaliRig.createDomRig(dom.companion, cfg.companion || 'companion', { width: 56, height: 66 });
+                if (dom.chef) chefRig = window.DabaliRig.createDomRig(dom.chef, cfg.hero || 'chef', { width: 84, height: 96 });
+                if (dom.companion) compRig = window.DabaliRig.createDomRig(dom.companion, cfg.companion || 'companion', { width: 74, height: 86 });
                 if (dom.pursuer && window.DabaliGLB3D && window.DabaliGLB3D.MODEL_PATHS[cfg.pursuerType]) {
                     const oldImg = dom.pursuer.querySelector('img');
                     if (oldImg) oldImg.style.display = 'none';
-                    pursuerRig = window.DabaliRig.createDomRig(dom.pursuer, cfg.pursuerType, { width: 62, height: 62 });
+                    pursuerRig = window.DabaliRig.createDomRig(dom.pursuer, cfg.pursuerType, { width: 88, height: 84 });
                 }
             }
 
@@ -1245,7 +1245,7 @@
             dom.chef.classList.toggle('is-caught', state.caught);
             if (chefRig) {
                 const pose = state.saved ? 'saved' : (state.caught ? 'drown' : (isRunning ? (chefPt.isStairs ? 'climb' : 'run') : (isPanic ? 'panic' : (isPushing ? 'push' : 'idle'))));
-                chefRig.render({ t, pose, facing: 1 });
+                chefRig.render({ t, pose, facing: chefPt.dir });
             }
 
             if (dom.emotion) {
@@ -1276,7 +1276,7 @@
             dom.companion.classList.toggle('is-panicking', isWarn);
             if (compRig) {
                 const pose = state.saved ? 'saved' : (state.caught ? 'drown' : (isRunning ? (compPt.isStairs ? 'climb' : 'run') : (isPanic ? 'panic' : 'idle')));
-                compRig.render({ t, pose, facing: 1, phase: 0.7 });
+                compRig.render({ t, pose, facing: compPt.dir, phase: 0.7 });
             }
         }
 

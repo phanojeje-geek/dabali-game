@@ -1,11 +1,11 @@
 {
-  "version": "11.0.0",
+  "version": "11.0.1",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "v11.0 : 11 vrais modèles 3D WebGL (.glb) texturés en couleur HD et animés à 60 FPS (Chef Koffi, Mama Adjoua, Petit Yao, Moussa, Aya, Araignée, Python, Crocodile, Crabe, Guêpe & Sorcier) !",
-  "releasedAt": "2026-12-15T04:13:45.957Z",
+  "notes": "v11.0.1 : Modèles 3D WebGL 2x plus grands, pieds bien posés au sol (zéro flottement) et animations bras/jambes/buste/tête nettement amplifiées dans tout le jeu !",
+  "releasedAt": "2026-12-15T04:25:43.507Z",
   "fileCount": 95,
-  "totalBytes": 41926081,
+  "totalBytes": 41928116,
   "manifest": [
     {
       "file_name": "assets/alloco.png",
@@ -394,7 +394,7 @@
     },
     {
       "file_name": "character-rig.js",
-      "file_hash": "4b09c7368df06f78c8fdad96c478c2f2f9d24925bc6ce788fdca17b624b6ae0b",
+      "file_hash": "51195000678eabd9c3e8546c47af792dc523e04408d1e555de7f0884b91aa33c",
       "download_url": "https://game.dabaligame.fun/character-rig.js"
     },
     {
@@ -419,7 +419,7 @@
     },
     {
       "file_name": "glb-3d-engine.js",
-      "file_hash": "5e5d76bf5831a7b183658970b6d41f45e518aead74cf06fd1217b62ff24efaa6",
+      "file_hash": "3233444956365029ac6f2e04a31ee35e224af48dbc5c24f369cc1df8cac43212",
       "download_url": "https://game.dabaligame.fun/glb-3d-engine.js"
     },
     {
@@ -444,17 +444,17 @@
     },
     {
       "file_name": "ota-version.json",
-      "file_hash": "bf1398007949a778a055038d235bbe11e8f0c7991893f8e1fe6a15ba8190bea5",
+      "file_hash": "930b267325d757d250132092c646f46a2c54d98e82a6c0558437efa4593580e1",
       "download_url": "https://game.dabaligame.fun/ota-version.json"
     },
     {
       "file_name": "physics-diorama.js",
-      "file_hash": "d622c82c9192232b68b7ef7d0df1fce0309c5915db58424e7a1a4f9a02b4f2f8",
+      "file_hash": "6d7268be3d87a5d2b6da1471be4ddb7b1320f9c428108cf06b7b83714557ffa3",
       "download_url": "https://game.dabaligame.fun/physics-diorama.js"
     },
     {
       "file_name": "rescue-stage.js",
-      "file_hash": "fc6ebab54d15ff36beefd1201f5d8f622be85311b207e47bdb832125d3374e7e",
+      "file_hash": "f4bc6d3255651aaffca403fa6409f823d051eaf4ba7d55b0b34fed628911a85a",
       "download_url": "https://game.dabaligame.fun/rescue-stage.js"
     },
     {
@@ -469,12 +469,12 @@
     },
     {
       "file_name": "style.css",
-      "file_hash": "1301f9f988d4325c3ff7ad296cab8c664aaee4081f6190f87981a6625f1497e3",
+      "file_hash": "b3740301ea05bde40c75c47f3c407f01643c8d4d51007e8454a59e9ec2de1015",
       "download_url": "https://game.dabaligame.fun/style.css"
     },
     {
       "file_name": "sw.js",
-      "file_hash": "6e509e33e980d0bf6745973f70f9d4869eb4f13d4949df70f497c1d2aa01231a",
+      "file_hash": "8795f7b468e5a2bcd84ed9c8c8e53f4fb20f78288d0453d1da001876aca1b40a",
       "download_url": "https://game.dabaligame.fun/sw.js"
     },
     {

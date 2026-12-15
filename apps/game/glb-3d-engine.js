@@ -66,72 +66,93 @@
                 float armRaiseL = 0.0, armRaiseR = 0.0;
                 float legAngL = 0.0, legAngR = 0.0;
                 float headTurn = 0.0, headNod = 0.0;
+                float torsoTwist = 0.0;
                 float bob = 0.0, lean = 0.0;
 
                 if (uPose > 0.5 && uPose < 1.5) {
-                    // RUN
+                    // RUN : vraies grandes foulées humaines + balancement énergique des bras + torsion du buste !
+                    float cyc = t * 13.5;
+                    bob = abs(sin(cyc)) * 0.11;
+                    lean = 0.22;
+                    torsoTwist = sin(cyc) * 0.24;
+                    legAngL = sin(cyc) * 0.92;
+                    legAngR = -sin(cyc) * 0.92;
+                    armAngL = -sin(cyc) * 1.05;
+                    armAngR = sin(cyc) * 1.05;
+                    armRaiseL = -0.32;
+                    armRaiseR = -0.32;
+                    headTurn = sin(cyc) * 0.18;
+                    headNod = sin(cyc * 2.0) * 0.08;
+                } else if (uPose >= 1.5 && uPose < 2.5) {
+                    // CLIMB : grimpe énergique bras & jambes alternés !
                     float cyc = t * 12.0;
                     bob = abs(sin(cyc)) * 0.09;
-                    lean = 0.16;
+                    lean = 0.24;
+                    torsoTwist = sin(cyc) * 0.20;
+                    legAngL = sin(cyc) * 0.80;
+                    legAngR = -sin(cyc) * 0.80;
+                    armRaiseL = 1.20 + sin(cyc) * 0.55;
+                    armRaiseR = 1.20 - sin(cyc) * 0.55;
+                    headNod = -0.22;
+                } else if (uPose >= 2.5 && uPose < 3.5) {
+                    // PUSH / EFFORT : pousse activement l'obstacle & se retourne vers le danger !
+                    float cyc = t * 9.5;
+                    bob = abs(sin(cyc)) * 0.04;
+                    lean = 0.26 + sin(cyc) * 0.10;
+                    legAngL = 0.42 + sin(cyc) * 0.18;
+                    legAngR = -0.42 - sin(cyc) * 0.18;
+                    armAngL = 1.05 + sin(cyc) * 0.28;
+                    armAngR = 1.05 - sin(cyc) * 0.28;
+                    armRaiseL = 0.22;
+                    armRaiseR = 0.22;
+                    headTurn = sin(t * 2.6) * 0.48; // regarde derrière lui vers le prédateur !
+                } else if (uPose >= 3.5 && uPose < 4.5) {
+                    // PANIC : bras agités haut en l'air, piétinement nerveux, tête affolée !
+                    float cyc = t * 15.0;
+                    bob = abs(sin(cyc * 0.85)) * 0.09;
+                    torsoTwist = sin(cyc * 0.7) * 0.22;
+                    armRaiseL = 1.38 + sin(cyc * 1.25) * 0.52;
+                    armRaiseR = 1.38 - sin(cyc * 1.25) * 0.52;
+                    legAngL = sin(cyc) * 0.48;
+                    legAngR = -sin(cyc) * 0.48;
+                    headTurn = sin(cyc * 0.7) * 0.45;
+                    headNod = -0.18;
+                } else if (uPose >= 4.5 && uPose < 6.5) {
+                    // SWIM / DROWN : grands battements de bras & jambes dans l'eau montante !
+                    float spd = (uPose >= 5.5) ? 16.5 : 11.5;
+                    float cyc = t * spd;
+                    bob = sin(cyc * 0.65) * 0.09;
+                    torsoTwist = sin(cyc * 0.6) * 0.25;
+                    armRaiseL = 1.25 + sin(cyc) * 0.65;
+                    armRaiseR = 1.25 + cos(cyc) * 0.65;
                     legAngL = sin(cyc) * 0.62;
                     legAngR = -sin(cyc) * 0.62;
-                    armAngL = -sin(cyc) * 0.72;
-                    armAngR = sin(cyc) * 0.72;
-                    armRaiseL = -0.35;
-                    armRaiseR = -0.35;
-                    headTurn = sin(cyc) * 0.12;
-                } else if (uPose >= 1.5 && uPose < 2.5) {
-                    // CLIMB
-                    float cyc = t * 11.0;
-                    bob = abs(sin(cyc)) * 0.07;
-                    lean = 0.20;
-                    legAngL = sin(cyc) * 0.55;
-                    legAngR = -sin(cyc) * 0.55;
-                    armRaiseL = 1.05 + sin(cyc) * 0.45;
-                    armRaiseR = 1.05 - sin(cyc) * 0.45;
-                    headNod = -0.18;
-                } else if (uPose >= 2.5 && uPose < 3.5) {
-                    // PUSH
-                    float cyc = t * 9.0;
-                    lean = 0.22 + sin(cyc) * 0.05;
-                    armAngL = 0.85;
-                    armAngR = 0.85;
-                } else if (uPose >= 3.5 && uPose < 4.5) {
-                    // PANIC (bras agités en l'air, tape la paroi, tête affolée)
-                    float cyc = t * 14.0;
-                    bob = abs(sin(cyc * 0.8)) * 0.06;
-                    armRaiseL = 1.25 + sin(cyc * 1.2) * 0.42;
-                    armRaiseR = 1.25 - sin(cyc * 1.2) * 0.42;
-                    legAngL = sin(cyc) * 0.25;
-                    legAngR = -sin(cyc) * 0.25;
-                    headTurn = sin(cyc * 0.7) * 0.35;
-                    headNod = -0.14;
-                } else if (uPose >= 4.5 && uPose < 6.5) {
-                    // SWIM / DROWN (bat des bras & jambes dans l'eau montante !)
-                    float spd = (uPose >= 5.5) ? 16.0 : 10.5;
-                    float cyc = t * spd;
-                    bob = sin(cyc * 0.6) * 0.07;
-                    armRaiseL = 1.1 + sin(cyc) * 0.55;
-                    armRaiseR = 1.1 + cos(cyc) * 0.55;
-                    legAngL = sin(cyc) * 0.42;
-                    legAngR = -sin(cyc) * 0.42;
-                    headNod = -0.22;
-                    headTurn = sin(cyc * 0.5) * 0.25;
+                    headNod = -0.26;
+                    headTurn = sin(cyc * 0.5) * 0.35;
                 } else if (uPose >= 6.5) {
-                    // SAVED (sauts de joie, bras en V !)
-                    float cyc = t * 9.5;
-                    bob = abs(sin(cyc)) * 0.16;
-                    armRaiseL = 1.45 + sin(cyc * 2.0) * 0.18;
-                    armRaiseR = 1.45 - sin(cyc * 2.0) * 0.18;
-                    headTurn = sin(cyc * 0.5) * 0.2;
+                    // SAVED : grands sauts de joie, bras levés en V !
+                    float cyc = t * 10.0;
+                    bob = abs(sin(cyc)) * 0.22;
+                    armRaiseL = 1.55 + sin(cyc * 2.0) * 0.25;
+                    armRaiseR = 1.55 - sin(cyc * 2.0) * 0.25;
+                    legAngL = sin(cyc) * 0.32;
+                    legAngR = -sin(cyc) * 0.32;
+                    headTurn = sin(cyc * 0.6) * 0.25;
                 } else {
-                    // IDLE vivant (respiration + micro-mouvements naturels)
-                    float cyc = t * 3.4;
-                    bob = sin(cyc) * 0.02;
-                    armRaiseL = -0.22 + sin(cyc) * 0.07;
-                    armRaiseR = -0.22 - sin(cyc) * 0.07;
-                    headTurn = sin(cyc * 0.55) * 0.16;
+                    // IDLE vivant : respiration + balancement naturel + regard curieux
+                    float cyc = t * 4.2;
+                    bob = abs(sin(cyc)) * 0.03;
+                    torsoTwist = sin(cyc * 0.5) * 0.09;
+                    armRaiseL = -0.20 + sin(cyc) * 0.14;
+                    armRaiseR = -0.20 - sin(cyc) * 0.14;
+                    legAngL = sin(cyc * 0.5) * 0.12;
+                    legAngR = -sin(cyc * 0.5) * 0.12;
+                    headTurn = sin(cyc * 0.6) * 0.28;
                 }
+
+                // Torsion subtile du buste
+                float upperMask = smoothstep(-0.15, 0.25, p.y);
+                p.xz = rot2(torsoTwist * upperMask) * p.xz;
 
                 // Pivot épaule gauche (-0.22, 0.30)
                 if (armMaskL > 0.001) {
@@ -172,16 +193,17 @@
                     p = hd + d;
                 }
 
-                // Bascule buste + rebond vertical
+                // Bascule buste + rebond vertical (en gardant les pieds ancrés au sol !)
                 p.yz = rot2(lean) * p.yz;
                 p.y += bob;
             } else {
-                // --- ANIMATION 3D ORGANIQUE DES CRÉATURES (pattes, ailes, ondulation) ---
-                float cyc = t * 9.5;
-                float edge = smoothstep(0.15, 0.55, abs(p.x));
-                p.y += sin(cyc + p.x * 5.0 + p.z * 4.0) * 0.055 * edge;
-                p.x += sin(cyc * 0.7 + p.y * 4.0) * 0.035;
-                p.y += abs(sin(cyc * 0.5)) * 0.04;
+                // --- ANIMATION 3D AGRESSIVE DES CRÉATURES (pattes/ailes/corps bien vivants !) ---
+                float cyc = t * 12.0;
+                float edge = smoothstep(0.12, 0.50, abs(p.x));
+                p.y += sin(cyc + p.x * 6.0 + p.z * 5.0) * 0.11 * edge;
+                p.z += cos(cyc + p.x * 5.0) * 0.06 * edge;
+                p.x += sin(cyc * 0.8 + p.y * 4.0) * 0.05;
+                p.y += abs(sin(cyc * 0.6)) * 0.06;
             }
 
             // Orientation caméra 3D (Yaw + Pitch)
@@ -190,11 +212,13 @@
             p.yz = rot2(uPitch) * p.yz;
             n.yz = rot2(uPitch) * n.yz;
 
-            // Projection perspective douce
+            // Projection perspective pleine taille avec PIEDS ANCRÉS EN BAS (zéro flottement !)
             vec3 viewPos = p * uScale;
             float zDist = 3.2 - viewPos.z;
             float persp = 2.65 / max(1.0, zDist);
-            gl_Position = vec4(viewPos.x * persp, viewPos.y * persp, -viewPos.z * 0.25, 1.0);
+            // Décalage vertical pour que y=-1.0 (semelles) tombe exactement en bas du canvas (-0.94)
+            float screenY = (viewPos.y * persp) - 0.06;
+            gl_Position = vec4(viewPos.x * persp, screenY, -viewPos.z * 0.25, 1.0);
 
             vUv = aUv;
             vNorm = normalize(n);
@@ -234,8 +258,8 @@
         if (typeof document === 'undefined') return false;
         try {
             glCanvas = document.createElement('canvas');
-            glCanvas.width = 160;
-            glCanvas.height = 180;
+            glCanvas.width = 200;
+            glCanvas.height = 220;
             gl = glCanvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
             if (!gl) return false;
 
@@ -434,27 +458,30 @@
         gl.uniform1i(locs.uTex, 0);
 
         const isCr = CREATURE_KEYS.has(key);
-        const baseYaw = pose === 'run' || pose === 'climb' ? (facing > 0 ? 0.42 : -0.42) : (facing > 0 ? 0.14 : -0.14);
-        const idleTurn = Math.sin((t + phase) * 1.9) * 0.14;
+        const baseYaw = (pose === 'run' || pose === 'climb' || pose === 'push')
+            ? (facing > 0 ? 0.68 : -0.68)
+            : (facing > 0 ? 0.16 : -0.16);
+        const idleTurn = Math.sin((t + phase) * 2.1) * 0.16;
 
         gl.uniform1f(locs.uTime, t + phase);
         gl.uniform1f(locs.uPose, poseToFloat(pose));
         gl.uniform1f(locs.uIsCreature, isCr ? 1.0 : 0.0);
         gl.uniform1f(locs.uYaw, baseYaw + idleTurn);
-        gl.uniform1f(locs.uPitch, 0.06);
-        gl.uniform1f(locs.uScale, model.normScale * 0.48);
+        gl.uniform1f(locs.uPitch, 0.05);
+        // Pleine taille HD (~1.95x plus grand qu'avant !) pour des personnages bien visibles !
+        gl.uniform1f(locs.uScale, model.normScale * (isCr ? 0.96 : 0.92));
 
         gl.drawElements(gl.TRIANGLES, model.idxCount, model.idxType, 0);
 
-        const drawH = heightPx * 1.18;
+        // Ancrage exact des pieds sur y (zéro flottement !)
+        const drawH = heightPx * 1.06;
         const drawW = drawH * (glCanvas.width / glCanvas.height);
         ctx2d.save();
-        // Ombre douce au sol
-        ctx2d.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx2d.fillStyle = 'rgba(0, 0, 0, 0.42)';
         ctx2d.beginPath();
-        ctx2d.ellipse(x, y, drawW * 0.24, 3.8, 0, 0, Math.PI * 2);
+        ctx2d.ellipse(x, y - 1, drawW * 0.26, 4.2, 0, 0, Math.PI * 2);
         ctx2d.fill();
-        ctx2d.drawImage(glCanvas, x - drawW * 0.5, y - drawH * 0.92, drawW, drawH);
+        ctx2d.drawImage(glCanvas, x - drawW * 0.5, y - drawH * 0.97, drawW, drawH);
         ctx2d.restore();
         return true;
     }

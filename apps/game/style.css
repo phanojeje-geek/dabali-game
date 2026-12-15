@@ -6782,16 +6782,26 @@ body.eco-gpu-mode .tile {
 }
 
 /* ==========================================================================
-   v9.0 — PERSONNAGES ARTICULÉS 2.5D + 3 CABINES INONDÉES (AIR O₂ 🫧)
+   v9.0 / v11.0.1 — PERSONNAGES & CRÉATURES 3D WEBGL GRAND FORMAT (BIEN ANCRÉS AU SOL !)
    ========================================================================== */
 .rescue-actor.has-rig-canvas {
-    width: 44px;
-    height: 52px;
+    width: 68px;
+    height: 76px;
+}
+
+.rescue-actor.rescue-pursuer {
+    width: 72px;
+    height: 68px;
 }
 
 .trap-hero-wrap.has-rig-canvas {
-    width: 48px;
-    height: 58px;
+    width: 74px;
+    height: 84px;
+}
+
+.battle-sorcerer-unit.has-rig-canvas {
+    width: 58px;
+    height: 66px;
 }
 
 .rig-character-canvas {

@@ -1,6 +1,6 @@
 {
-  "version": "11.0.0",
+  "version": "11.0.1",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "v11.0 : 11 vrais modèles 3D WebGL (.glb) texturés en couleur HD et animés à 60 FPS (Chef Koffi, Mama Adjoua, Petit Yao, Moussa, Aya, Araignée, Python, Crocodile, Crabe, Guêpe & Sorcier) !"
+  "notes": "v11.0.1 : Modèles 3D WebGL 2x plus grands, pieds bien posés au sol (zéro flottement) et animations bras/jambes/buste/tête nettement amplifiées dans tout le jeu !"
 }
