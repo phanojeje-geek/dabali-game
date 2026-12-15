@@ -7089,3 +7089,59 @@ body.eco-gpu-mode .tile {
 .duel-res-col.is-winner strong { color: #FDE047; }
 .duel-res-col small { font-size: 0.7rem; color: #94A3B8; }
 .duel-res-vs { font-weight: 900; color: #F59E0B; }
+
+/* ==========================================================================
+   v11.1 — RÉACTIVITÉ DES OBSTACLES, CASES EN FEU & AURA MAGIQUE DES SORCIERS
+   ========================================================================== */
+.obstacle-hit-shake {
+    animation: obsImpactShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97) !important;
+    filter: brightness(1.35) drop-shadow(0 0 10px #FACC15);
+}
+
+@keyframes obsImpactShake {
+    0%, 100% { transform: translate(-50%, -100%) translateX(0); }
+    25% { transform: translate(-50%, -100%) translateX(-4px) rotate(-3deg); }
+    60% { transform: translate(-50%, -100%) translateX(4px) rotate(3deg); }
+}
+
+.trap-locked-gate.obstacle-hit-shake {
+    animation: gateShake 0.34s ease !important;
+}
+
+@keyframes gateShake {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    30% { transform: rotate(-7deg) scale(1.08); }
+    65% { transform: rotate(7deg) scale(1.05); }
+}
+
+.sorcerer-magic-ring {
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    width: 42px;
+    height: 12px;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse, rgba(192, 38, 211, 0.72) 0%, rgba(168, 85, 247, 0.25) 55%, rgba(168, 85, 247, 0) 80%);
+    box-shadow: 0 0 10px rgba(192, 38, 211, 0.65);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.battle-turret-unit.is-burning img {
+    filter: drop-shadow(0 0 8px #F97316) contrast(1.1);
+}
+
+.case-fire-badge {
+    position: absolute;
+    top: 10px;
+    right: -2px;
+    font-size: 0.82rem;
+    animation: fireFlicker 0.35s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+
+@keyframes fireFlicker {
+    from { transform: scale(0.9) translateY(0); }
+    to { transform: scale(1.18) translateY(-2px); }
+}

@@ -1,6 +1,6 @@
 {
-  "version": "11.0.1",
+  "version": "11.1.0",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "v11.0.1 : Modèles 3D WebGL 2x plus grands, pieds bien posés au sol (zéro flottement) et animations bras/jambes/buste/tête nettement amplifiées dans tout le jeu !"
+  "notes": "v11.1 : Edge-bleed anti-taches blanches sur les 11 modèles 3D .glb, animations 3D propres sans déchirure, obstacles/Cases/Sorciers réactifs, Mama Adjoua repositionnée sur le pont & vrai nom du héros sur la défaite !"
 }

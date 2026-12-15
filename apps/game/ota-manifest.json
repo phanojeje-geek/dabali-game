@@ -1,11 +1,11 @@
 {
-  "version": "11.0.1",
+  "version": "11.1.0",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "v11.0.1 : Modèles 3D WebGL 2x plus grands, pieds bien posés au sol (zéro flottement) et animations bras/jambes/buste/tête nettement amplifiées dans tout le jeu !",
-  "releasedAt": "2026-12-15T04:25:43.507Z",
+  "notes": "v11.1 : Edge-bleed anti-taches blanches sur les 11 modèles 3D .glb, animations 3D propres sans déchirure, obstacles/Cases/Sorciers réactifs, Mama Adjoua repositionnée sur le pont & vrai nom du héros sur la défaite !",
+  "releasedAt": "2026-12-15T04:47:50.854Z",
   "fileCount": 95,
-  "totalBytes": 41928116,
+  "totalBytes": 42256710,
   "manifest": [
     {
       "file_name": "assets/alloco.png",
@@ -174,57 +174,57 @@
     },
     {
       "file_name": "assets/models/apprentie_aya.glb",
-      "file_hash": "ed1abbd0258ed88ad0dd5c4962c581d8d8c676b08fc883e60cba6068bf58e87d",
+      "file_hash": "5a591c8333fd7d60d7eb09f0a84134f0eb71f6b1f7b2f67f1ac52c96cca49d7f",
       "download_url": "https://game.dabaligame.fun/assets/models/apprentie_aya.glb"
     },
     {
       "file_name": "assets/models/chef_koffi.glb",
-      "file_hash": "49450ff1de41a577bd4c857ea0e9055ad040124a4bfeca11bff04b4ad6f530d0",
+      "file_hash": "57f8b14d39d7b73f8ec57d634f25dfa4aaba6da50a956098ef207aad53237911",
       "download_url": "https://game.dabaligame.fun/assets/models/chef_koffi.glb"
     },
     {
       "file_name": "assets/models/crab_3d.glb",
-      "file_hash": "b3a25a972ba76fe80b58486b1fb94fa9a358ff52e376a0bcf6d7213fe80fde75",
+      "file_hash": "c774ccad8f6b0b039ab2376ae73fce9877037e69ae5a134cee5c9176834dbdcf",
       "download_url": "https://game.dabaligame.fun/assets/models/crab_3d.glb"
     },
     {
       "file_name": "assets/models/crocodile_3d.glb",
-      "file_hash": "4d6bb46143e8302d969545ed111f6b1f57acc28546cbeba9cde5b884b3608297",
+      "file_hash": "39429df8ffde808c898e546e99e2d3fbe84d38b731dcfc935028ef549757ea9d",
       "download_url": "https://game.dabaligame.fun/assets/models/crocodile_3d.glb"
     },
     {
       "file_name": "assets/models/livreur_moussa.glb",
-      "file_hash": "f58de378358b7d1daf2b0a4ae2476e78c0166aca2fbe700fa1cc68138199fbbc",
+      "file_hash": "df4c09a310268b6b18801324c198637cf403cb9fa0ac4954dd191fe6c2eb9226",
       "download_url": "https://game.dabaligame.fun/assets/models/livreur_moussa.glb"
     },
     {
       "file_name": "assets/models/mama_adjoua.glb",
-      "file_hash": "eb77783cc19e04d98df59bc8dc83a33d4fbc990c7f3c687e02e3d7c2f6f49455",
+      "file_hash": "b97a0f7b7fe83f1dada4a6717b868f7e66179edfd1360c2039cf467ffff174e7",
       "download_url": "https://game.dabaligame.fun/assets/models/mama_adjoua.glb"
     },
     {
       "file_name": "assets/models/petit_yao.glb",
-      "file_hash": "2eb28b560aa3d791cec9ad5d6bf5b58954dc8193eec6f10f73799e91218a1a4b",
+      "file_hash": "3a78d596d0e06d9ca0236b04c8e3d8626b88ab4fd808402efa7c49526035bc21",
       "download_url": "https://game.dabaligame.fun/assets/models/petit_yao.glb"
     },
     {
       "file_name": "assets/models/snake_3d.glb",
-      "file_hash": "cf6f115d450ec2499415c30e7e25d2f59458792ced538d4a0784c975e5fe7d2b",
+      "file_hash": "b28d612f6b8a2f08ad954535d3cf76c1c6bfb19ef128dbeccf7a9d76c31e2ce1",
       "download_url": "https://game.dabaligame.fun/assets/models/snake_3d.glb"
     },
     {
       "file_name": "assets/models/sorcerer_3d.glb",
-      "file_hash": "fd963fe478577a6857daf872f4e7a7836adfa99141d30d9d84e3001705b786de",
+      "file_hash": "1940271249dae53788f358a94e4d87158069824d70e5b1032a3f98a2d1d440c9",
       "download_url": "https://game.dabaligame.fun/assets/models/sorcerer_3d.glb"
     },
     {
       "file_name": "assets/models/spider_3d.glb",
-      "file_hash": "e59a22b9862ff7d445848e795debabe6c3d332c2e59f950fe791b977ae665b98",
+      "file_hash": "35ce26dfdbc3d9421b192c89b22f913423bd1cbaf223f7eefb7785fb59ef12f2",
       "download_url": "https://game.dabaligame.fun/assets/models/spider_3d.glb"
     },
     {
       "file_name": "assets/models/wasp_3d.glb",
-      "file_hash": "aa37325f83fed24bf267768539315749fcf36f1b7045b0f7bc7c037277faebee",
+      "file_hash": "c6622281b8302609115ed4c2877c4301b6a489b8940b7ff9cdbad0a19bf81d97",
       "download_url": "https://game.dabaligame.fun/assets/models/wasp_3d.glb"
     },
     {
@@ -389,7 +389,7 @@
     },
     {
       "file_name": "battle-stage.js",
-      "file_hash": "f537e46f0a8ca0f89a6befcda22c6438ede177ce1378973a28d1c986081d43ea",
+      "file_hash": "2b098f16f34012bae5ad40787e1d74d8d960fb5aa1355892037a5fa25eb04c4f",
       "download_url": "https://game.dabaligame.fun/battle-stage.js"
     },
     {
@@ -419,7 +419,7 @@
     },
     {
       "file_name": "glb-3d-engine.js",
-      "file_hash": "3233444956365029ac6f2e04a31ee35e224af48dbc5c24f369cc1df8cac43212",
+      "file_hash": "9cf338b4b63c1055a106f132c19a65ecbbc7a8e365c50a7958f5dd3418352695",
       "download_url": "https://game.dabaligame.fun/glb-3d-engine.js"
     },
     {
@@ -444,7 +444,7 @@
     },
     {
       "file_name": "ota-version.json",
-      "file_hash": "930b267325d757d250132092c646f46a2c54d98e82a6c0558437efa4593580e1",
+      "file_hash": "b48caf261dbfeb5159ec0558f2dac15b56f6fa62168510a9ab2a4bae17fcc087",
       "download_url": "https://game.dabaligame.fun/ota-version.json"
     },
     {
@@ -454,7 +454,7 @@
     },
     {
       "file_name": "rescue-stage.js",
-      "file_hash": "f4bc6d3255651aaffca403fa6409f823d051eaf4ba7d55b0b34fed628911a85a",
+      "file_hash": "2e362f0ff136891ce608c4bfb5901483f72d7070d0e32673100c8697d4f363aa",
       "download_url": "https://game.dabaligame.fun/rescue-stage.js"
     },
     {
@@ -464,17 +464,17 @@
     },
     {
       "file_name": "script.js",
-      "file_hash": "e0b3c156470c96c1075820f9a2619f655690a0d949aa2dafde306d479e9e2aed",
+      "file_hash": "dbf9945007d2d06285504496fdc49d7234af5cb41a5aab941e9ee758114629a8",
       "download_url": "https://game.dabaligame.fun/script.js"
     },
     {
       "file_name": "style.css",
-      "file_hash": "b3740301ea05bde40c75c47f3c407f01643c8d4d51007e8454a59e9ec2de1015",
+      "file_hash": "a34d8246a9e92baa0dc863924daa906f9b4e5209d634193aef24a202de599e6d",
       "download_url": "https://game.dabaligame.fun/style.css"
     },
     {
       "file_name": "sw.js",
-      "file_hash": "8795f7b468e5a2bcd84ed9c8c8e53f4fb20f78288d0453d1da001876aca1b40a",
+      "file_hash": "22089e4a03b90841d50a5fe465efd5f1cd10cc7dc1fd3a070b4abb4f4f513e4e",
       "download_url": "https://game.dabaligame.fun/sw.js"
     },
     {

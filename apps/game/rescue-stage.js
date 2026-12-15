@@ -1108,7 +1108,7 @@
         if (dom.chef) {
             if (sc === 'hanging_heart') {
                 const leftPct = 14 + prog * 56;
-                const topPct = 42 - prog * 14;
+                const topPct = 24 - prog * 8;
                 dom.chef.style.left = `${leftPct.toFixed(1)}%`;
                 dom.chef.style.top = `${topPct.toFixed(1)}%`;
             } else if (sc === 'rockfall_lava') {
@@ -1140,7 +1140,7 @@
                 : (isMoving ? -Math.abs(Math.sin(t * 17 + 1.1)) * 4.6 : -Math.abs(Math.sin(t * 4.2 + 0.8)) * 1.4);
             if (sc === 'hanging_heart') {
                 const leftPct = Math.max(4, (14 + prog * 56) - 10);
-                const topPct = 43 - prog * 12;
+                const topPct = 26 - prog * 8;
                 dom.companion.style.left = `${leftPct.toFixed(1)}%`;
                 dom.companion.style.top = `${topPct.toFixed(1)}%`;
             } else if (sc === 'rockfall_lava') {
@@ -1356,7 +1356,7 @@
         } catch (_) {}
 
         if (typeof api.triggerRescueFailure === 'function') {
-            api.triggerRescueFailure(state.cfg.caughtMessage);
+            api.triggerRescueFailure(state.cfg.caughtMessage, state.cfg.heroLabel);
         }
     }
 
@@ -1748,6 +1748,15 @@
                     }
 
                     renderWallsAndCounter();
+                // Faire vibrer/réagir visuellement l'obstacle actif ou la grille verrouillée à chaque coup !
+                if (stageEl) {
+                    const hitTarget = stageEl.querySelector('.labyrinth-brick-wall.is-active-wall') || dom?.trapGate;
+                    if (hitTarget) {
+                        hitTarget.classList.remove('obstacle-hit-shake');
+                        void hitTarget.offsetWidth;
+                        hitTarget.classList.add('obstacle-hit-shake');
+                    }
+                }
                     if (state.chambers.every(ch => ch.saved)) {
                         triggerChefSavedRewards();
                         return;
@@ -1782,6 +1791,15 @@
                 }
 
                 renderWallsAndCounter();
+                // Faire vibrer/réagir visuellement l'obstacle actif ou la grille verrouillée à chaque coup !
+                if (stageEl) {
+                    const hitTarget = stageEl.querySelector('.labyrinth-brick-wall.is-active-wall') || dom?.trapGate;
+                    if (hitTarget) {
+                        hitTarget.classList.remove('obstacle-hit-shake');
+                        void hitTarget.offsetWidth;
+                        hitTarget.classList.add('obstacle-hit-shake');
+                    }
+                }
 
                 if (getTotalBricksLeft() <= 0) {
                     if (state.cfg.scenario === 'labyrinth') {

@@ -278,8 +278,8 @@ function initCreaturesForCurrentLevel() {
                 }
             }
         },
-        triggerRescueFailure: (reason) => {
-            handleRescueCaught(reason);
+        triggerRescueFailure: (reason, heroLabel) => {
+            handleRescueCaught(reason, heroLabel);
         },
         curseRandomNormalTile: () => {
             const candidates = [];
@@ -4857,7 +4857,7 @@ function handleGameOver() {
     }, 450);
 }
 
-function handleRescueCaught(reason) {
+function handleRescueCaught(reason, heroLabel) {
     // Verrouillage immédiat et infaillible : chrono, grille et touches figés à la milliseconde du contact
     isProcessing = true;
     clearInterval(timerInterval);
@@ -4883,8 +4883,9 @@ function handleRescueCaught(reason) {
         const titleEl = document.getElementById('modal-title');
         const msgEl = document.getElementById('modal-message');
         const btnEl = document.getElementById('modal-btn');
-        if (titleEl) titleEl.innerText = "YAKO ! CHEF ATTRAPÉ 😱";
-        if (msgEl) msgEl.innerHTML = `<b>${escapeHtml(playerName)}</b>, ${escapeHtml(reason || 'le danger a rattrapé le Chef !')}<br>Score : ${score}`;
+        const victim = (heroLabel && String(heroLabel).trim()) ? String(heroLabel).trim().toUpperCase() : 'LE HÉROS';
+        if (titleEl) titleEl.innerText = `YAKO ! ${victim} ATTRAPÉ ! 😱`;
+        if (msgEl) msgEl.innerHTML = `<b>${escapeHtml(playerName)}</b>, ${escapeHtml(reason || `le danger a rattrapé ${heroLabel || 'le héros'} !`)}<br>Score : ${score}`;
         if (btnEl) btnEl.innerText = "Recommencer";
         document.getElementById('victory-share-btn')?.classList.add('hidden');
         document.getElementById('victory-canari-btn')?.classList.add('hidden');

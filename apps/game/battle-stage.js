@@ -220,6 +220,7 @@
                 if (use3D) window.DabaliGLB3D.preloadKeys(['sorcerer']);
                 sorcLayer.innerHTML = state.sorcerers.map(s => `
                     <div class="battle-sorcerer-unit ${use3D ? 'has-rig-canvas' : ''}" id="battle-sorc-${s.id}" style="left:${s.x}%; top:${s.y}%;">
+                        <span class="sorcerer-magic-ring" aria-hidden="true"></span>
                         <span class="sorcerer-status-tag" id="battle-sorc-tag-${s.id}"></span>
                         ${use3D ? '' : `<img src="${SPRITES.sorcerer}" alt="Sorcier Gardien 3D" draggable="false">`}
                     </div>
@@ -267,14 +268,16 @@
         if (turretsLayer) {
             turretsLayer.innerHTML = state.turrets.map(t => {
                 if (t.hp <= 0) return `<div class="battle-turret-ruin" style="left:${t.x}%; top:${t.y}%;">💥</div>`;
-                const pct = Math.max(0, Math.round((t.hp / Math.max(1, t.maxHp)) * 100));
-                return `
-                    <div class="battle-turret-unit" data-turret-id="${t.id}" style="left:${t.x}%; top:${t.y}%;">
+            const pct = Math.max(0, Math.round((t.hp / Math.max(1, t.maxHp)) * 100));
+            const dmgCls = pct <= 50 ? ' is-burning' : '';
+            return `
+                    <div class="battle-turret-unit${dmgCls}" data-turret-id="${t.id}" style="left:${t.x}%; top:${t.y}%;">
                         <div class="battle-hp-bar">
                             <div class="battle-hp-fill" style="width:${pct}%;"></div>
                             <span class="battle-hp-text">${t.hp}</span>
                         </div>
                         <img src="${SPRITES.caseHut}" alt="Case Gardienne 3D" draggable="false">
+                        ${pct <= 50 ? '<span class="case-fire-badge">🔥</span>' : ''}
                     </div>
                 `;
             }).join('');
