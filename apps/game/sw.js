@@ -1,7 +1,7 @@
 // Dabali Game v3 — Service Worker 100% Offline-First (dédié uniquement à la PWA Jeu)
-const STATIC_CACHE = 'dabali-static-v901';
-const MEDIA_CACHE = 'dabali-media-v901';
-const API_CACHE = 'dabali-api-v901';
+const STATIC_CACHE = 'dabali-static-v1000';
+const MEDIA_CACHE = 'dabali-media-v1000';
+const API_CACHE = 'dabali-api-v1000';
 
 const CORE_ASSETS = [
   '/',
@@ -19,6 +19,7 @@ const CORE_ASSETS = [
   '/rescue-stage.js',
   '/battle-stage.js',
   '/culture-canari.js',
+  '/duel-pvp.js',
   '/assets/rescue_cave_bg.jpg',
   '/assets/rescue_banco_bg.jpg',
   '/assets/rescue_maquis_bg.jpg',

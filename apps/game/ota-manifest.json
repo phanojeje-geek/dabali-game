@@ -1,11 +1,11 @@
 {
-  "version": "9.0.1",
+  "version": "10.0.0",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "v9.0.1 : Correction de l'application des bonus du Canari d'Or 3D (+1 Bombe & +1 Foudre, +5 Coups, +25s, Super-Combo) + vrais bruitages de poterie/fissure/explosion à chaque tap !",
-  "releasedAt": "2026-12-14T23:50:32.566Z",
-  "fileCount": 82,
-  "totalBytes": 35297726,
+  "notes": "v10.0 : Mode Duel 1v1 en Ligne Live via WhatsApp ! Même grille 8x8 synchronisée, décompte 3-2-1, score adverse en direct, envoi de malus 🧊/📦 sur Combo ×3 & entraînement vs Bot Chef Koffi !",
+  "releasedAt": "2026-12-15T00:14:44.009Z",
+  "fileCount": 83,
+  "totalBytes": 35339985,
   "manifest": [
     {
       "file_name": "assets/alloco.png",
@@ -358,8 +358,13 @@
       "download_url": "https://game.dabaligame.fun/data/game_config.json"
     },
     {
+      "file_name": "duel-pvp.js",
+      "file_hash": "500692862c02245dfcc296ab80234bb4fb393564f3dd208ee5fdd7bd04715b4d",
+      "download_url": "https://game.dabaligame.fun/duel-pvp.js"
+    },
+    {
       "file_name": "index.html",
-      "file_hash": "13a55114e69974eee871cfc04acc410aa7bd68079ac946463b1b46f1a58e999e",
+      "file_hash": "bd3ad92c73c718b1949810ecc8e8bd7014a7e67fd66bf3cfec3abc06b162c233",
       "download_url": "https://game.dabaligame.fun/index.html"
     },
     {
@@ -379,7 +384,7 @@
     },
     {
       "file_name": "ota-version.json",
-      "file_hash": "2f173f771a5bee32b12f4f42d398405c456d2ebc26f58d13124be5692003bf2d",
+      "file_hash": "9625a9c56805d9b69d327a2f2db08916b47bfd00a9129a9248e747d6eba08979",
       "download_url": "https://game.dabaligame.fun/ota-version.json"
     },
     {
@@ -399,17 +404,17 @@
     },
     {
       "file_name": "script.js",
-      "file_hash": "436239570bc6a91e4303d7921c96572f885000dbb6e532b07fb88042b47daf71",
+      "file_hash": "e0b3c156470c96c1075820f9a2619f655690a0d949aa2dafde306d479e9e2aed",
       "download_url": "https://game.dabaligame.fun/script.js"
     },
     {
       "file_name": "style.css",
-      "file_hash": "298ed7454860d3df4d3b8c1fd6cc2058b5afbe016abe7c78e77083dbb475a9f3",
+      "file_hash": "1301f9f988d4325c3ff7ad296cab8c664aaee4081f6190f87981a6625f1497e3",
       "download_url": "https://game.dabaligame.fun/style.css"
     },
     {
       "file_name": "sw.js",
-      "file_hash": "ae6d62474462241407a660e32ad02eb701a52e0065723126f3be817c2dd28f0d",
+      "file_hash": "4f9d9c7abc46fc2fafa072b8ce418f3b5c7707f2ad1d51c9c0ef475c884e44c1",
       "download_url": "https://game.dabaligame.fun/sw.js"
     },
     {

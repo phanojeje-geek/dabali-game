@@ -81,6 +81,10 @@
                     <input type="range" id="music-volume" class="volume-slider" min="0" max="100" value="70">
                 </div>
             </div>
+            <div class="drawer-item clickable-item duel-drawer-btn" id="open-duel-btn">
+                <span>⚔️ Duel 1v1 en Ligne (WhatsApp)</span>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#FACC15" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M9.5 17.5L21 6V3h-3L6.5 14.5"/></svg>
+            </div>
             <div class="drawer-item clickable-item" id="open-level-map">
                 <span>🗺️ Carte des niveaux</span>
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#FF8C00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
@@ -127,7 +131,7 @@
 
             <div class="credits-section">
                 <h3>Crédits</h3>
-                <p class="version">Version 9.0 • Personnages Articulés &amp; 3 Cabines O₂</p>
+                <p class="version">Version 10.0 • Duel 1v1 Live WhatsApp</p>
                 <p>Ce jeu est développé par <strong>Assamoi Kevin Stéphane</strong></p>
                 <p class="role">Référent Digital</p>
                 <p class="vibe">✨ C'est du Vibe Coding avec l'IA ✨</p>
@@ -563,6 +567,7 @@
     <script src="rescue-stage.js"></script>
     <script src="battle-stage.js"></script>
     <script src="culture-canari.js"></script>
+    <script src="duel-pvp.js"></script>
     <script src="script.js"></script>
     <script>
         const isNativeApk = Boolean(

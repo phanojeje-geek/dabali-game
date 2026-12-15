@@ -5177,13 +5177,14 @@ function renderGoals() {
 function createRandomTile(r, c) {
     // Équilibrage intelligent : utilise le pool d'ingrédients optimisé pour le niveau (tous les objectifs inclus !)
     const availablePool = getActiveIngredientsForLevel(typeof level !== 'undefined' ? level : 1);
+    const rng = (window.DabaliDuel && window.DabaliDuel.isDuelActive()) ? window.DabaliDuel.nextGridRandom : Math.random;
 
     // Petit coup de pouce fluide (+18%) sur les ingrédients d'objectifs encore non atteints
-    let type = availablePool[Math.floor(Math.random() * availablePool.length)];
-    if (currentGoals && Math.random() < 0.18) {
+    let type = availablePool[Math.floor(rng() * availablePool.length)];
+    if (currentGoals && rng() < 0.18) {
         const neededGoals = availablePool.filter(ing => currentGoals[ing.id] && (goalProgress[ing.id] || 0) < currentGoals[ing.id]);
         if (neededGoals.length > 0) {
-            type = neededGoals[Math.floor(Math.random() * neededGoals.length)];
+            type = neededGoals[Math.floor(rng() * neededGoals.length)];
         }
     }
     type = { ...type };
@@ -6907,6 +6908,9 @@ async function resolveMatchesLoop() {
             if (window.DabaliRescue) window.DabaliRescue.onPlayerMoveResolved(turnInfo);
             if (window.DabaliBattle) window.DabaliBattle.onPlayerMoveResolved(turnInfo);
             if (window.DabaliCreatures) window.DabaliCreatures.onPlayerMoveResolved(turnInfo);
+            if (window.DabaliDuel && window.DabaliDuel.isDuelActive()) {
+                window.DabaliDuel.notifyCombo(turnInfo.comboCount, turnInfo.usedSuperCombo);
+            }
         }
         turnDestroyedCells = [];
         turnMaxCombo = 0;
@@ -7222,10 +7226,18 @@ function checkGameEnd() {
             }
             const shareBtn = document.getElementById("victory-share-btn");
             if (shareBtn) {
-                const starsEmoji = "⭐".repeat(Math.max(1, stars));
-                const quarterLabel = (typeof getLevelGroupName === "function" ? getLevelGroupName(level) : "Abidjan") || "Abidjan";
-                const shareMsg = `🔥 J'ai réussi le Niveau ${level} (${quarterLabel}) sur DABALI GAME 🇨🇮 avec ${starsEmoji} et ${score} points ! Essaie de battre mon score ici 👉 https://dabaligame.fun`;
-                shareBtn.setAttribute("href", `https://wa.me/?text=${encodeURIComponent(shareMsg)}`);
+                shareBtn.textContent = "⚔️ Défier un ami en Live (WhatsApp)";
+                shareBtn.setAttribute("href", "#");
+                shareBtn.onclick = (ev) => {
+                    ev.preventDefault();
+                    if (window.DabaliDuel && typeof window.DabaliDuel.openLobby === "function") {
+                        if (modalOverlay) {
+                            modalOverlay.classList.remove("active");
+                            modalOverlay.classList.add("hidden");
+                        }
+                        window.DabaliDuel.openLobby("");
+                    }
+                };
                 shareBtn.classList.remove("hidden");
             }
             modalBtn.onclick = () => {
@@ -7632,6 +7644,69 @@ document.addEventListener('DOMContentLoaded', () => {
     initFeedbackSystem();
     initPollSystem();
     initHelpCombosModal();
+    if (window.DabaliDuel && typeof window.DabaliDuel.init === 'function') {
+        const duelDrawerBtn = document.getElementById('open-duel-btn');
+        if (duelDrawerBtn) duelDrawerBtn.addEventListener('click', () => window.DabaliDuel.openLobby(''));
+        window.DabaliDuel.init({
+            getApiUrl,
+            getPlayerName: () => playerName || localStorage.getItem(STORAGE_KEYS.playerName) || 'Chef Dabali',
+            closeDrawer: () => { if (typeof closeDrawer === 'function') closeDrawer(); },
+            getCurrentScore: () => score,
+            startDuelBoard: (durationSec = 90) => {
+                if (splashScreen) { splashScreen.classList.add('hidden'); splashScreen.style.display = 'none'; }
+                if (modalOverlay) { modalOverlay.classList.remove('active'); modalOverlay.classList.add('hidden'); }
+                cleanupTransientUI();
+                level = 1;
+                score = 0;
+                moves = 99;
+                timeRemaining = durationSec;
+                currentGoals = {};
+                goalProgress = {};
+                isProcessing = false;
+                initBoosterState();
+                renderGoals();
+                updateUI();
+                createGrid(0);
+                updateTileSize();
+                clearInterval(timerInterval);
+                timerInterval = null;
+            },
+            stopDuelBoard: () => {
+                isProcessing = true;
+                clearHints();
+            },
+            applyPvpMalus: (kind, count = 1, fromName = 'Adversaire') => {
+                if (!Array.isArray(grid) || grid.length === 0) return;
+                const candidates = [];
+                for (let r = 0; r < GRID_SIZE; r++) {
+                    for (let c = 0; c < GRID_SIZE; c++) {
+                        const t = grid[r]?.[c];
+                        if (t && t.type && !isObstacleType(t.type) && !t.special && t.type.id !== 'hole') {
+                            candidates.push(t);
+                        }
+                    }
+                }
+                const obs = kind === 'crate' ? OBSTACLES.CRATE : OBSTACLES.FROZEN;
+                for (let i = 0; i < count && candidates.length > 0; i++) {
+                    const idx = Math.floor(Math.random() * candidates.length);
+                    const target = candidates.splice(idx, 1)[0];
+                    target.type = { ...obs };
+                    renderTileContent(target.el, target.type);
+                    target.el.classList.add('obstacle', 'sorcerer-cursed-tile');
+                    setTimeout(() => target.el?.classList.remove('sorcerer-cursed-tile'), 650);
+                }
+                if (typeof showFloatingText === 'function') {
+                    showFloatingText(window.innerWidth / 2, window.innerHeight * 0.44, `⚡ ${fromName} t'attaque (${kind === 'crate' ? '📦' : '🧊'}) !`, '#E879F9');
+                }
+                try { if (window.DabaliAudioPro) window.DabaliAudioPro.playDjembe('bass', 0, 0.9); } catch (_) {}
+            },
+            exitDuelToCampaign: () => {
+                const cur = parseInt(localStorage.getItem(STORAGE_KEYS.currentLevel), 10) || 1;
+                startLevel(cur);
+            }
+        });
+        window.DabaliDuel.checkUrlForDuel();
+    }
     initPwaExperience();
     initHintWatchdog();
     window.addEventListener('resize', () => {

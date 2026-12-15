@@ -1,6 +1,6 @@
 {
-  "version": "9.0.1",
+  "version": "10.0.0",
   "minNativeVersionCode": 8,
   "apkDownloadUrl": "https://dabaligame.fun/#installer",
-  "notes": "v9.0.1 : Correction de l'application des bonus du Canari d'Or 3D (+1 Bombe & +1 Foudre, +5 Coups, +25s, Super-Combo) + vrais bruitages de poterie/fissure/explosion à chaque tap !"
+  "notes": "v10.0 : Mode Duel 1v1 en Ligne Live via WhatsApp ! Même grille 8x8 synchronisée, décompte 3-2-1, score adverse en direct, envoi de malus 🧊/📦 sur Combo ×3 & entraînement vs Bot Chef Koffi !"
 }
