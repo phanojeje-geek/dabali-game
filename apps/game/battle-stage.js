@@ -144,6 +144,8 @@
 
     let stageEl = null;
     let ambientEngine = null;
+    let sorcRigs = {};
+    let battleElapsed = 0;
     let rafId = null;
     let lastTs = 0;
     let state = null;
@@ -164,6 +166,9 @@
     function cleanup() {
         stopLoop();
         if (ambientEngine) { ambientEngine.destroy(); ambientEngine = null; }
+        Object.values(sorcRigs).forEach(r => { if (r && r.destroy) r.destroy(); });
+        sorcRigs = {};
+        battleElapsed = 0;
         if (stageEl && stageEl.parentNode) stageEl.remove();
         document.querySelectorAll('.battle-column-beam, .sorcerer-curse-bolt').forEach(el => el.remove());
         stageEl = null;
@@ -211,12 +216,20 @@
             // Créer les DOM des Sorciers une seule fois (pilotés à 60 FPS en place !)
             const sorcLayer = stageEl.querySelector('#battle-sorcerers-layer');
             if (sorcLayer) {
+                const use3D = Boolean(window.DabaliGLB3D && window.DabaliRig && typeof window.DabaliRig.createDomRig === 'function');
+                if (use3D) window.DabaliGLB3D.preloadKeys(['sorcerer']);
                 sorcLayer.innerHTML = state.sorcerers.map(s => `
-                    <div class="battle-sorcerer-unit" id="battle-sorc-${s.id}" style="left:${s.x}%; top:${s.y}%;">
+                    <div class="battle-sorcerer-unit ${use3D ? 'has-rig-canvas' : ''}" id="battle-sorc-${s.id}" style="left:${s.x}%; top:${s.y}%;">
                         <span class="sorcerer-status-tag" id="battle-sorc-tag-${s.id}"></span>
-                        <img src="${SPRITES.sorcerer}" alt="Sorcier Gardien 3D" draggable="false">
+                        ${use3D ? '' : `<img src="${SPRITES.sorcerer}" alt="Sorcier Gardien 3D" draggable="false">`}
                     </div>
                 `).join('');
+                if (use3D) {
+                    state.sorcerers.forEach(s => {
+                        const el = stageEl.querySelector(`#battle-sorc-${s.id}`);
+                        if (el) sorcRigs[s.id] = window.DabaliRig.createDomRig(el, 'sorcerer', { width: 52, height: 60 });
+                    });
+                }
             }
         }
     }
@@ -291,12 +304,17 @@
                 const txt = s.stunTurns > 0 ? '💫' : '';
                 if (tag.textContent !== txt) tag.textContent = txt;
             }
+            const rig = sorcRigs[s.id];
+            if (rig && !state.won) {
+                rig.render({ t: battleElapsed, pose: s.stunTurns > 0 ? 'drown' : 'run', facing: s.dir, phase: s.id * 1.1 });
+            }
         });
     }
 
     function stepBattleSimulation(dtSec) {
         if (!state || state.won) return;
         const dt = Math.max(0, Math.min(0.05, dtSec));
+        battleElapsed += dt;
 
         // Patrouille autonome fluide 60 FPS des 2 à 3 Sorciers dans leurs zones devant les Cases !
         state.sorcerers.forEach(s => {

@@ -105,6 +105,21 @@
         airPct = 100,
         phase = 0
     } = {}) {
+        // Priorité absolue : utiliser le VRAI modèle 3D WebGL (.glb) texturé & animé en Vertex Shader !
+        if (window.DabaliGLB3D && typeof window.DabaliGLB3D.drawModelTo2D === 'function') {
+            const drew3D = window.DabaliGLB3D.drawModelTo2D(ctx, {
+                key: hero,
+                x,
+                y,
+                heightPx: heightPx * 1.15,
+                facing,
+                t,
+                pose,
+                phase
+            });
+            if (drew3D) return;
+        }
+
         const pal = getPalette(hero);
         const s = (heightPx / 64) * pal.scale;
         const time = t + phase;

@@ -613,6 +613,7 @@
     let physicsScene = null;
     let chefRig = null;
     let compRig = null;
+    let pursuerRig = null;
     let rafId = null;
     let lastFrameTs = 0;
     let state = null;
@@ -641,6 +642,7 @@
         if (physicsScene) { physicsScene.destroy(); physicsScene = null; }
         if (chefRig) { chefRig.destroy(); chefRig = null; }
         if (compRig) { compRig.destroy(); compRig = null; }
+        if (pursuerRig) { pursuerRig.destroy(); pursuerRig = null; }
         if (stageEl && stageEl.parentNode) stageEl.remove();
         document.querySelectorAll('.rescue-energy-comet, .rescue-brick-debris').forEach(el => el.remove());
         stageEl = null;
@@ -937,10 +939,24 @@
                 chamberHp: [0, 1, 2].map(i => stageEl.querySelector(`#chamber-hp-${i}`))
             };
 
-            // Brancher les VRAIS personnages articulés 2.5D dans TOUT le jeu (Labyrinthe + Pièges DOM) !
+            // Précharger les vrais modèles 3D WebGL (.glb) de cette scène !
+            if (window.DabaliGLB3D && typeof window.DabaliGLB3D.preloadKeys === 'function') {
+                const toPreload = [cfg.hero || 'chef'];
+                if (cfg.companion) toPreload.push(cfg.companion);
+                if (Array.isArray(cfg.heroes)) toPreload.push(...cfg.heroes);
+                if (cfg.pursuerType && window.DabaliGLB3D.MODEL_PATHS[cfg.pursuerType]) toPreload.push(cfg.pursuerType);
+                window.DabaliGLB3D.preloadKeys(toPreload);
+            }
+
+            // Brancher les VRAIS personnages & créatures 3D WebGL (.glb) dans TOUT le jeu !
             if (window.DabaliRig && typeof window.DabaliRig.createDomRig === 'function') {
-                if (dom.chef) chefRig = window.DabaliRig.createDomRig(dom.chef, cfg.hero || 'chef', { width: 58, height: 68 });
-                if (dom.companion) compRig = window.DabaliRig.createDomRig(dom.companion, cfg.companion || 'companion', { width: 52, height: 62 });
+                if (dom.chef) chefRig = window.DabaliRig.createDomRig(dom.chef, cfg.hero || 'chef', { width: 64, height: 74 });
+                if (dom.companion) compRig = window.DabaliRig.createDomRig(dom.companion, cfg.companion || 'companion', { width: 56, height: 66 });
+                if (dom.pursuer && window.DabaliGLB3D && window.DabaliGLB3D.MODEL_PATHS[cfg.pursuerType]) {
+                    const oldImg = dom.pursuer.querySelector('img');
+                    if (oldImg) oldImg.style.display = 'none';
+                    pursuerRig = window.DabaliRig.createDomRig(dom.pursuer, cfg.pursuerType, { width: 62, height: 62 });
+                }
             }
 
             // Brancher le vrai Moteur Physique Canvas 2D 60 FPS selon le scénario !
@@ -1160,6 +1176,7 @@
             dom.pursuer.style.left = `${leftPct.toFixed(1)}%`;
             dom.pursuer.style.top = `${topPct.toFixed(1)}%`;
             dom.pursuer.classList.toggle('is-striking', state.caught);
+            if (pursuerRig) pursuerRig.render({ t, pose: state.caught ? 'panic' : 'run', facing: 1 });
         }
     }
 
@@ -1305,6 +1322,7 @@
             dom.pursuer.classList.toggle('is-climbing', pursuerPt.isStairs);
             dom.pursuer.classList.toggle('is-striking', state.caught);
             dom.pursuer.classList.toggle('is-lunging', !state.caught && gapP <= DANGER_PANIC_GAP_P);
+            if (pursuerRig) pursuerRig.render({ t, pose: state.caught ? 'panic' : 'run', facing: pursuerPt.dir });
         }
 
         if (dom.hazard) {
